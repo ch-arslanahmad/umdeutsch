@@ -38,7 +38,7 @@ class _HomeCourseSummary extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text('A1', style: Theme.of(context).textTheme.bodyMedium),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
