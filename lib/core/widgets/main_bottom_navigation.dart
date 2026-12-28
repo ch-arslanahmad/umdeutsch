@@ -6,15 +6,22 @@ import 'package:umdeutsch/preview_app.dart';
 
 enum MainDestination { home, practice, words, profile }
 
+/// Shared four-tab bar; route changes are supplied by the owning screen.
 class MainBottomNavigation extends StatelessWidget {
   const MainBottomNavigation({
     required this.selectedDestination,
-    required this.onDestinationSelected,
+    this.onDestinationSelected,
     super.key,
   });
 
   final MainDestination selectedDestination;
-  final ValueChanged<MainDestination> onDestinationSelected;
+  // Leave unset until the owning screen connects destination routes.
+  final ValueChanged<MainDestination>? onDestinationSelected;
+
+  VoidCallback? _onSelect(MainDestination destination) {
+    final onSelect = onDestinationSelected;
+    return onSelect == null ? null : () => onSelect(destination);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +46,7 @@ class MainBottomNavigation extends StatelessWidget {
                   _NavigationItem(
                     label: strings.navigationHome,
                     isSelected: selectedDestination == MainDestination.home,
-                    onTap: () => onDestinationSelected(MainDestination.home),
+                    onTap: _onSelect(MainDestination.home),
                     iconAsset: 'assets/illustrations/navigation/house-fill.svg',
                     selectedColor: selectedColor,
                     defaultColor: defaultColor,
@@ -47,8 +54,7 @@ class MainBottomNavigation extends StatelessWidget {
                   _NavigationItem(
                     label: strings.navigationPractice,
                     isSelected: selectedDestination == MainDestination.practice,
-                    onTap: () =>
-                        onDestinationSelected(MainDestination.practice),
+                    onTap: _onSelect(MainDestination.practice),
                     iconAsset: 'assets/illustrations/navigation/repeat.svg',
                     selectedColor: selectedColor,
                     defaultColor: defaultColor,
@@ -56,7 +62,7 @@ class MainBottomNavigation extends StatelessWidget {
                   _NavigationItem(
                     label: strings.navigationWords,
                     isSelected: selectedDestination == MainDestination.words,
-                    onTap: () => onDestinationSelected(MainDestination.words),
+                    onTap: _onSelect(MainDestination.words),
                     iconAsset: 'assets/illustrations/navigation/books.svg',
                     selectedColor: selectedColor,
                     defaultColor: defaultColor,
@@ -64,7 +70,7 @@ class MainBottomNavigation extends StatelessWidget {
                   _NavigationItem(
                     label: strings.navigationProfile,
                     isSelected: selectedDestination == MainDestination.profile,
-                    onTap: () => onDestinationSelected(MainDestination.profile),
+                    onTap: _onSelect(MainDestination.profile),
                     selectedColor: selectedColor,
                     defaultColor: defaultColor,
                     profileArt: true,
@@ -92,7 +98,7 @@ class _NavigationItem extends StatelessWidget {
 
   final String label;
   final bool isSelected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Color selectedColor;
   final Color defaultColor;
   final String? iconAsset;
@@ -161,7 +167,7 @@ class _NavigationItem extends StatelessWidget {
           );
 
     final item = Semantics(
-      button: true,
+      button: onTap != null,
       selected: isSelected,
       label: label,
       child: InkWell(

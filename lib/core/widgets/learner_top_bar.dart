@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
 import 'package:umdeutsch/preview_app.dart';
 
+/// Course identity and learner progress shown above primary screens.
 class LearnerTopBar extends StatelessWidget implements PreferredSizeWidget {
   const LearnerTopBar({
     required this.displayName,

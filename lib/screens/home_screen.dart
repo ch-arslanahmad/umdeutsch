@@ -20,12 +20,12 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: LearnerTopBar(
         displayName: name,
+        // Progress storage isn't wired yet, so Home shows the zero baseline.
         streakCount: 0,
         experiencePoints: 0,
       ),
       bottomNavigationBar: const MainBottomNavigation(
         selectedDestination: MainDestination.home,
-        onDestinationSelected: _ignoreDestination,
       ),
       body: SafeArea(
         child: Padding(
@@ -42,8 +42,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
-
-void _ignoreDestination(MainDestination destination) {}
 
 @Preview(name: 'Home page · English', group: 'Pages', size: Size(390, 844))
 Widget homeEnglishPreview() {
