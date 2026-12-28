@@ -97,6 +97,9 @@ flutter:
   assets:
     - assets/branding/
     - assets/illustrations/
+    - assets/illustrations/flags/
+    - assets/illustrations/navigation/
+    - assets/illustrations/openmoji/
   fonts:
     - family: Manrope
       fonts:
