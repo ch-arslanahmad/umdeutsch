@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:umdeutsch/core/widgets/learner_top_bar.dart';
+import 'package:umdeutsch/core/widgets/main_bottom_navigation.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
 import 'package:umdeutsch/preview_app.dart';
 
@@ -16,12 +18,21 @@ class HomeScreen extends StatelessWidget {
         : displayName;
 
     return Scaffold(
+      appBar: LearnerTopBar(
+        displayName: name,
+        streakCount: 0,
+        experiencePoints: 0,
+      ),
+      bottomNavigationBar: const MainBottomNavigation(
+        selectedDestination: MainDestination.home,
+        onDestinationSelected: _ignoreDestination,
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Center(
             child: Text(
-              strings.homeWelcome(name),
+              strings.homePageTitle,
               style: Theme.of(context).textTheme.headlineMedium,
               textAlign: TextAlign.center,
             ),
@@ -32,7 +43,9 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-@Preview(name: 'Home page · English', group: 'Pages')
+void _ignoreDestination(MainDestination destination) {}
+
+@Preview(name: 'Home page · English', group: 'Pages', size: Size(390, 844))
 Widget homeEnglishPreview() {
   return wrapAppPreview(
     const HomeScreen(displayName: 'Alex'),
@@ -40,7 +53,7 @@ Widget homeEnglishPreview() {
   );
 }
 
-@Preview(name: 'Home page · German', group: 'Pages')
+@Preview(name: 'Home page · German', group: 'Pages', size: Size(390, 844))
 Widget homeGermanPreview() {
   return wrapAppPreview(
     const HomeScreen(displayName: 'Alex'),
