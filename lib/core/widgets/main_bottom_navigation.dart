@@ -109,7 +109,7 @@ class _MainBottomNavigationState extends State<MainBottomNavigation> {
   }
 }
 
-class _NavigationItem extends StatelessWidget {
+class _NavigationItem extends StatefulWidget {
   const _NavigationItem({
     required this.label,
     required this.tooltip,
@@ -131,25 +131,55 @@ class _NavigationItem extends StatelessWidget {
   final bool profileArt;
 
   @override
+  State<_NavigationItem> createState() => _NavigationItemState();
+}
+
+class _NavigationItemState extends State<_NavigationItem> {
+  bool _isPressed = false;
+  bool _isFocused = false;
+
+  void _setPressed(bool isPressed) {
+    if (_isPressed != isPressed) {
+      setState(() => _isPressed = isPressed);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final foregroundColor = isSelected ? selectedColor : defaultColor;
-    final content = profileArt
+    final foregroundColor = widget.isSelected
+        ? widget.selectedColor
+        : widget.defaultColor;
+    final iconScale = _isPressed ? 0.94 : 1.0;
+    final focusRing = _isFocused
+        ? Border.all(color: const Color(0xFF124C42), width: 1)
+        : null;
+    final content = widget.profileArt
         ? SizedBox(
-            width: 52,
-            height: 52,
-            child: DecoratedBox(
+            width: 64,
+            height: 64,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeInOut,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: isSelected
-                    ? Border.all(color: const Color(0xFF124C42), width: 2)
-                    : null,
+                color: const Color(0xFFFFE27B),
+                border:
+                    focusRing ??
+                    (widget.isSelected
+                        ? Border.all(color: const Color(0xFF124C42), width: 2)
+                        : null),
               ),
               child: Center(
-                child: SvgPicture.asset(
-                  'assets/branding/mascot-front.svg',
-                  width: 44,
-                  height: 44,
-                  semanticsLabel: label,
+                child: AnimatedScale(
+                  scale: iconScale,
+                  duration: const Duration(milliseconds: 100),
+                  curve: Curves.easeOut,
+                  child: SvgPicture.asset(
+                    'assets/branding/mascot-front.svg',
+                    width: 48,
+                    height: 48,
+                    semanticsLabel: widget.label,
+                  ),
                 ),
               ),
             ),
@@ -157,29 +187,37 @@ class _NavigationItem extends StatelessWidget {
         : Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeInOut,
                 width: 56,
                 height: 32,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isSelected
+                  color: widget.isSelected
                       ? const Color(0xFFFFD45A)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(16),
+                  border: focusRing,
                 ),
-                child: SvgPicture.asset(
-                  iconAsset!,
-                  width: 24,
-                  height: 24,
-                  colorFilter: ColorFilter.mode(
-                    foregroundColor,
-                    BlendMode.srcIn,
+                child: AnimatedScale(
+                  scale: iconScale,
+                  duration: const Duration(milliseconds: 100),
+                  curve: Curves.easeOut,
+                  child: SvgPicture.asset(
+                    widget.iconAsset!,
+                    width: 24,
+                    height: 24,
+                    colorFilter: ColorFilter.mode(
+                      foregroundColor,
+                      BlendMode.srcIn,
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                label,
+                widget.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -193,18 +231,27 @@ class _NavigationItem extends StatelessWidget {
           );
 
     final item = Semantics(
-      selected: isSelected,
-      tooltip: tooltip,
+      selected: widget.isSelected,
+      tooltip: widget.tooltip,
       child: InkWell(
-        onTap: onTap,
+        onTap: widget.onTap,
+        onTapDown: (_) => _setPressed(true),
+        onTapUp: (_) => _setPressed(false),
+        onTapCancel: () => _setPressed(false),
+        onFocusChange: (isFocused) {
+          if (_isFocused != isFocused) {
+            setState(() => _isFocused = isFocused);
+          }
+        },
         overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+        splashFactory: NoSplash.splashFactory,
         child: SizedBox(height: 64, child: Center(child: content)),
       ),
     );
 
     return Expanded(
       child: Tooltip(
-        message: tooltip,
+        message: widget.tooltip,
         excludeFromSemantics: true,
         triggerMode: TooltipTriggerMode.longPress,
         preferBelow: false,
