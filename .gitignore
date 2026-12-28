@@ -47,8 +47,7 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# currently no, platform source and configuration
-/android/
+# Other platform scaffolds remain ignored; Android is tracked for native configuration.
 /ios/
 /macos/
 /linux/
