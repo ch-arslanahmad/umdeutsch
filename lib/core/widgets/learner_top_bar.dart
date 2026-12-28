@@ -45,75 +45,63 @@ class LearnerTopBar extends StatelessWidget implements PreferredSizeWidget {
                 semanticsLabel: strings.germanCourse,
               ),
               Expanded(
-                child: Semantics(
-                  label: name,
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      height: 22 / 16,
-                    ),
-                  ),
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w600, height: 22 / 16),
                 ),
               ),
               Tooltip(
                 message: strings.streakLabel(streakCount),
-                child: Semantics(
-                  button: onStreakPressed != null,
-                  label: strings.streakLabel(streakCount),
-                  child: InkWell(
-                    onTap: onStreakPressed,
-                    borderRadius: BorderRadius.circular(24),
-                    child: SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SvgPicture.asset(
-                            'assets/illustrations/navigation/streak-fill.svg',
-                            width: 26,
-                            height: 26,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '$streakCount',
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  height: 22 / 16,
-                                ),
-                          ),
-                        ],
-                      ),
+                child: InkWell(
+                  onTap: onStreakPressed,
+                  borderRadius: BorderRadius.circular(24),
+                  child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SvgPicture.asset(
+                          'assets/illustrations/navigation/streak-fill.svg',
+                          width: 26,
+                          height: 26,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '$streakCount',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                height: 22 / 16,
+                              ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
               Tooltip(
                 message: strings.experiencePoints(experiencePoints),
-                child: Semantics(
-                  label: strings.experiencePoints(experiencePoints),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SvgPicture.asset(
-                        'assets/illustrations/navigation/xp-fill.svg',
-                        width: 26,
-                        height: 26,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SvgPicture.asset(
+                      'assets/illustrations/navigation/xp-fill.svg',
+                      width: 26,
+                      height: 26,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      strings.experiencePoints(experiencePoints),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        height: 22 / 16,
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        strings.experiencePoints(experiencePoints),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          height: 22 / 16,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ],

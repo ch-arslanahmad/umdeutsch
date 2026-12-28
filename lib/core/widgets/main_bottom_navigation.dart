@@ -167,9 +167,7 @@ class _NavigationItem extends StatelessWidget {
           );
 
     final item = Semantics(
-      button: onTap != null,
       selected: isSelected,
-      label: label,
       child: InkWell(
         onTap: onTap,
         child: SizedBox(height: 64, child: Center(child: content)),
