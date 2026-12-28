@@ -8,12 +8,79 @@
   "welcomeNameHelper": "Just a name. No account needed.",
   "welcomeGetStarted": "Get started",
   "loadingPleaseWait": "Please wait...",
+  "homeGreeting": "Hallo! Ready to learn?",
+  "homeJourneyTitle": "Your German journey",
+  "homeCourseProgress": "Course progress",
+  "homeLessonsProgress": "{completed} of {total} lessons",
+  "@homeLessonsProgress": {
+    "placeholders": {
+      "completed": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "homeLearningPath": "Your learning path",
+  "homeLessonUpNext": "LESSON {number} · UP NEXT",
+  "@homeLessonUpNext": {"placeholders": {"number": {"type": "int"}}},
+  "homeLessonInProgress": "LESSON {number} · IN PROGRESS",
+  "@homeLessonInProgress": {"placeholders": {"number": {"type": "int"}}},
+  "homeStartLesson": "Start lesson",
+  "homeResumeLesson": "Continue lesson",
+  "homeLessonCompleted": "Lesson {number} · Complete",
+  "@homeLessonCompleted": {"placeholders": {"number": {"type": "int"}}},
+  "homeLessonLocked": "Lesson {number} · Locked",
+  "@homeLessonLocked": {"placeholders": {"number": {"type": "int"}}},
+  "homeReplayLesson": "Replay lesson",
+  "homeCourseComplete": "Keep your new German fresh with a short review.",
+  "homeCourseCompleteTitle": "You finished your first unit!",
+  "homePractice": "Start practice",
+  "homeOfflineTitle": "No internet connection",
+  "homeOfflineDescription": "Reconnect and try again.",
+  "homeRetry": "Retry",
+  "homeLocalDataTitle": "Couldn’t load lessons",
+  "homeLocalDataDescription": "Try loading your saved course again.",
+  "progressUnavailable": "Progress unavailable",
+  "homeLessonHelloTitle": "Hello!",
+  "homeLessonHelloGoal": "Greet someone in German.",
+  "homeLessonIntroduceTitle": "Introduce yourself",
+  "homeLessonIntroduceGoal": "Say your name and ask someone theirs.",
+  "homeLessonCafeTitle": "At a café",
+  "homeLessonCafeGoal": "Order a drink politely in German.",
+  "homeLessonShoppingTitle": "Shopping",
+  "homeLessonShoppingGoal": "Shop for everyday items in German.",
+  "homeLessonDirectionsTitle": "Finding your way",
+  "homeLessonDirectionsGoal": "Ask for directions and understand the answer.",
+  "homePageTitle": "Your German course",
+  "navigationHome": "Home",
+  "navigationHomeTooltip": "Startseite",
+  "navigationPractice": "Practice",
+  "navigationPracticeTooltip": "Üben",
+  "navigationWords": "Words",
+  "navigationWordsTooltip": "Wörter",
+  "navigationProfile": "Profile",
+  "navigationProfileTooltip": "Profil",
+  "germanCourse": "German course",
+  "streakLabel": "{count} day streak",
+  "@streakLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "launchTip": "Learn the article with every noun.",
   "homeWelcome": "Welcome, {name}!",
   "@homeWelcome": {
     "placeholders": {
       "name": {
         "type": "String"
+      }
+    }
+  },
+  "experiencePoints": "{count} XP",
+  "@experiencePoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
