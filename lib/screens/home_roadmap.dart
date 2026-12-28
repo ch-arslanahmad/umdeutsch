@@ -232,7 +232,7 @@ class _CurrentLessonCard extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 165),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: const Border(
           left: BorderSide(color: AppTheme.borderSubtle),
