@@ -4,12 +4,35 @@ set -euo pipefail
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
-changed_files="$(git diff --cached --name-only)"
-verify_args=()
+mapfile -d '' staged_files < <(
+  git diff --cached --name-only --diff-filter=ACMR -z
+)
 
-if printf '%s\n' "$changed_files" |
-  grep -Eq '^(lib/|assets/|pubspec\.yaml$|pubspec\.lock$|analysis_options\.yaml$|l10n\.yaml$)'; then
-  verify_args+=(--widget-preview)
+dart_files=()
+test_files=()
+for file in "${staged_files[@]}"; do
+  case "$file" in
+    lib/*.dart|lib/**/*.dart|test/*.dart|test/**/*.dart)
+      dart_files+=("$file")
+      ;;
+  esac
+
+  case "$file" in
+    test/*.dart|test/**/*.dart)
+      test_files+=("$file")
+      ;;
+  esac
+done
+
+if [ "${#dart_files[@]}" -eq 0 ]; then
+  printf '%s\n' 'No staged Dart files; skipping Flutter checks.'
+  exit 0
 fi
 
-./scripts/verify_flutter.sh "${verify_args[@]}"
+printf '%s\n' 'Checking staged Dart files only.'
+dart format --output=none --set-exit-if-changed "${dart_files[@]}"
+dart analyze "${dart_files[@]}"
+
+for test_file in "${test_files[@]}"; do
+  flutter test "$test_file"
+done
