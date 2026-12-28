@@ -19,6 +19,9 @@ class _HomeCourseSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
     final progress = courseState.completedLessons / courseState.lessons.length;
+    final hasCurrent = courseState.lessons.any(
+      (lesson) => lesson.status == HomeLessonStatus.current,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,6 +59,13 @@ class _HomeCourseSummary extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         ProgressBar(value: progress),
+        if (!hasCurrent) ...[
+          const SizedBox(height: 12),
+          _CourseCompleteMessage(
+            strings: strings,
+            onPracticeSelected: onPracticeSelected,
+          ),
+        ],
         const SizedBox(height: 16),
         Text(
           strings.homeLearningPath,
@@ -72,7 +82,6 @@ class _HomeCourseSummary extends StatelessWidget {
           onLessonSelected: onLessonSelected,
           resumeLessonId: resumeLessonId,
           onResumeLessonSelected: onResumeLessonSelected,
-          onPracticeSelected: onPracticeSelected,
         ),
       ],
     );

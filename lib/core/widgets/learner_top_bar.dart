@@ -11,6 +11,7 @@ class LearnerTopBar extends StatelessWidget implements PreferredSizeWidget {
     required this.streakCount,
     required this.experiencePoints,
     this.onStreakPressed,
+    this.progressUnavailable = false,
     super.key,
   });
 
@@ -18,6 +19,7 @@ class LearnerTopBar extends StatelessWidget implements PreferredSizeWidget {
   final int streakCount;
   final int experiencePoints;
   final VoidCallback? onStreakPressed;
+  final bool progressUnavailable;
 
   @override
   Size get preferredSize => const Size.fromHeight(60);
@@ -28,6 +30,9 @@ class LearnerTopBar extends StatelessWidget implements PreferredSizeWidget {
     final name = displayName.trim().isEmpty
         ? strings.genericLearner
         : displayName.trim();
+    final unavailableLabel = progressUnavailable
+        ? strings.progressUnavailable
+        : null;
 
     return Material(
       color: Colors.white,
@@ -54,7 +59,7 @@ class LearnerTopBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
               Tooltip(
-                message: strings.streakLabel(streakCount),
+                message: unavailableLabel ?? strings.streakLabel(streakCount),
                 child: InkWell(
                   onTap: onStreakPressed,
                   borderRadius: BorderRadius.circular(24),
@@ -71,7 +76,7 @@ class LearnerTopBar extends StatelessWidget implements PreferredSizeWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '$streakCount',
+                          progressUnavailable ? '–' : '$streakCount',
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
                                 fontWeight: FontWeight.w600,
@@ -84,7 +89,9 @@ class LearnerTopBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
               Tooltip(
-                message: strings.experiencePoints(experiencePoints),
+                message:
+                    unavailableLabel ??
+                    strings.experiencePoints(experiencePoints),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -95,7 +102,9 @@ class LearnerTopBar extends StatelessWidget implements PreferredSizeWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      strings.experiencePoints(experiencePoints),
+                      progressUnavailable
+                          ? '– XP'
+                          : strings.experiencePoints(experiencePoints),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         height: 22 / 16,
@@ -127,23 +136,5 @@ Widget learnerTopBarEnglishPreview() {
       ),
     ),
     locale: const Locale('en'),
-  );
-}
-
-@Preview(
-  name: 'Learner top bar · German',
-  group: 'Components',
-  size: Size(320, 60),
-)
-Widget learnerTopBarGermanPreview() {
-  return wrapAppPreview(
-    const Scaffold(
-      appBar: LearnerTopBar(
-        displayName: 'Alexander von Deutschland',
-        streakCount: 2,
-        experiencePoints: 40,
-      ),
-    ),
-    locale: const Locale('de'),
   );
 }

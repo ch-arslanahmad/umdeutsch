@@ -169,14 +169,6 @@ Widget getStartedButtonEnglishPreview() {
   );
 }
 
-@Preview(name: 'Get started button · German', group: 'Components')
-Widget getStartedButtonGermanPreview() {
-  return wrapAppPreview(
-    const _GetStartedButtonPreview(),
-    locale: const Locale('de'),
-  );
-}
-
 class _GetStartedButtonPreview extends StatelessWidget {
   const _GetStartedButtonPreview();
 

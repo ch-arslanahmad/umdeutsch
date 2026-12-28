@@ -75,8 +75,9 @@ class _AppButtonState extends State<AppButton> {
           borderRadius: BorderRadius.circular(12),
           splashColor: palette.splash,
           overlayColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.hovered)) {
-              return palette.overlay;
+            if (states.contains(WidgetState.hovered) ||
+                states.contains(WidgetState.pressed)) {
+              return palette.overlay.withValues(alpha: 0.2);
             }
             return null;
           }),
@@ -85,8 +86,8 @@ class _AppButtonState extends State<AppButton> {
             children: [
               if (hasTactileEdge)
                 Positioned.fill(
-                  bottom: _isPressed ? 0 : 4,
-                  child: DecoratedBox(
+                  bottom: 4,
+                  child: Ink(
                     decoration: BoxDecoration(
                       color: backgroundColor,
                       borderRadius: BorderRadius.circular(12),
@@ -101,7 +102,7 @@ class _AppButtonState extends State<AppButton> {
                 )
               else
                 Positioned.fill(
-                  child: DecoratedBox(
+                  child: Ink(
                     decoration: BoxDecoration(
                       color: backgroundColor,
                       borderRadius: BorderRadius.circular(12),
@@ -110,7 +111,7 @@ class _AppButtonState extends State<AppButton> {
                 ),
               Padding(
                 padding: EdgeInsets.only(
-                  top: hasTactileEdge && _isPressed ? 4 : 0,
+                  top: hasTactileEdge && _isPressed ? 2 : 0,
                   left: 12,
                   right: 12,
                 ),
@@ -168,10 +169,10 @@ class _AppButtonState extends State<AppButton> {
       AppButtonVariant.primary => _AppButtonPalette(
         background: Theme.of(context).colorScheme.primary,
         foreground: Theme.of(context).colorScheme.onPrimary,
-        pressedBackground: AppTheme.actionPressed,
+        pressedBackground: Theme.of(context).colorScheme.primary,
         edge: AppTheme.actionPressed,
         splash: AppTheme.actionOverlay.withValues(alpha: 0.35),
-        overlay: AppTheme.actionHover,
+        overlay: AppTheme.actionOverlay,
       ),
       AppButtonVariant.secondary => _AppButtonPalette(
         background: Colors.white,
@@ -192,7 +193,7 @@ class _AppButtonState extends State<AppButton> {
       AppButtonVariant.critical => _AppButtonPalette(
         background: Theme.of(context).colorScheme.error,
         foreground: Colors.white,
-        pressedBackground: AppTheme.feedbackErrorEdge,
+        pressedBackground: Theme.of(context).colorScheme.error,
         edge: AppTheme.feedbackErrorEdge,
         splash: Colors.white.withValues(alpha: 0.28),
         overlay: Colors.white.withValues(alpha: 0.14),

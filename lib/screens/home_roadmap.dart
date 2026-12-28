@@ -27,22 +27,16 @@ class _HomeRoadmap extends StatelessWidget {
     this.onLessonSelected,
     this.resumeLessonId,
     this.onResumeLessonSelected,
-    this.onPracticeSelected,
   });
 
   final HomeCourseState courseState;
   final ValueChanged<String>? onLessonSelected;
   final String? resumeLessonId;
   final ValueChanged<String>? onResumeLessonSelected;
-  final VoidCallback? onPracticeSelected;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
-    final hasCurrent = courseState.lessons.any(
-      (lesson) => lesson.status == HomeLessonStatus.current,
-    );
-
     return Stack(
       children: [
         if (courseState.lessons.length > 1)
@@ -63,13 +57,6 @@ class _HomeRoadmap extends StatelessWidget {
                 isResuming: courseState.lessons[index].id == resumeLessonId,
                 onResume: onResumeLessonSelected,
               ),
-            if (!hasCurrent) ...[
-              const SizedBox(height: 8),
-              _CourseCompleteMessage(
-                strings: strings,
-                onPracticeSelected: onPracticeSelected,
-              ),
-            ],
           ],
         ),
       ],
@@ -242,6 +229,7 @@ class _CurrentLessonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      constraints: const BoxConstraints(minHeight: 165),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
@@ -357,6 +345,8 @@ class _FinishedOrLockedLesson extends StatelessWidget {
               onPressed: onReplay,
               size: 44,
               iconSize: 22,
+              isCircular: true,
+              outlined: true,
             ),
         ],
       ),
@@ -376,26 +366,38 @@ class _CourseCompleteMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      constraints: const BoxConstraints(minHeight: 170),
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppTheme.surfaceRaised,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppTheme.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             strings.homeCourseCompleteTitle,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontFamily: 'Manrope',
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              height: 24 / 18,
+            ),
           ),
           const SizedBox(height: 4),
-          Text(strings.homeCourseComplete),
+          Text(
+            strings.homeCourseComplete,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              fontSize: 14,
+              height: 20 / 14,
+              color: AppTheme.textSecondary,
+            ),
+          ),
           const SizedBox(height: 12),
           AppButton(
             buttonText: strings.homePractice,
-            leadingIcon: _replayIcon,
             onPressed: onPracticeSelected,
           ),
         ],

@@ -82,31 +82,33 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeCourseComplete =>
-      'Du hast den Starterkurs abgeschlossen. Übe weiter, damit du das Gelernte behältst.';
+      'Festige dein Deutsch mit einer kurzen Wiederholung.';
 
   @override
-  String get homeCourseCompleteTitle => 'Starterkurs abgeschlossen!';
+  String get homeCourseCompleteTitle => 'Erste Einheit geschafft!';
 
   @override
   String get homePractice => 'Jetzt üben';
 
   @override
-  String get homeOfflineTitle => 'Du bist offline';
+  String get homeOfflineTitle => 'Keine Internetverbindung';
 
   @override
   String get homeOfflineDescription =>
-      'Für die Startseite brauchst du eine Internetverbindung. Verbinde dich und versuche es erneut.';
+      'Stelle eine Internetverbindung her und versuche es erneut.';
 
   @override
   String get homeRetry => 'Erneut versuchen';
 
   @override
-  String get homeLocalDataTitle =>
-      'Dein Fortschritt konnte nicht geladen werden';
+  String get homeLocalDataTitle => 'Lektionen konnten nicht geladen werden';
 
   @override
   String get homeLocalDataDescription =>
-      'Deine gespeicherten Kursdaten sind gerade nicht verfügbar. Versuche es erneut, um die Startseite wiederherzustellen.';
+      'Versuche, deinen gespeicherten Kurs erneut zu laden.';
+
+  @override
+  String get progressUnavailable => 'Fortschritt nicht verfügbar';
 
   @override
   String get homeLessonHelloTitle => 'Hallo!';

@@ -22,13 +22,13 @@ enum HomeConnectionState { checking, connected, disconnected }
 
 enum HomeLessonStatus { completed, current, locked }
 
-const _cloudSlashIcon = IconData(
-  0xe1b6,
+const _wifiSlashIcon = IconData(
+  0xe4f2,
   fontFamily: 'PhosphorRegular',
   fontPackage: 'phosphor_flutter',
 );
-const _databaseIcon = IconData(
-  0xe1de,
+const _warningCircleIcon = IconData(
+  0xe4e2,
   fontFamily: 'PhosphorRegular',
   fontPackage: 'phosphor_flutter',
 );
@@ -143,24 +143,42 @@ class HomeScreen extends StatefulWidget {
 /// Startup can show this when the local learner record cannot be restored.
 class HomeLocalDataRecoveryView extends StatelessWidget {
   const HomeLocalDataRecoveryView({
+    required this.displayName,
     required this.onRetry,
     this.isRetrying = false,
+    this.onDestinationSelected,
     super.key,
   });
 
+  final String displayName;
   final VoidCallback onRetry;
   final bool isRetrying;
+  final ValueChanged<MainDestination>? onDestinationSelected;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
-    return PageRecoveryView(
-      title: strings.homeLocalDataTitle,
-      description: strings.homeLocalDataDescription,
-      icon: _databaseIcon,
-      retryLabel: strings.homeRetry,
-      onRetry: onRetry,
-      isRetrying: isRetrying,
+    return Scaffold(
+      appBar: LearnerTopBar(
+        displayName: displayName,
+        streakCount: 0,
+        experiencePoints: 0,
+        progressUnavailable: true,
+      ),
+      bottomNavigationBar: MainBottomNavigation(
+        selectedDestination: MainDestination.home,
+        onDestinationSelected: onDestinationSelected,
+      ),
+      body: PageRecoveryView(
+        title: strings.homeLocalDataTitle,
+        description: strings.homeLocalDataDescription,
+        icon: _warningCircleIcon,
+        retryLabel: strings.homeRetry,
+        onRetry: onRetry,
+        isRetrying: isRetrying,
+        isCritical: true,
+        showScaffold: false,
+      ),
     );
   }
 }
@@ -228,7 +246,8 @@ class _HomeScreenState extends State<HomeScreen> {
       HomeConnectionState.disconnected => PageRecoveryView(
         title: AppLocalizations.of(context)!.homeOfflineTitle,
         description: AppLocalizations.of(context)!.homeOfflineDescription,
-        icon: _cloudSlashIcon,
+        icon: _wifiSlashIcon,
+        iconColor: AppTheme.feedbackWarningEdge,
         retryLabel: AppLocalizations.of(context)!.homeRetry,
         isRetrying: _isRetrying,
         onRetry: _checkConnection,
@@ -274,69 +293,9 @@ void _previewPracticeSelected() {}
   group: 'Pages',
   size: Size(320, 844),
 )
-Widget homeFirstLessonEn320Preview() => _homePreview(
+Widget homeFirstLessonPreview() => _homePreview(
   locale: const Locale('en'),
   courseState: const HomeCourseState.zeroProgress(),
-);
-
-@Preview(
-  name: 'Home · first lesson · EN · 390dp',
-  group: 'Pages',
-  size: Size(390, 844),
-)
-Widget homeFirstLessonEn390Preview() => _homePreview(
-  locale: const Locale('en'),
-  courseState: const HomeCourseState.zeroProgress(),
-);
-
-@Preview(
-  name: 'Home · first lesson · DE · 320dp',
-  group: 'Pages',
-  size: Size(320, 844),
-)
-Widget homeFirstLessonDe320Preview() => _homePreview(
-  locale: const Locale('de'),
-  courseState: const HomeCourseState.zeroProgress(),
-);
-
-@Preview(
-  name: 'Home · first lesson · DE · 390dp',
-  group: 'Pages',
-  size: Size(390, 844),
-)
-Widget homeFirstLessonDe390Preview() => _homePreview(
-  locale: const Locale('de'),
-  courseState: const HomeCourseState.zeroProgress(),
-);
-
-@Preview(
-  name: 'Home · next lesson · EN · 320dp',
-  group: 'Pages',
-  size: Size(320, 844),
-)
-Widget homeNextLessonEn320Preview() => _homePreview(
-  locale: const Locale('en'),
-  courseState: const HomeCourseState.completedFirst(),
-);
-
-@Preview(
-  name: 'Home · next lesson · EN · 390dp',
-  group: 'Pages',
-  size: Size(390, 844),
-)
-Widget homeNextLessonEn390Preview() => _homePreview(
-  locale: const Locale('en'),
-  courseState: const HomeCourseState.completedFirst(),
-);
-
-@Preview(
-  name: 'Home · next lesson · DE · 320dp',
-  group: 'Pages',
-  size: Size(320, 844),
-)
-Widget homeNextLessonDe320Preview() => _homePreview(
-  locale: const Locale('de'),
-  courseState: const HomeCourseState.completedFirst(),
 );
 
 @Preview(
@@ -344,20 +303,9 @@ Widget homeNextLessonDe320Preview() => _homePreview(
   group: 'Pages',
   size: Size(390, 844),
 )
-Widget homeNextLessonDe390Preview() => _homePreview(
+Widget homeNextLessonPreview() => _homePreview(
   locale: const Locale('de'),
   courseState: const HomeCourseState.completedFirst(),
-);
-
-@Preview(
-  name: 'Home · resume · EN · 320dp',
-  group: 'Pages',
-  size: Size(320, 844),
-)
-Widget homeResumeEn320Preview() => _homePreview(
-  locale: const Locale('en'),
-  courseState: const HomeCourseState.resume(),
-  resumeLessonId: 'cafe',
 );
 
 @Preview(
@@ -365,54 +313,10 @@ Widget homeResumeEn320Preview() => _homePreview(
   group: 'Pages',
   size: Size(390, 844),
 )
-Widget homeResumeEn390Preview() => _homePreview(
+Widget homeResumePreview() => _homePreview(
   locale: const Locale('en'),
   courseState: const HomeCourseState.resume(),
   resumeLessonId: 'cafe',
-);
-
-@Preview(
-  name: 'Home · resume · DE · 320dp',
-  group: 'Pages',
-  size: Size(320, 844),
-)
-Widget homeResumeDe320Preview() => _homePreview(
-  locale: const Locale('de'),
-  courseState: const HomeCourseState.resume(),
-  resumeLessonId: 'cafe',
-);
-
-@Preview(
-  name: 'Home · resume · DE · 390dp',
-  group: 'Pages',
-  size: Size(390, 844),
-)
-Widget homeResumeDe390Preview() => _homePreview(
-  locale: const Locale('de'),
-  courseState: const HomeCourseState.resume(),
-  resumeLessonId: 'cafe',
-);
-
-@Preview(
-  name: 'Home · complete · EN · 320dp',
-  group: 'Pages',
-  size: Size(320, 844),
-)
-Widget homeCompleteEn320Preview() => _homePreview(
-  locale: const Locale('en'),
-  courseState: const HomeCourseState.courseComplete(),
-  complete: true,
-);
-
-@Preview(
-  name: 'Home · complete · EN · 390dp',
-  group: 'Pages',
-  size: Size(390, 844),
-)
-Widget homeCompleteEn390Preview() => _homePreview(
-  locale: const Locale('en'),
-  courseState: const HomeCourseState.courseComplete(),
-  complete: true,
 );
 
 @Preview(
@@ -420,18 +324,7 @@ Widget homeCompleteEn390Preview() => _homePreview(
   group: 'Pages',
   size: Size(320, 844),
 )
-Widget homeCompleteDe320Preview() => _homePreview(
-  locale: const Locale('de'),
-  courseState: const HomeCourseState.courseComplete(),
-  complete: true,
-);
-
-@Preview(
-  name: 'Home · complete · DE · 390dp',
-  group: 'Pages',
-  size: Size(390, 844),
-)
-Widget homeCompleteDe390Preview() => _homePreview(
+Widget homeCompletePreview() => _homePreview(
   locale: const Locale('de'),
   courseState: const HomeCourseState.courseComplete(),
   complete: true,
@@ -453,69 +346,9 @@ Widget _homeStatePreview({
   group: 'States',
   size: Size(320, 844),
 )
-Widget homeLoadingEn320Preview() => _homeStatePreview(
+Widget homeLoadingPreview() => _homeStatePreview(
   locale: const Locale('en'),
   state: HomeConnectionState.checking,
-);
-
-@Preview(
-  name: 'Home · loading · EN · 390dp',
-  group: 'States',
-  size: Size(390, 844),
-)
-Widget homeLoadingEn390Preview() => _homeStatePreview(
-  locale: const Locale('en'),
-  state: HomeConnectionState.checking,
-);
-
-@Preview(
-  name: 'Home · loading · DE · 320dp',
-  group: 'States',
-  size: Size(320, 844),
-)
-Widget homeLoadingDe320Preview() => _homeStatePreview(
-  locale: const Locale('de'),
-  state: HomeConnectionState.checking,
-);
-
-@Preview(
-  name: 'Home · loading · DE · 390dp',
-  group: 'States',
-  size: Size(390, 844),
-)
-Widget homeLoadingDe390Preview() => _homeStatePreview(
-  locale: const Locale('de'),
-  state: HomeConnectionState.checking,
-);
-
-@Preview(
-  name: 'Home · offline · EN · 320dp',
-  group: 'States',
-  size: Size(320, 844),
-)
-Widget homeOfflineEn320Preview() => _homeStatePreview(
-  locale: const Locale('en'),
-  state: HomeConnectionState.disconnected,
-);
-
-@Preview(
-  name: 'Home · offline · EN · 390dp',
-  group: 'States',
-  size: Size(390, 844),
-)
-Widget homeOfflineEn390Preview() => _homeStatePreview(
-  locale: const Locale('en'),
-  state: HomeConnectionState.disconnected,
-);
-
-@Preview(
-  name: 'Home · offline · DE · 320dp',
-  group: 'States',
-  size: Size(320, 844),
-)
-Widget homeOfflineDe320Preview() => _homeStatePreview(
-  locale: const Locale('de'),
-  state: HomeConnectionState.disconnected,
 );
 
 @Preview(
@@ -523,7 +356,20 @@ Widget homeOfflineDe320Preview() => _homeStatePreview(
   group: 'States',
   size: Size(390, 844),
 )
-Widget homeOfflineDe390Preview() => _homeStatePreview(
+Widget homeOfflinePreview() => _homeStatePreview(
   locale: const Locale('de'),
   state: HomeConnectionState.disconnected,
+);
+
+@Preview(
+  name: 'Home · local data error · EN · 390dp',
+  group: 'States',
+  size: Size(390, 844),
+)
+Widget homeLocalDataErrorPreview() => wrapAppPreview(
+  HomeLocalDataRecoveryView(
+    displayName: 'Alex',
+    onRetry: _previewPracticeSelected,
+  ),
+  locale: const Locale('en'),
 );
