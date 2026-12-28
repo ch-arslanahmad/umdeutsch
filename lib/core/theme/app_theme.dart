@@ -3,8 +3,14 @@ import 'package:flutter/material.dart';
 // basic class defining the app theme, including colors, fonts, and button styles
 
 abstract final class AppTheme {
+  static const actionHover = Color(0xFF0A5E43);
+  static const actionSecondaryHover = Color(0xFFF0F6EF);
+  static const actionSecondaryPressed = Color(0xFFE3EDE4);
   static const actionOverlay = Color(0xFF3E8A71);
   static const actionPressed = Color(0xFF084D39);
+  static const feedbackErrorEdge = Color(0xFF890900);
+  static const feedbackWarning = Color(0xFFFF8000);
+  static const feedbackWarningEdge = Color(0xFFA6500A);
   static const _background = Color(0xFFFFFCF3);
   static const _primary = Color(0xFF0E6D4D);
   static const _onPrimary = Color(0xFFFFFFFF);
