@@ -1,6 +1,6 @@
 # umDeutsch
 
-*Switch your world to German.*
+_Switch your world to German._
 
 umDeutsch is a German learning app for beginners. In a café lesson, for example, you read a short exchange, hear a drink order, then build a sentence you could use to order for yourself.
 
@@ -10,12 +10,12 @@ umDeutsch is a German learning app for beginners. In a café lesson, for example
 
 ## How learning works
 
-| Destination | What you can do |
-| --- | --- |
-| Home | Start the next lesson, resume, or revisit a completed lesson. Open the shared streak from the flame. |
-| Practice | Review missed questions, practise vocabulary, read in either language, translate short texts, or try a mixed round. |
-| Words | Search words you’ve learned, check their meanings, and hear German pronunciation. |
-| Profile | See progress and change the interface language in Settings. Look for the parrot in the navigation bar. |
+| Destination | What you can do                                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- |
+| Home        | Start the next lesson, resume, or revisit a completed lesson. Open the shared streak from the flame.                |
+| Practice    | Review missed questions, practise vocabulary, read in either language, translate short texts, or try a mixed round. |
+| Words       | Search words you’ve learned, check their meanings, and hear German pronunciation.                                   |
+| Profile     | See progress and change the interface language in Settings. Look for the parrot in the navigation bar.              |
 
 Lessons and Practice share four exercise types: multiple choice, typed response, listening, and sentence building. Missed questions return at the end. You correct them before finishing, while your score records how you did on the first try.
 
@@ -41,6 +41,17 @@ Install dependencies:
 flutter pub get
 ```
 
+### Regenerate the app icon and splash screen
+
+The Android launcher icon and startup splash screen are generated from the configured images and settings in `pubspec.yaml`. After `flutter pub get`, run these commands during setup if the generated native resources are missing, or whenever you change the source artwork or settings:
+
+```sh
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
+```
+
+The generated Android resources are committed, so you do not need to run these commands on every checkout or before every `flutter run` or build. `flutter run` and `flutter build apk --release` use the existing resources and do not regenerate them automatically.
+
 ### Run on a connected phone
 
 Enable Developer options and USB debugging on your Android phone, connect it via USB and accept the debugging prompt.
@@ -63,14 +74,3 @@ The APK is generated at `build/app/outputs/flutter-apk/app-release.apk`. Transfe
 ```sh
 flutter install -d <device-id>
 ```
-### Regenerate the app icon and splash screen
-
-The Android launcher icon and startup splash screen are generated from the configured images and settings in `pubspec.yaml`. After `flutter pub get`, run these commands during setup if the generated native resources are missing, or whenever you change the source artwork or settings:
-
-```sh
-dart run flutter_launcher_icons
-dart run flutter_native_splash:create
-```
-
-The generated Android resources are committed, so you do not need to run these commands on every checkout or before every `flutter run` or build. `flutter run` and `flutter build apk --release` use the existing resources and do not regenerate them automatically.
-
