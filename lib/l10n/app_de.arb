@@ -1,4 +1,19 @@
 {
   "@@locale": "de",
-  "appTitle": "umDeutsch"
+  "appTitle": "umDeutsch",
+  "welcomeHeading": "Hallo! Lass uns Deutsch lernen.",
+  "welcomeDescription": "Starte mit A1: kurze Lektionen, Alltagswörter und praktische deutsche Dialoge.",
+  "welcomeNameLabel": "Wie sollen wir dich nennen?",
+  "welcomeNameHint": "Dein Name",
+  "welcomeNameHelper": "Nur ein Name. Kein Konto nötig.",
+  "welcomeGetStarted": "Los geht's",
+  "homeWelcome": "Willkommen, {name}!",
+  "@homeWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "genericLearner": "Lernende"
 }

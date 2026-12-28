@@ -11,4 +11,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appTitle => 'umDeutsch';
+
+  @override
+  String get welcomeHeading => 'Hallo! Let’s learn German.';
+
+  @override
+  String get welcomeDescription =>
+      'Start from A1 with short lessons, everyday words and practical German dialogues.';
+
+  @override
+  String get welcomeNameLabel => 'What should we call you?';
+
+  @override
+  String get welcomeNameHint => 'Your name';
+
+  @override
+  String get welcomeNameHelper => 'Just a name. No account needed.';
+
+  @override
+  String get welcomeGetStarted => 'Get started';
+
+  @override
+  String homeWelcome(String name) {
+    return 'Welcome, $name!';
+  }
+
+  @override
+  String get genericLearner => 'Learner';
 }

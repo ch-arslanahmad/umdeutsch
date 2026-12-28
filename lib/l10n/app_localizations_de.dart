@@ -11,4 +11,31 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get appTitle => 'umDeutsch';
+
+  @override
+  String get welcomeHeading => 'Hallo! Lass uns Deutsch lernen.';
+
+  @override
+  String get welcomeDescription =>
+      'Starte mit A1: kurze Lektionen, Alltagswörter und praktische deutsche Dialoge.';
+
+  @override
+  String get welcomeNameLabel => 'Wie sollen wir dich nennen?';
+
+  @override
+  String get welcomeNameHint => 'Dein Name';
+
+  @override
+  String get welcomeNameHelper => 'Nur ein Name. Kein Konto nötig.';
+
+  @override
+  String get welcomeGetStarted => 'Los geht\'s';
+
+  @override
+  String homeWelcome(String name) {
+    return 'Willkommen, $name!';
+  }
+
+  @override
+  String get genericLearner => 'Lernende';
 }

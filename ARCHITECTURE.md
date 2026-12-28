@@ -1,38 +1,10 @@
-# umDeutsch architecture
+# ARCHITECTURE.md
 
 umDeutsch targets Android with Flutter and Dart. This document defines the planned structure and behavior, not completed implementations or an obligation to use a particular library. The course begins with a CEFR-aligned A1 starter unit of five practical lessons, not a complete or certified A1 curriculum. Learners enter a local display name once without signing in; progress is local, while the app requires internet access.
 
 ## Code organization
 
-```text
-lib/
-  main.dart                 Bootstrap and restore learner state
-  app/                      App shell, routes, locale and connection gate
-  core/
-    theme/                  Semantic tokens and shared component styles
-    widgets/                Reusable navigation, controls and feedback
-    services/               Connectivity, text-to-speech and storage adapters
-  learning/
-    domain/                 Questions, evaluation, scoring and correction rules
-    presentation/           Session controller, player and exercise widgets
-  data/                     Course content and learner progress repositories
-  features/
-    welcome/                First-run introduction and display name
-    home/                   Roadmap and lesson entry
-    practice/               Review selection and session creation
-    words/                  Learned vocabulary, search and lookup
-    profile/                Progress summary and language settings
-    streak/                 Calendar and daily activity summary
-  l10n/                     English and German interface strings
-test/                       Domain and widget tests
-integration_test/           Journeys and app restarts
-assets/
-  branding/                 Approved Figma mascot, wordmark and platform artwork
-  illustrations/
-    flags/                  Bundled German and UK flag SVGs
-    openmoji/               Bundled color SVGs and license
-  fonts/                    Locally bundled licensed font files
-```
+The project structure will be finalized as implementation progresses and the app's needs become clear.
 
 Keep the learning engine independent of Flutter widgets, audio and persistence so its rules can be tested in plain Dart. Presentation renders state and sends actions to a controller. Repositories isolate content and persistence; services wrap device capabilities. Reuse one player for lessons and Practice, one Streak model and one token/widget library. Keep the state-management, persistence, animation and routing package choices open until implementation warrants them.
 
