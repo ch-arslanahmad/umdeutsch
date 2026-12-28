@@ -146,6 +146,150 @@ abstract class AppLocalizations {
   /// **'Please wait...'**
   String get loadingPleaseWait;
 
+  /// No description provided for @homeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hallo! Ready to learn?'**
+  String get homeGreeting;
+
+  /// No description provided for @homeJourneyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your German journey'**
+  String get homeJourneyTitle;
+
+  /// No description provided for @homeCourseProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Course progress'**
+  String get homeCourseProgress;
+
+  /// No description provided for @homeLessonsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} lessons'**
+  String homeLessonsProgress(int completed, int total);
+
+  /// No description provided for @homeLearningPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Your learning path'**
+  String get homeLearningPath;
+
+  /// No description provided for @homeLessonUpNext.
+  ///
+  /// In en, this message translates to:
+  /// **'LESSON {number} · UP NEXT'**
+  String homeLessonUpNext(int number);
+
+  /// No description provided for @homeStartLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Start lesson'**
+  String get homeStartLesson;
+
+  /// No description provided for @homeLessonCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {number} · Complete'**
+  String homeLessonCompleted(int number);
+
+  /// No description provided for @homeLessonLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {number} · Locked'**
+  String homeLessonLocked(int number);
+
+  /// No description provided for @homeReplayLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay lesson'**
+  String get homeReplayLesson;
+
+  /// No description provided for @homeCourseComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'You completed the starter course. Keep practicing to retain what you learned.'**
+  String get homeCourseComplete;
+
+  /// No description provided for @homeOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re offline'**
+  String get homeOfflineTitle;
+
+  /// No description provided for @homeOfflineDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Home needs an internet connection. Reconnect and try again.'**
+  String get homeOfflineDescription;
+
+  /// No description provided for @homeRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get homeRetry;
+
+  /// No description provided for @homeLessonHelloTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello!'**
+  String get homeLessonHelloTitle;
+
+  /// No description provided for @homeLessonHelloGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Greet someone in German.'**
+  String get homeLessonHelloGoal;
+
+  /// No description provided for @homeLessonIntroduceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Introduce yourself'**
+  String get homeLessonIntroduceTitle;
+
+  /// No description provided for @homeLessonIntroduceGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Say your name and ask someone theirs.'**
+  String get homeLessonIntroduceGoal;
+
+  /// No description provided for @homeLessonCafeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'At a café'**
+  String get homeLessonCafeTitle;
+
+  /// No description provided for @homeLessonCafeGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Order a drink politely in German.'**
+  String get homeLessonCafeGoal;
+
+  /// No description provided for @homeLessonShoppingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get homeLessonShoppingTitle;
+
+  /// No description provided for @homeLessonShoppingGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop for everyday items in German.'**
+  String get homeLessonShoppingGoal;
+
+  /// No description provided for @homeLessonDirectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your way'**
+  String get homeLessonDirectionsTitle;
+
+  /// No description provided for @homeLessonDirectionsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for directions and understand the answer.'**
+  String get homeLessonDirectionsGoal;
+
   /// No description provided for @homePageTitle.
   ///
   /// In en, this message translates to:

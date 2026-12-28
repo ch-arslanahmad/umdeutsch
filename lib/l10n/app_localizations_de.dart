@@ -35,6 +35,91 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loadingPleaseWait => 'Bitte warten...';
 
   @override
+  String get homeGreeting => 'Hallo! Bereit zu lernen?';
+
+  @override
+  String get homeJourneyTitle => 'Deine Deutschreise';
+
+  @override
+  String get homeCourseProgress => 'Kursfortschritt';
+
+  @override
+  String homeLessonsProgress(int completed, int total) {
+    return '$completed von $total Lektionen';
+  }
+
+  @override
+  String get homeLearningPath => 'Dein Lernweg';
+
+  @override
+  String homeLessonUpNext(int number) {
+    return 'LEKTION $number · ALS NÄCHSTES';
+  }
+
+  @override
+  String get homeStartLesson => 'Lektion starten';
+
+  @override
+  String homeLessonCompleted(int number) {
+    return 'Lektion $number · Abgeschlossen';
+  }
+
+  @override
+  String homeLessonLocked(int number) {
+    return 'Lektion $number · Gesperrt';
+  }
+
+  @override
+  String get homeReplayLesson => 'Lektion wiederholen';
+
+  @override
+  String get homeCourseComplete =>
+      'Du hast den Starterkurs abgeschlossen. Übe weiter, damit du das Gelernte behältst.';
+
+  @override
+  String get homeOfflineTitle => 'Du bist offline';
+
+  @override
+  String get homeOfflineDescription =>
+      'Für die Startseite brauchst du eine Internetverbindung. Verbinde dich und versuche es erneut.';
+
+  @override
+  String get homeRetry => 'Erneut versuchen';
+
+  @override
+  String get homeLessonHelloTitle => 'Hallo!';
+
+  @override
+  String get homeLessonHelloGoal => 'Jemanden auf Deutsch begrüßen.';
+
+  @override
+  String get homeLessonIntroduceTitle => 'Dich vorstellen';
+
+  @override
+  String get homeLessonIntroduceGoal =>
+      'Deinen Namen sagen und nach dem Namen fragen.';
+
+  @override
+  String get homeLessonCafeTitle => 'Im Café';
+
+  @override
+  String get homeLessonCafeGoal => 'Höflich ein Getränk auf Deutsch bestellen.';
+
+  @override
+  String get homeLessonShoppingTitle => 'Einkaufen';
+
+  @override
+  String get homeLessonShoppingGoal =>
+      'Alltagsgegenstände auf Deutsch einkaufen.';
+
+  @override
+  String get homeLessonDirectionsTitle => 'Den Weg finden';
+
+  @override
+  String get homeLessonDirectionsGoal =>
+      'Nach dem Weg fragen und die Antwort verstehen.';
+
+  @override
   String get homePageTitle => 'Dein Deutschkurs';
 
   @override

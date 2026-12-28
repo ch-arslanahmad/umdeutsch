@@ -35,6 +35,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingPleaseWait => 'Please wait...';
 
   @override
+  String get homeGreeting => 'Hallo! Ready to learn?';
+
+  @override
+  String get homeJourneyTitle => 'Your German journey';
+
+  @override
+  String get homeCourseProgress => 'Course progress';
+
+  @override
+  String homeLessonsProgress(int completed, int total) {
+    return '$completed of $total lessons';
+  }
+
+  @override
+  String get homeLearningPath => 'Your learning path';
+
+  @override
+  String homeLessonUpNext(int number) {
+    return 'LESSON $number · UP NEXT';
+  }
+
+  @override
+  String get homeStartLesson => 'Start lesson';
+
+  @override
+  String homeLessonCompleted(int number) {
+    return 'Lesson $number · Complete';
+  }
+
+  @override
+  String homeLessonLocked(int number) {
+    return 'Lesson $number · Locked';
+  }
+
+  @override
+  String get homeReplayLesson => 'Replay lesson';
+
+  @override
+  String get homeCourseComplete =>
+      'You completed the starter course. Keep practicing to retain what you learned.';
+
+  @override
+  String get homeOfflineTitle => 'You’re offline';
+
+  @override
+  String get homeOfflineDescription =>
+      'Home needs an internet connection. Reconnect and try again.';
+
+  @override
+  String get homeRetry => 'Retry';
+
+  @override
+  String get homeLessonHelloTitle => 'Hello!';
+
+  @override
+  String get homeLessonHelloGoal => 'Greet someone in German.';
+
+  @override
+  String get homeLessonIntroduceTitle => 'Introduce yourself';
+
+  @override
+  String get homeLessonIntroduceGoal => 'Say your name and ask someone theirs.';
+
+  @override
+  String get homeLessonCafeTitle => 'At a café';
+
+  @override
+  String get homeLessonCafeGoal => 'Order a drink politely in German.';
+
+  @override
+  String get homeLessonShoppingTitle => 'Shopping';
+
+  @override
+  String get homeLessonShoppingGoal => 'Shop for everyday items in German.';
+
+  @override
+  String get homeLessonDirectionsTitle => 'Finding your way';
+
+  @override
+  String get homeLessonDirectionsGoal =>
+      'Ask for directions and understand the answer.';
+
+  @override
   String get homePageTitle => 'Your German course';
 
   @override
