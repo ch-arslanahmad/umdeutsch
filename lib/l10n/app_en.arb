@@ -26,6 +26,15 @@
       }
     }
   },
+  "launchTip": "Learn the article with every noun.",
+  "homeWelcome": "Welcome, {name}!",
+  "@homeWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "experiencePoints": "{count} XP",
   "@experiencePoints": {
     "placeholders": {

@@ -149,6 +149,7 @@ class _FormInputPreview extends StatefulWidget {
 class _FormInputPreviewState extends State<_FormInputPreview> {
   late final _controller = TextEditingController(text: widget.initialName);
 
+  // Dispose the preview's controller when its widget is removed.
   @override
   void dispose() {
     _controller.dispose();
