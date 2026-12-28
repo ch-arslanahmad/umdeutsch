@@ -158,11 +158,23 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get navigationHome;
 
+  /// No description provided for @navigationHomeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Startseite'**
+  String get navigationHomeTooltip;
+
   /// No description provided for @navigationPractice.
   ///
   /// In en, this message translates to:
   /// **'Practice'**
   String get navigationPractice;
+
+  /// No description provided for @navigationPracticeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Üben'**
+  String get navigationPracticeTooltip;
 
   /// No description provided for @navigationWords.
   ///
@@ -170,11 +182,23 @@ abstract class AppLocalizations {
   /// **'Words'**
   String get navigationWords;
 
+  /// No description provided for @navigationWordsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Wörter'**
+  String get navigationWordsTooltip;
+
   /// No description provided for @navigationProfile.
   ///
   /// In en, this message translates to:
   /// **'Profile'**
   String get navigationProfile;
+
+  /// No description provided for @navigationProfileTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Profil'**
+  String get navigationProfileTooltip;
 
   /// No description provided for @germanCourse.
   ///

@@ -10,9 +10,13 @@
   "loadingPleaseWait": "Bitte warten...",
   "homePageTitle": "Dein Deutschkurs",
   "navigationHome": "Startseite",
+  "navigationHomeTooltip": "Home",
   "navigationPractice": "Üben",
+  "navigationPracticeTooltip": "Practice",
   "navigationWords": "Wörter",
+  "navigationWordsTooltip": "Words",
   "navigationProfile": "Profil",
+  "navigationProfileTooltip": "Profile",
   "germanCourse": "Deutschkurs",
   "streakLabel": "{count} Tage in Folge",
   "@streakLabel": {
