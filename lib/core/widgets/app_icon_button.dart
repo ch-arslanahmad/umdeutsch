@@ -7,6 +7,11 @@ enum AppIconButtonVariant { tactile, flat }
 
 // Use the package's speaker glyph directly because its IconData subclass is
 // incompatible with Flutter versions where IconData is final.
+const _speakerLowIcon = IconData(
+  0xe44c,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'phosphor_flutter',
+);
 const _speakerHighIcon = IconData(
   0xe44a,
   fontFamily: 'PhosphorRegular',
@@ -20,13 +25,16 @@ class AppIconButton extends StatefulWidget {
     required this.tooltip,
     required this.onPressed,
     this.variant = AppIconButtonVariant.tactile, // default value
+    this.pressedIcon,
+    this.iconSize = 24,
     this.isCircular = false,
     this.isLoading = false,
-    this.iconScale = 1,
     this.size = 48,
   });
 
   final IconData icon;
+  final IconData? pressedIcon;
+  final double iconSize;
   final String tooltip;
   final VoidCallback? onPressed;
   final AppIconButtonVariant variant;
@@ -34,7 +42,6 @@ class AppIconButton extends StatefulWidget {
   /// Draws a circle for controls such as the audio speaker button.
   final bool isCircular;
   final bool isLoading;
-  final double iconScale;
   final double size;
 
   @override
@@ -49,6 +56,9 @@ class _AppIconButtonState extends State<AppIconButton> {
     final theme = Theme.of(context);
     final isTactile = widget.variant == AppIconButtonVariant.tactile;
     final isActive = widget.onPressed != null || widget.isLoading;
+    final icon = _isPressed && widget.pressedIcon != null
+        ? widget.pressedIcon!
+        : widget.icon;
     final radius = widget.isCircular
         ? BorderRadius.circular(widget.size / 2)
         : BorderRadius.circular(12);
@@ -118,13 +128,23 @@ class _AppIconButtonState extends State<AppIconButton> {
                               color: foregroundColor,
                             ),
                           )
-                        : AnimatedScale(
-                            scale: widget.iconScale,
-                            duration: const Duration(milliseconds: 180),
-                            curve: Curves.easeOut,
+                        : AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 120),
+                            switchInCurve: Curves.easeOut,
+                            switchOutCurve: Curves.easeIn,
+                            transitionBuilder: (child, animation) {
+                              return ScaleTransition(
+                                scale: Tween<double>(
+                                  begin: 0.8,
+                                  end: 1,
+                                ).animate(animation),
+                                child: child,
+                              );
+                            },
                             child: Icon(
-                              widget.icon,
-                              size: 24,
+                              icon,
+                              key: ValueKey(icon.codePoint),
+                              size: widget.iconSize,
                               color: foregroundColor,
                             ),
                           ),
@@ -144,24 +164,23 @@ class AppAudioButton extends StatelessWidget {
     super.key,
     required this.tooltip,
     required this.onPressed,
-    this.isPlaying = false,
     this.isLoading = false,
   });
 
   final String tooltip;
   final VoidCallback? onPressed;
-  final bool isPlaying;
   final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
     return AppIconButton(
-      icon: _speakerHighIcon,
+      icon: _speakerLowIcon,
       tooltip: tooltip,
       onPressed: onPressed,
+      pressedIcon: _speakerHighIcon,
+      iconSize: 22,
       isCircular: true,
       isLoading: isLoading,
-      iconScale: isPlaying ? 1.15 : 1,
     );
   }
 }
@@ -199,7 +218,7 @@ Widget appIconButtonsPreview() {
 }
 
 @Preview(
-  name: 'Audio button · Playing',
+  name: 'Audio button · Speaker waves on press',
   group: 'Components',
   size: Size(120, 120),
 )
@@ -210,7 +229,6 @@ Widget appAudioButtonPlayingPreview() {
         child: AppAudioButton(
           tooltip: 'Play audio',
           onPressed: _previewIconAction,
-          isPlaying: true,
         ),
       ),
     ),
