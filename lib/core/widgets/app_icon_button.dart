@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:umdeutsch/preview_app.dart';
 
 enum AppIconButtonVariant { tactile, flat }
+
+// Use the package's speaker glyph directly because its IconData subclass is
+// incompatible with Flutter versions where IconData is final.
+const _speakerHighIcon = IconData(
+  0xe44a,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'phosphor_flutter',
+);
 
 class AppIconButton extends StatefulWidget {
   const AppIconButton({
@@ -12,7 +19,7 @@ class AppIconButton extends StatefulWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
-    this.variant = AppIconButtonVariant.tactile,
+    this.variant = AppIconButtonVariant.tactile, // default value
     this.isCircular = false,
     this.isLoading = false,
     this.iconScale = 1,
@@ -23,6 +30,8 @@ class AppIconButton extends StatefulWidget {
   final String tooltip;
   final VoidCallback? onPressed;
   final AppIconButtonVariant variant;
+
+  /// Draws a circle for controls such as the audio speaker button.
   final bool isCircular;
   final bool isLoading;
   final double iconScale;
@@ -147,7 +156,7 @@ class AppAudioButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppIconButton(
-      icon: PhosphorIcons.speakerHigh(PhosphorIconsStyle.regular),
+      icon: _speakerHighIcon,
       tooltip: tooltip,
       onPressed: onPressed,
       isCircular: true,
