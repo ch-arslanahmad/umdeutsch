@@ -1,0 +1,4 @@
+interface:
+  display_name: "零基础 A2 语言教练"
+  short_description: "先准备免费声音环境，再沿最短实用路线建立可验证的 A2 基础"
+  default_prompt: "使用 $language-learning-coach 帮我从零开始学习一门语言，先准备免费声音环境，再根据我的目标开始第一课。"
