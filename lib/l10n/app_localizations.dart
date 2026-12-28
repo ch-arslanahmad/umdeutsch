@@ -182,11 +182,23 @@ abstract class AppLocalizations {
   /// **'LESSON {number} · UP NEXT'**
   String homeLessonUpNext(int number);
 
+  /// No description provided for @homeLessonInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'LESSON {number} · IN PROGRESS'**
+  String homeLessonInProgress(int number);
+
   /// No description provided for @homeStartLesson.
   ///
   /// In en, this message translates to:
   /// **'Start lesson'**
   String get homeStartLesson;
+
+  /// No description provided for @homeResumeLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue lesson'**
+  String get homeResumeLesson;
 
   /// No description provided for @homeLessonCompleted.
   ///
@@ -212,6 +224,18 @@ abstract class AppLocalizations {
   /// **'You completed the starter course. Keep practicing to retain what you learned.'**
   String get homeCourseComplete;
 
+  /// No description provided for @homeCourseCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Starter course complete!'**
+  String get homeCourseCompleteTitle;
+
+  /// No description provided for @homePractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Practice'**
+  String get homePractice;
+
   /// No description provided for @homeOfflineTitle.
   ///
   /// In en, this message translates to:
@@ -229,6 +253,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get homeRetry;
+
+  /// No description provided for @homeLocalDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load your progress'**
+  String get homeLocalDataTitle;
+
+  /// No description provided for @homeLocalDataDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved course data is unavailable right now. Try again to restore your Home screen.'**
+  String get homeLocalDataDescription;
 
   /// No description provided for @homeLessonHelloTitle.
   ///

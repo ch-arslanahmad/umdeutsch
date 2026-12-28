@@ -17,6 +17,16 @@ const _speakerHighIcon = IconData(
   fontFamily: 'PhosphorRegular',
   fontPackage: 'phosphor_flutter',
 );
+const _arrowLeftIcon = IconData(
+  0xe058,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'phosphor_flutter',
+);
+const _dotsThreeIcon = IconData(
+  0xe1fe,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'phosphor_flutter',
+);
 
 class AppIconButton extends StatefulWidget {
   const AppIconButton({
@@ -65,6 +75,8 @@ class _AppIconButtonState extends State<AppIconButton> {
     final foregroundColor = isActive
         ? (isTactile ? theme.colorScheme.onPrimary : theme.colorScheme.primary)
         : theme.colorScheme.onSurfaceVariant;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     final backgroundColor = isTactile
         ? (isActive
               ? theme.colorScheme.primary
@@ -129,7 +141,9 @@ class _AppIconButtonState extends State<AppIconButton> {
                             ),
                           )
                         : AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 120),
+                            duration: reduceMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 120),
                             switchInCurve: Curves.easeOut,
                             switchOutCurve: Curves.easeIn,
                             transitionBuilder: (child, animation) {
@@ -186,9 +200,9 @@ class AppAudioButton extends StatelessWidget {
 }
 
 @Preview(
-  name: 'Icon buttons · Tactile and flat',
+  name: 'Icon buttons · EN · 320dp',
   group: 'Components',
-  size: Size(220, 120),
+  size: Size(320, 120),
 )
 Widget appIconButtonsPreview() {
   return wrapAppPreview(
@@ -198,13 +212,13 @@ Widget appIconButtonsPreview() {
           mainAxisSize: MainAxisSize.min,
           children: [
             AppIconButton(
-              icon: Icons.arrow_back,
+              icon: _arrowLeftIcon,
               tooltip: 'Back',
               onPressed: _previewIconAction,
             ),
             SizedBox(width: 16),
             AppIconButton(
-              icon: Icons.more_horiz,
+              icon: _dotsThreeIcon,
               tooltip: 'More options',
               onPressed: _previewIconAction,
               variant: AppIconButtonVariant.flat,
@@ -216,6 +230,55 @@ Widget appIconButtonsPreview() {
     locale: const Locale('en'),
   );
 }
+
+@Preview(
+  name: 'Icon buttons · DE · 320dp',
+  group: 'Components',
+  size: Size(320, 120),
+)
+Widget appIconButtonsGerman320Preview() =>
+    _iconButtonsPreview(locale: const Locale('de'));
+
+@Preview(
+  name: 'Icon buttons · EN · 390dp',
+  group: 'Components',
+  size: Size(390, 120),
+)
+Widget appIconButtonsEnglish390Preview() =>
+    _iconButtonsPreview(locale: const Locale('en'));
+
+@Preview(
+  name: 'Icon buttons · DE · 390dp',
+  group: 'Components',
+  size: Size(390, 120),
+)
+Widget appIconButtonsGerman390Preview() =>
+    _iconButtonsPreview(locale: const Locale('de'));
+
+Widget _iconButtonsPreview({required Locale locale}) => wrapAppPreview(
+  const Scaffold(
+    body: Center(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppIconButton(
+            icon: _arrowLeftIcon,
+            tooltip: 'Back',
+            onPressed: _previewIconAction,
+          ),
+          SizedBox(width: 16),
+          AppIconButton(
+            icon: _dotsThreeIcon,
+            tooltip: 'More options',
+            onPressed: _previewIconAction,
+            variant: AppIconButtonVariant.flat,
+          ),
+        ],
+      ),
+    ),
+  ),
+  locale: locale,
+);
 
 @Preview(
   name: 'Audio button · Speaker waves on press',

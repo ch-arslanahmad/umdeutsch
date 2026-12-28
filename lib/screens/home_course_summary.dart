@@ -1,10 +1,19 @@
 part of 'home_screen.dart';
 
 class _HomeCourseSummary extends StatelessWidget {
-  const _HomeCourseSummary({required this.courseState, this.onLessonSelected});
+  const _HomeCourseSummary({
+    required this.courseState,
+    this.onLessonSelected,
+    this.resumeLessonId,
+    this.onResumeLessonSelected,
+    this.onPracticeSelected,
+  });
 
   final HomeCourseState courseState;
   final ValueChanged<String>? onLessonSelected;
+  final String? resumeLessonId;
+  final ValueChanged<String>? onResumeLessonSelected;
+  final VoidCallback? onPracticeSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +26,7 @@ class _HomeCourseSummary extends StatelessWidget {
         Text(
           strings.homeGreeting,
           style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: const Color(0xFF35544D)),
+              ?.copyWith(color: AppTheme.textSecondary),
         ),
         const SizedBox(height: 4),
         Text(
@@ -33,7 +42,7 @@ class _HomeCourseSummary extends StatelessWidget {
             Text(
               strings.homeCourseProgress,
               style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: const Color(0xFF35544D)),
+                  ?.copyWith(color: AppTheme.textSecondary),
             ),
             Text(
               strings.homeLessonsProgress(
@@ -61,6 +70,9 @@ class _HomeCourseSummary extends StatelessWidget {
         _HomeRoadmap(
           courseState: courseState,
           onLessonSelected: onLessonSelected,
+          resumeLessonId: resumeLessonId,
+          onResumeLessonSelected: onResumeLessonSelected,
+          onPracticeSelected: onPracticeSelected,
         ),
       ],
     );
