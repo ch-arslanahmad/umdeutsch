@@ -17,6 +17,8 @@ abstract final class AppTheme {
       colorScheme: const ColorScheme.light(
         primary: _primary,
         onPrimary: _onPrimary,
+        error: Color(0xFFB8382F),
+        outline: Color(0xFF657D73),
         surface: _background,
         onSurface: _textPrimary,
       ),
