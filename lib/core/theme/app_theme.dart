@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 // basic class defining the app theme, including colors, fonts, and button styles
 
 abstract final class AppTheme {
+  static const actionOverlay = Color(0xFF3E8A71);
+  static const actionPressed = Color(0xFF084D39);
   static const _background = Color(0xFFFFFCF3);
   static const _primary = Color(0xFF0E6D4D);
   static const _onPrimary = Color(0xFFFFFFFF);
@@ -51,7 +53,7 @@ abstract final class AppTheme {
             TextStyle(
               fontFamily: 'Atkinson Hyperlegible Next',
               fontSize: 16,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               height: 22 / 16,
             ),
           ),
