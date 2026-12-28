@@ -27,4 +27,5 @@ if [ "$run_widget_preview" -eq 1 ]; then
   verify_args+=(--widget-preview)
 fi
 
+unset $(git rev-parse --local-env-vars)
 ./scripts/verify_flutter.sh "${verify_args[@]}"
