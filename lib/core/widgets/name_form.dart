@@ -26,15 +26,35 @@ class NameForm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(labelText, style: Theme.of(context).textTheme.labelLarge),
+        Text(
+          labelText,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            fontFamily: 'Atkinson Hyperlegible Next',
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            height: 20 / 14,
+          ),
+        ),
         const SizedBox(height: 4),
         TextField(
           controller: controller,
+          style: const TextStyle(
+            fontFamily: 'Atkinson Hyperlegible Next',
+            fontSize: 16,
+            height: 24 / 16,
+            color: Color(0xFF142D37),
+          ),
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.done,
           onChanged: (value) => onNameChanged(value.trim()),
           decoration: InputDecoration(
             hintText: hintText,
+            hintStyle: const TextStyle(
+              fontFamily: 'Atkinson Hyperlegible Next',
+              fontSize: 16,
+              height: 24 / 16,
+              color: Color(0xFF526A62),
+            ),
             filled: true,
             fillColor: const Color(0xFFF1F3ED),
             contentPadding: const EdgeInsets.symmetric(
