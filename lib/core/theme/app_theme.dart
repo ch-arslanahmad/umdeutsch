@@ -8,10 +8,17 @@ abstract final class AppTheme {
   static const actionSecondaryPressed = Color(0xFFE3EDE4);
   static const actionOverlay = Color(0xFF3E8A71);
   static const actionPressed = Color(0xFF084D39);
+  static const actionDisabled = Color(0xFFE1E7DF);
+  static const textSecondary = Color(0xFF35544D);
+  static const textPrimary = Color(0xFF142D37);
+  static const borderSubtle = Color(0xFFD2DDD5);
+  static const surfaceBase = Color(0xFFFFFCF3);
+  static const surfaceRaised = Color(0xFFFFF4CC);
   static const progressTrack = Color(0xFFDCE6DC);
   static const progressGradientStart = Color(0xFF0BA86A);
   static const feedbackErrorEdge = Color(0xFF890900);
   static const feedbackWarning = Color(0xFFFF8000);
+  static const accentReward = Color(0xFFFFD45A);
   static const feedbackWarningEdge = Color(0xFFA6500A);
   static const _background = Color(0xFFFFFCF3);
   static const _primary = Color(0xFF0E6D4D);

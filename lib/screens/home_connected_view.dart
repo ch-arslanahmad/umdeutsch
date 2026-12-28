@@ -5,12 +5,18 @@ class _ConnectedHome extends StatelessWidget {
     required this.displayName,
     required this.courseState,
     this.onLessonSelected,
+    this.resumeLessonId,
+    this.onResumeLessonSelected,
+    this.onPracticeSelected,
     this.onDestinationSelected,
   });
 
   final String displayName;
   final HomeCourseState courseState;
   final ValueChanged<String>? onLessonSelected;
+  final String? resumeLessonId;
+  final ValueChanged<String>? onResumeLessonSelected;
+  final VoidCallback? onPracticeSelected;
   final ValueChanged<MainDestination>? onDestinationSelected;
 
   @override
@@ -37,6 +43,9 @@ class _ConnectedHome extends StatelessWidget {
           child: _HomeCourseSummary(
             courseState: courseState,
             onLessonSelected: onLessonSelected,
+            resumeLessonId: resumeLessonId,
+            onResumeLessonSelected: onResumeLessonSelected,
+            onPracticeSelected: onPracticeSelected,
           ),
         ),
       ),

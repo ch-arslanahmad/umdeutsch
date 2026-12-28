@@ -1,10 +1,40 @@
 part of 'home_screen.dart';
 
+const _checkIcon = IconData(
+  0xe182,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'phosphor_flutter',
+);
+const _lockIcon = IconData(
+  0xe308,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'phosphor_flutter',
+);
+const _playIcon = IconData(
+  0xe3d0,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'phosphor_flutter',
+);
+const _replayIcon = IconData(
+  0xe038,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'phosphor_flutter',
+);
+
 class _HomeRoadmap extends StatelessWidget {
-  const _HomeRoadmap({required this.courseState, this.onLessonSelected});
+  const _HomeRoadmap({
+    required this.courseState,
+    this.onLessonSelected,
+    this.resumeLessonId,
+    this.onResumeLessonSelected,
+    this.onPracticeSelected,
+  });
 
   final HomeCourseState courseState;
   final ValueChanged<String>? onLessonSelected;
+  final String? resumeLessonId;
+  final ValueChanged<String>? onResumeLessonSelected;
+  final VoidCallback? onPracticeSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +50,7 @@ class _HomeRoadmap extends StatelessWidget {
             left: 17,
             top: 18,
             bottom: 18,
-            child: Container(width: 2, color: const Color(0xFFD2DDD5)),
+            child: Container(width: 2, color: AppTheme.borderSubtle),
           ),
         Column(
           children: [
@@ -30,10 +60,15 @@ class _HomeRoadmap extends StatelessWidget {
                 lessonNumber: index + 1,
                 strings: strings,
                 onLessonSelected: onLessonSelected,
+                isResuming: courseState.lessons[index].id == resumeLessonId,
+                onResume: onResumeLessonSelected,
               ),
             if (!hasCurrent) ...[
               const SizedBox(height: 8),
-              _CourseCompleteMessage(strings: strings),
+              _CourseCompleteMessage(
+                strings: strings,
+                onPracticeSelected: onPracticeSelected,
+              ),
             ],
           ],
         ),
@@ -48,12 +83,16 @@ class _HomeLessonRow extends StatelessWidget {
     required this.lessonNumber,
     required this.strings,
     this.onLessonSelected,
+    this.isResuming = false,
+    this.onResume,
   });
 
   final HomeLessonState lesson;
   final int lessonNumber;
   final AppLocalizations strings;
   final ValueChanged<String>? onLessonSelected;
+  final bool isResuming;
+  final ValueChanged<String>? onResume;
 
   String _title() {
     return switch (lesson.id) {
@@ -101,9 +140,12 @@ class _HomeLessonRow extends StatelessWidget {
                     title: _title(),
                     goal: _goal(),
                     lessonNumber: lessonNumber,
-                    onPressed: onLessonSelected == null
-                        ? null
-                        : () => onLessonSelected!(lesson.id),
+                    isResuming: isResuming,
+                    onPressed: isResuming
+                        ? (onResume == null ? null : () => onResume!(lesson.id))
+                        : (onLessonSelected == null
+                              ? null
+                              : () => onLessonSelected!(lesson.id)),
                     strings: strings,
                   )
                 : _FinishedOrLockedLesson(
@@ -111,8 +153,10 @@ class _HomeLessonRow extends StatelessWidget {
                     lessonNumber: lessonNumber,
                     status: lesson.status,
                     strings: strings,
-                    onReplay: lesson.status == HomeLessonStatus.completed
-                        ? () => onLessonSelected?.call(lesson.id)
+                    onReplay:
+                        lesson.status == HomeLessonStatus.completed &&
+                            onLessonSelected != null
+                        ? () => onLessonSelected!(lesson.id)
                         : null,
                   ),
           ),
@@ -134,16 +178,18 @@ class _RoadmapMarker extends StatelessWidget {
         width: 36,
         height: 36,
         decoration: const BoxDecoration(
-          color: Color(0xFFFF8000),
+          color: AppTheme.feedbackWarning,
           shape: BoxShape.circle,
-          border: Border.fromBorderSide(BorderSide(color: Color(0xFF142D37))),
+          border: Border.fromBorderSide(
+            BorderSide(color: AppTheme.textPrimary),
+          ),
         ),
         child: Center(
           child: Container(
             width: 12,
             height: 12,
             decoration: const BoxDecoration(
-              color: Color(0xFFFFD45A),
+              color: AppTheme.accentReward,
               shape: BoxShape.circle,
             ),
           ),
@@ -152,23 +198,23 @@ class _RoadmapMarker extends StatelessWidget {
       HomeLessonStatus.completed => Container(
         width: 36,
         height: 36,
-        decoration: const BoxDecoration(
-          color: Color(0xFF0E6D4D),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.primary,
           shape: BoxShape.circle,
         ),
-        child: const Icon(Icons.check, color: Colors.white, size: 22),
+        child: const Icon(_checkIcon, color: Colors.white, size: 22),
       ),
       HomeLessonStatus.locked => Container(
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: const Color(0xFFFFFCF3),
+          color: AppTheme.surfaceBase,
           shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFFD2DDD5)),
+          border: Border.all(color: AppTheme.borderSubtle),
         ),
-        child: const Icon(
-          Icons.lock_outline,
-          color: Color(0xFF657D73),
+        child: Icon(
+          _lockIcon,
+          color: Theme.of(context).colorScheme.outline,
           size: 19,
         ),
       ),
@@ -182,6 +228,7 @@ class _CurrentLessonCard extends StatelessWidget {
     required this.goal,
     required this.lessonNumber,
     required this.onPressed,
+    required this.isResuming,
     required this.strings,
   });
 
@@ -189,6 +236,7 @@ class _CurrentLessonCard extends StatelessWidget {
   final String goal;
   final int lessonNumber;
   final VoidCallback? onPressed;
+  final bool isResuming;
   final AppLocalizations strings;
 
   @override
@@ -196,22 +244,24 @@ class _CurrentLessonCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: const Border(
-          left: BorderSide(color: Color(0xFFD2DDD5)),
-          right: BorderSide(color: Color(0xFFD2DDD5)),
-          top: BorderSide(color: Color(0xFFD2DDD5)),
-          bottom: BorderSide(color: Color(0xFFD2DDD5), width: 2),
+          left: BorderSide(color: AppTheme.borderSubtle),
+          right: BorderSide(color: AppTheme.borderSubtle),
+          top: BorderSide(color: AppTheme.borderSubtle),
+          bottom: BorderSide(color: AppTheme.borderSubtle, width: 2),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            strings.homeLessonUpNext(lessonNumber),
+            isResuming
+                ? strings.homeLessonInProgress(lessonNumber)
+                : strings.homeLessonUpNext(lessonNumber),
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: const Color(0xFF0E6D4D),
+              color: Theme.of(context).colorScheme.primary,
               fontSize: 12,
               height: 18 / 12,
             ),
@@ -230,15 +280,17 @@ class _CurrentLessonCard extends StatelessWidget {
           Text(
             goal,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: const Color(0xFF35544D),
+              color: AppTheme.textSecondary,
               fontSize: 14,
               height: 20 / 14,
             ),
           ),
           const SizedBox(height: 8),
           AppButton(
-            buttonText: strings.homeStartLesson,
-            leadingIcon: Icons.play_arrow_rounded,
+            buttonText: isResuming
+                ? strings.homeResumeLesson
+                : strings.homeStartLesson,
+            leadingIcon: _playIcon,
             onPressed: onPressed,
           ),
         ],
@@ -280,8 +332,8 @@ class _FinishedOrLockedLesson extends StatelessWidget {
                     fontFamily: 'Manrope',
                     fontWeight: FontWeight.w700,
                     color: isCompleted
-                        ? const Color(0xFF142D37)
-                        : const Color(0xFF35544D),
+                        ? AppTheme.textPrimary
+                        : AppTheme.textSecondary,
                   ),
                 ),
                 Text(
@@ -289,7 +341,7 @@ class _FinishedOrLockedLesson extends StatelessWidget {
                       ? strings.homeLessonCompleted(lessonNumber)
                       : strings.homeLessonLocked(lessonNumber),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFF35544D),
+                    color: AppTheme.textSecondary,
                     fontSize: 14,
                     height: 20 / 14,
                   ),
@@ -298,13 +350,13 @@ class _FinishedOrLockedLesson extends StatelessWidget {
             ),
           ),
           if (isCompleted)
-            IconButton(
+            AppIconButton(
+              icon: _replayIcon,
+              variant: AppIconButtonVariant.flat,
               tooltip: strings.homeReplayLesson,
               onPressed: onReplay,
-              icon: const Icon(Icons.refresh, size: 24),
-              color: const Color(0xFF35544D),
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              padding: EdgeInsets.zero,
+              size: 44,
+              iconSize: 22,
             ),
         ],
       ),
@@ -313,9 +365,13 @@ class _FinishedOrLockedLesson extends StatelessWidget {
 }
 
 class _CourseCompleteMessage extends StatelessWidget {
-  const _CourseCompleteMessage({required this.strings});
+  const _CourseCompleteMessage({
+    required this.strings,
+    this.onPracticeSelected,
+  });
 
   final AppLocalizations strings;
+  final VoidCallback? onPracticeSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -323,13 +379,26 @@ class _CourseCompleteMessage extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF4CC),
+        color: AppTheme.surfaceRaised,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Text(
-        strings.homeCourseComplete,
-        style: Theme.of(context).textTheme.bodyMedium
-            ?.copyWith(fontWeight: FontWeight.w600),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            strings.homeCourseCompleteTitle,
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(strings.homeCourseComplete),
+          const SizedBox(height: 12),
+          AppButton(
+            buttonText: strings.homePractice,
+            leadingIcon: _replayIcon,
+            onPressed: onPracticeSelected,
+          ),
+        ],
       ),
     );
   }

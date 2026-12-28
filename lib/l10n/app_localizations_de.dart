@@ -57,7 +57,15 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String homeLessonInProgress(int number) {
+    return 'LEKTION $number · IN BEARBEITUNG';
+  }
+
+  @override
   String get homeStartLesson => 'Lektion starten';
+
+  @override
+  String get homeResumeLesson => 'Lektion fortsetzen';
 
   @override
   String homeLessonCompleted(int number) {
@@ -77,6 +85,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du hast den Starterkurs abgeschlossen. Übe weiter, damit du das Gelernte behältst.';
 
   @override
+  String get homeCourseCompleteTitle => 'Starterkurs abgeschlossen!';
+
+  @override
+  String get homePractice => 'Jetzt üben';
+
+  @override
   String get homeOfflineTitle => 'Du bist offline';
 
   @override
@@ -85,6 +99,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeRetry => 'Erneut versuchen';
+
+  @override
+  String get homeLocalDataTitle =>
+      'Dein Fortschritt konnte nicht geladen werden';
+
+  @override
+  String get homeLocalDataDescription =>
+      'Deine gespeicherten Kursdaten sind gerade nicht verfügbar. Versuche es erneut, um die Startseite wiederherzustellen.';
 
   @override
   String get homeLessonHelloTitle => 'Hallo!';
