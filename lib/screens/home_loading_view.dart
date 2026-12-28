@@ -86,11 +86,11 @@ class _HomeSkeleton extends StatelessWidget {
                 ),
                 const Column(
                   children: [
-                    _LoadingLessonRow(),
-                    SizedBox(height: 12),
-                    _LoadingLessonRow(),
-                    SizedBox(height: 12),
                     _LoadingLessonRow(isCurrent: true),
+                    SizedBox(height: 12),
+                    _LoadingLessonRow(),
+                    SizedBox(height: 12),
+                    _LoadingLessonRow(),
                     SizedBox(height: 12),
                     _LoadingLessonRow(),
                     SizedBox(height: 12),
