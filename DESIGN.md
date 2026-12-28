@@ -227,7 +227,7 @@ components:
     rounded: "{rounded.tooltip}"
 ---
 
-# umDeutsch
+# DESIGN.md
 
 ## Overview
 

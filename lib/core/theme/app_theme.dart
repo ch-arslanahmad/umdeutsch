@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+
+// basic class defining the app theme, including colors, fonts, and button styles
+
+abstract final class AppTheme {
+  static const _background = Color(0xFFFFFCF3);
+  static const _primary = Color(0xFF0E6D4D);
+  static const _onPrimary = Color(0xFFFFFFFF);
+  static const _disabled = Color(0xFFE1E7DF);
+  static const _onDisabled = Color(0xFF667B71);
+  static const _textPrimary = Color(0xFF142D37);
+
+  static ThemeData get light {
+    return ThemeData(
+      colorScheme: const ColorScheme.light(
+        primary: _primary,
+        onPrimary: _onPrimary,
+        surface: _background,
+        onSurface: _textPrimary,
+      ),
+      scaffoldBackgroundColor: _background,
+      fontFamily: 'Atkinson Hyperlegible Next',
+      textTheme: const TextTheme(
+        displayLarge: TextStyle(
+          fontFamily: 'Manrope',
+          fontSize: 32,
+          fontWeight: FontWeight.w800,
+          height: 1.25,
+          color: _textPrimary,
+        ),
+        headlineLarge: TextStyle(
+          fontFamily: 'Manrope',
+          fontSize: 28,
+          fontWeight: FontWeight.w800,
+          height: 36 / 28,
+          color: _textPrimary,
+        ),
+        bodyMedium: TextStyle(fontSize: 16, height: 1.5, color: _textPrimary),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) return _disabled;
+            return _primary;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) return _onDisabled;
+            return _onPrimary;
+          }),
+          textStyle: const WidgetStatePropertyAll(
+            TextStyle(
+              fontFamily: 'Atkinson Hyperlegible Next',
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              height: 22 / 16,
+            ),
+          ),
+          minimumSize: const WidgetStatePropertyAll(Size.fromHeight(48)),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        ),
+      ),
+    );
+  }
+}

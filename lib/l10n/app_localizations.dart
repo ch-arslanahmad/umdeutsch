@@ -103,6 +103,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'umDeutsch'**
   String get appTitle;
+
+  /// No description provided for @welcomeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Hallo! Let’s learn German.'**
+  String get welcomeHeading;
+
+  /// No description provided for @welcomeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from A1 with short lessons, everyday words and practical German dialogues.'**
+  String get welcomeDescription;
+
+  /// No description provided for @welcomeNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What should we call you?'**
+  String get welcomeNameLabel;
+
+  /// No description provided for @welcomeNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get welcomeNameHint;
+
+  /// No description provided for @welcomeNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Just a name. No account needed.'**
+  String get welcomeNameHelper;
+
+  /// No description provided for @welcomeGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get welcomeGetStarted;
+
+  /// No description provided for @homeWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}!'**
+  String homeWelcome(String name);
+
+  /// No description provided for @genericLearner.
+  ///
+  /// In en, this message translates to:
+  /// **'Learner'**
+  String get genericLearner;
 }
 
 class _AppLocalizationsDelegate
