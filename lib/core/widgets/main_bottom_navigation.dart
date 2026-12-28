@@ -34,6 +34,7 @@ class _MainBottomNavigationState extends State<MainBottomNavigation> {
   }
 
   void _select(MainDestination destination) {
+    if (widget.onDestinationSelected == null) return;
     setState(() => _selectedDestination = destination);
     widget.onDestinationSelected?.call(destination);
   }
