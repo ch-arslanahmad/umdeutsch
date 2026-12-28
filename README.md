@@ -63,3 +63,14 @@ The APK is generated at `build/app/outputs/flutter-apk/app-release.apk`. Transfe
 ```sh
 flutter install -d <device-id>
 ```
+### Regenerate the app icon and splash screen
+
+The Android launcher icon and startup splash screen are generated from the configured images and settings in `pubspec.yaml`. After `flutter pub get`, run these commands during setup if the generated native resources are missing, or whenever you change the source artwork or settings:
+
+```sh
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
+```
+
+The generated Android resources are committed, so you do not need to run these commands on every checkout or before every `flutter run` or build. `flutter run` and `flutter build apk --release` use the existing resources and do not regenerate them automatically.
+
