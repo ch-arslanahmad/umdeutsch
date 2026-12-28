@@ -146,6 +146,12 @@ abstract class AppLocalizations {
   /// **'Please wait...'**
   String get loadingPleaseWait;
 
+  /// No description provided for @launchTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn the article with every noun.'**
+  String get launchTip;
+
   /// No description provided for @homeWelcome.
   ///
   /// In en, this message translates to:

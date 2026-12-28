@@ -35,6 +35,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loadingPleaseWait => 'Bitte warten...';
 
   @override
+  String get launchTip => 'Lerne den Artikel mit jedem Nomen.';
+
+  @override
   String homeWelcome(String name) {
     return 'Willkommen, $name!';
   }

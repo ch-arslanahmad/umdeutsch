@@ -8,6 +8,7 @@
   "welcomeNameHelper": "Just a name. No account needed.",
   "welcomeGetStarted": "Get started",
   "loadingPleaseWait": "Please wait...",
+  "launchTip": "Learn the article with every noun.",
   "homeWelcome": "Welcome, {name}!",
   "@homeWelcome": {
     "placeholders": {
