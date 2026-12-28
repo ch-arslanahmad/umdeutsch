@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+changed_files="$(git diff --cached --name-only)"
+verify_args=()
+
+if printf '%s\n' "$changed_files" |
+  grep -Eq '^(lib/|assets/|pubspec\.yaml$|pubspec\.lock$|analysis_options\.yaml$|l10n\.yaml$)'; then
+  verify_args+=(--widget-preview)
+fi
+
+./scripts/verify_flutter.sh "${verify_args[@]}"
