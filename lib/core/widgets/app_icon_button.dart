@@ -17,6 +17,21 @@ const _speakerHighIcon = IconData(
   fontFamily: 'PhosphorRegular',
   fontPackage: 'phosphor_flutter',
 );
+const _speakerXIcon = IconData(
+  0xe45c,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'phosphor_flutter',
+);
+const _arrowLeftIcon = IconData(
+  0xe058,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'phosphor_flutter',
+);
+const _dotsThreeIcon = IconData(
+  0xe1fe,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'phosphor_flutter',
+);
 
 class AppIconButton extends StatefulWidget {
   const AppIconButton({
@@ -28,6 +43,7 @@ class AppIconButton extends StatefulWidget {
     this.pressedIcon,
     this.iconSize = 24,
     this.isCircular = false,
+    this.outlined = false,
     this.isLoading = false,
     this.size = 48,
   });
@@ -41,6 +57,7 @@ class AppIconButton extends StatefulWidget {
 
   /// Draws a circle for controls such as the audio speaker button.
   final bool isCircular;
+  final bool outlined;
   final bool isLoading;
   final double size;
 
@@ -65,6 +82,8 @@ class _AppIconButtonState extends State<AppIconButton> {
     final foregroundColor = isActive
         ? (isTactile ? theme.colorScheme.onPrimary : theme.colorScheme.primary)
         : theme.colorScheme.onSurfaceVariant;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     final backgroundColor = isTactile
         ? (isActive
               ? theme.colorScheme.primary
@@ -80,7 +99,18 @@ class _AppIconButtonState extends State<AppIconButton> {
           color: isTactile && isActive
               ? AppTheme.actionPressed
               : backgroundColor,
-          borderRadius: radius,
+          shape: widget.isCircular
+              ? CircleBorder(
+                  side: widget.outlined
+                      ? const BorderSide(color: AppTheme.borderSubtle)
+                      : BorderSide.none,
+                )
+              : RoundedRectangleBorder(
+                  borderRadius: radius,
+                  side: widget.outlined
+                      ? const BorderSide(color: AppTheme.borderSubtle)
+                      : BorderSide.none,
+                ),
           clipBehavior: Clip.antiAlias,
           // Keep the lower tactile edge inside the same tappable target.
           child: InkWell(
@@ -106,8 +136,8 @@ class _AppIconButtonState extends State<AppIconButton> {
               children: [
                 if (isTactile && isActive)
                   Positioned.fill(
-                    bottom: _isPressed ? 0 : 4,
-                    child: DecoratedBox(
+                    bottom: 4,
+                    child: Ink(
                       decoration: BoxDecoration(
                         color: backgroundColor,
                         borderRadius: radius,
@@ -116,7 +146,7 @@ class _AppIconButtonState extends State<AppIconButton> {
                   ),
                 Padding(
                   padding: EdgeInsets.only(
-                    top: isTactile && isActive && _isPressed ? 4 : 0,
+                    top: isTactile && isActive && _isPressed ? 2 : 0,
                   ),
                   child: Center(
                     child: widget.isLoading
@@ -129,7 +159,9 @@ class _AppIconButtonState extends State<AppIconButton> {
                             ),
                           )
                         : AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 120),
+                            duration: reduceMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 120),
                             switchInCurve: Curves.easeOut,
                             switchOutCurve: Curves.easeIn,
                             transitionBuilder: (child, animation) {
@@ -174,11 +206,11 @@ class AppAudioButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppIconButton(
-      icon: _speakerLowIcon,
+      icon: onPressed == null ? _speakerXIcon : _speakerLowIcon,
       tooltip: tooltip,
       onPressed: onPressed,
       pressedIcon: _speakerHighIcon,
-      iconSize: 22,
+      iconSize: 24,
       isCircular: true,
       isLoading: isLoading,
     );
@@ -186,9 +218,9 @@ class AppAudioButton extends StatelessWidget {
 }
 
 @Preview(
-  name: 'Icon buttons · Tactile and flat',
+  name: 'Icon buttons · EN · 320dp',
   group: 'Components',
-  size: Size(220, 120),
+  size: Size(320, 120),
 )
 Widget appIconButtonsPreview() {
   return wrapAppPreview(
@@ -198,13 +230,13 @@ Widget appIconButtonsPreview() {
           mainAxisSize: MainAxisSize.min,
           children: [
             AppIconButton(
-              icon: Icons.arrow_back,
+              icon: _arrowLeftIcon,
               tooltip: 'Back',
               onPressed: _previewIconAction,
             ),
             SizedBox(width: 16),
             AppIconButton(
-              icon: Icons.more_horiz,
+              icon: _dotsThreeIcon,
               tooltip: 'More options',
               onPressed: _previewIconAction,
               variant: AppIconButtonVariant.flat,
@@ -218,22 +250,73 @@ Widget appIconButtonsPreview() {
 }
 
 @Preview(
-  name: 'Audio button · Speaker waves on press',
+  name: 'Audio control · Figma states',
   group: 'Components',
-  size: Size(120, 120),
+  size: Size(390, 120),
 )
-Widget appAudioButtonPlayingPreview() {
+Widget appAudioButtonStatesPreview() {
   return wrapAppPreview(
     const Scaffold(
       body: Center(
-        child: AppAudioButton(
-          tooltip: 'Play audio',
-          onPressed: _previewIconAction,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            _AudioButtonStatePreview(
+              label: 'Idle',
+              child: AppAudioButton(
+                tooltip: 'Play audio',
+                onPressed: _previewIconAction,
+              ),
+            ),
+            _AudioButtonStatePreview(
+              label: 'Playing',
+              child: AppIconButton(
+                icon: _speakerHighIcon,
+                tooltip: 'Stop audio',
+                onPressed: _previewIconAction,
+                isCircular: true,
+              ),
+            ),
+            _AudioButtonStatePreview(
+              label: 'Loading',
+              child: AppAudioButton(
+                tooltip: 'Loading audio',
+                onPressed: _previewIconAction,
+                isLoading: true,
+              ),
+            ),
+            _AudioButtonStatePreview(
+              label: 'Unavailable',
+              child: AppAudioButton(
+                tooltip: 'Audio unavailable',
+                onPressed: null,
+              ),
+            ),
+          ],
         ),
       ),
     ),
     locale: const Locale('en'),
   );
+}
+
+class _AudioButtonStatePreview extends StatelessWidget {
+  const _AudioButtonStatePreview({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.labelMedium),
+        const SizedBox(height: 4),
+        child,
+      ],
+    );
+  }
 }
 
 void _previewIconAction() {}
