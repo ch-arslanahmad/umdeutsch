@@ -13,12 +13,14 @@ class AppButton extends StatefulWidget {
     required this.onPressed,
     this.isLoading = false,
     this.variant = AppButtonVariant.primary,
+    this.leadingIcon,
   });
 
   final String buttonText;
   final VoidCallback? onPressed;
   final bool isLoading;
   final AppButtonVariant variant;
+  final IconData? leadingIcon;
 
   @override
   State<AppButton> createState() => _AppButtonState();
@@ -132,9 +134,25 @@ class _AppButtonState extends State<AppButton> {
                             ),
                           ],
                         )
-                      : Text(
+                      : widget.leadingIcon == null
+                      ? Text(
                           widget.buttonText,
                           style: _labelStyle(theme, foregroundColor),
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              widget.leadingIcon,
+                              size: 24,
+                              color: foregroundColor,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              widget.buttonText,
+                              style: _labelStyle(theme, foregroundColor),
+                            ),
+                          ],
                         ),
                 ),
               ),
