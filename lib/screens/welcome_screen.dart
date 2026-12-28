@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:umdeutsch/core/widgets/animated_mascot.dart';
+import 'package:umdeutsch/core/widgets/app_button.dart';
 import 'package:umdeutsch/core/widgets/name_form.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
 import 'package:umdeutsch/preview_app.dart';
@@ -20,6 +21,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   String _displayName = '';
   bool _isSaving = false;
 
+  // a stateful function to handle the disposal of the when the widget is removed from the widget tree.
+  //This is important to prevent memory leaks and ensure that resources are properly cleaned up.
   @override
   void dispose() {
     _nameController.dispose();
@@ -30,8 +33,23 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     if (_displayName.isEmpty || _isSaving) return;
 
     setState(() => _isSaving = true);
-    await widget.onComplete(_displayName);
-    if (!mounted) return;
+    try {
+      await widget.onComplete(_displayName);
+
+      // mounted means that the widget is currently shown on the screen.
+      // for an async task like login, a request to a server, or a database operation,
+      //the widget may be removed from the widget tree by going back by the user or other methods before the task is completed.
+      // so we need to check if the widget is still mounted before navigating to the next screen.
+
+      if (!mounted) return; // Check if the widget is still mounted before navigating to the next screen.
+    } finally {
+      // if mounted, set the state to false to indicate that the saving process is complete.
+      //     // Resets the loading spinner if an error occurs and the user is still on screen
+
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
@@ -59,15 +77,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      SizedBox(
-                        width: 180,
-                        height: 211,
-                        child: FittedBox(
-                          child: SvgPicture.asset(
-                            'assets/branding/mascot-full-body.svg',
-                          ),
-                        ),
-                      ),
+                      const AnimatedMascot(),
                       const SizedBox(height: 24),
                       Column(
                         children: [
@@ -80,7 +90,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           Text(
                             strings.welcomeDescription,
                             style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: const Color(0xFF35544D)),
+                                ?.copyWith(
+                                  fontFamily: 'Atkinson Hyperlegible Next',
+                                  color: const Color(0xFF35544D),
+                                ),
                             textAlign: TextAlign.center,
                           ),
                         ],
@@ -99,11 +112,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             },
                           ),
                           const SizedBox(height: 12),
-                          ElevatedButton(
-                            onPressed: _displayName.isEmpty || _isSaving
+                          AppButton(
+                            buttonText: strings.welcomeGetStarted,
+                            isLoading: _isSaving,
+                            loadingText: strings.loadingPleaseWait,
+                            onPressed: _displayName.trim().isEmpty || _isSaving
                                 ? null
-                                : _continue,
-                            child: Text(strings.welcomeGetStarted),
+                                : () async {
+                                    await _continue();
+                                  },
                           ),
                         ],
                       ),
@@ -119,7 +136,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 }
 
-@Preview(name: 'Welcome page · English', group: 'Pages')
+@Preview(name: 'Welcome page · English', group: 'Pages', size: Size(390, 844))
 Widget welcomeEnglishPreview() {
   return wrapAppPreview(
     WelcomeScreen(onComplete: (_) async {}),
@@ -127,7 +144,7 @@ Widget welcomeEnglishPreview() {
   );
 }
 
-@Preview(name: 'Welcome page · German', group: 'Pages')
+@Preview(name: 'Welcome page · German', group: 'Pages', size: Size(390, 844))
 Widget welcomeGermanPreview() {
   return wrapAppPreview(
     WelcomeScreen(onComplete: (_) async {}),
@@ -165,9 +182,9 @@ class _GetStartedButtonPreview extends StatelessWidget {
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400),
-            child: ElevatedButton(
+            child: AppButton(
+              buttonText: strings.welcomeGetStarted,
               onPressed: () {},
-              child: Text(strings.welcomeGetStarted),
             ),
           ),
         ),
