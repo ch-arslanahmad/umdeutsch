@@ -6,6 +6,8 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 import 'package:umdeutsch/core/widgets/app_button.dart';
 import 'package:umdeutsch/core/widgets/learner_top_bar.dart';
 import 'package:umdeutsch/core/widgets/main_bottom_navigation.dart';
+import 'package:umdeutsch/core/widgets/page_recovery_view.dart';
+import 'package:umdeutsch/core/widgets/progress_bar.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
 import 'package:umdeutsch/preview_app.dart';
 
@@ -172,7 +174,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return switch (_connectionState) {
       HomeConnectionState.checking => const _HomeLoadingView(),
-      HomeConnectionState.disconnected => _HomeRecoveryView(
+      HomeConnectionState.disconnected => PageRecoveryView(
+        title: AppLocalizations.of(context)!.homeOfflineTitle,
+        description: AppLocalizations.of(context)!.homeOfflineDescription,
+        icon: Icons.cloud_off_outlined,
+        retryLabel: AppLocalizations.of(context)!.homeRetry,
         isRetrying: _isRetrying,
         onRetry: _checkConnection,
       ),
@@ -276,7 +282,7 @@ class _HomeContent extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        _HomeProgressBar(value: progress),
+        ProgressBar(value: progress),
         const SizedBox(height: 16),
         Text(
           strings.homeLearningPath,
@@ -293,38 +299,6 @@ class _HomeContent extends StatelessWidget {
           onLessonSelected: onLessonSelected,
         ),
       ],
-    );
-  }
-}
-
-class _HomeProgressBar extends StatelessWidget {
-  const _HomeProgressBar({required this.value});
-
-  final double value;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 14,
-      width: double.infinity,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: const Color(0xFFDCE6DC),
-          borderRadius: BorderRadius.circular(7),
-        ),
-        child: FractionallySizedBox(
-          alignment: Alignment.centerLeft,
-          widthFactor: value,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF0BA86A), Color(0xFF0E6D4D)],
-              ),
-              borderRadius: BorderRadius.circular(7),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -714,55 +688,6 @@ class _SkeletonBlock extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFE1E7DF),
         borderRadius: BorderRadius.circular(8),
-      ),
-    );
-  }
-}
-
-class _HomeRecoveryView extends StatelessWidget {
-  const _HomeRecoveryView({required this.isRetrying, required this.onRetry});
-
-  final bool isRetrying;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context)!;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.cloud_off_outlined, size: 48),
-                const SizedBox(height: 16),
-                Text(
-                  strings.homeOfflineTitle,
-                  style: Theme.of(context).textTheme.headlineLarge,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  strings.homeOfflineDescription,
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: const Color(0xFF35544D)),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: 160,
-                  child: AppButton(
-                    buttonText: strings.homeRetry,
-                    onPressed: onRetry,
-                    isLoading: isRetrying,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
