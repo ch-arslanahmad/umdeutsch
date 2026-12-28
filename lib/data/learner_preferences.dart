@@ -6,6 +6,7 @@ class LearnerPreferences {
 
   static const _displayNameKey = 'learner.displayName';
   static const _welcomeCompletedKey = 'learner.welcomeCompleted';
+  static const _localeKey = 'learner.locale';
 
   final SharedPreferencesAsync _preferences;
 
@@ -29,5 +30,20 @@ class LearnerPreferences {
 
     await _preferences.setString(_displayNameKey, name);
     await _preferences.setBool(_welcomeCompletedKey, true);
+  }
+
+  Future<String> getLocale() async {
+    return await _preferences.getString(_localeKey) ?? 'en';
+  }
+
+  Future<void> setLocale(String locale) async {
+    if (locale != 'en' && locale != 'de') {
+      throw ArgumentError.value(
+        locale,
+        'locale',
+        'Must be either "en" or "de"',
+      );
+    }
+    await _preferences.setString(_localeKey, locale);
   }
 }

@@ -8,12 +8,79 @@
   "welcomeNameHelper": "Nur ein Name. Kein Konto nötig.",
   "welcomeGetStarted": "Los geht's",
   "loadingPleaseWait": "Bitte warten...",
+  "homeGreeting": "Hallo! Bereit zu lernen?",
+  "homeJourneyTitle": "Deine Deutschreise",
+  "homeCourseProgress": "Kursfortschritt",
+  "homeLessonsProgress": "{completed} von {total} Lektionen",
+  "@homeLessonsProgress": {
+    "placeholders": {
+      "completed": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "homeLearningPath": "Dein Lernweg",
+  "homeLessonUpNext": "LEKTION {number} · ALS NÄCHSTES",
+  "@homeLessonUpNext": {"placeholders": {"number": {"type": "int"}}},
+  "homeLessonInProgress": "LEKTION {number} · IN BEARBEITUNG",
+  "@homeLessonInProgress": {"placeholders": {"number": {"type": "int"}}},
+  "homeStartLesson": "Lektion starten",
+  "homeResumeLesson": "Lektion fortsetzen",
+  "homeLessonCompleted": "Lektion {number} · Abgeschlossen",
+  "@homeLessonCompleted": {"placeholders": {"number": {"type": "int"}}},
+  "homeLessonLocked": "Lektion {number} · Gesperrt",
+  "@homeLessonLocked": {"placeholders": {"number": {"type": "int"}}},
+  "homeReplayLesson": "Lektion wiederholen",
+  "homeCourseComplete": "Festige dein Deutsch mit einer kurzen Wiederholung.",
+  "homeCourseCompleteTitle": "Erste Einheit geschafft!",
+  "homePractice": "Jetzt üben",
+  "homeOfflineTitle": "Keine Internetverbindung",
+  "homeOfflineDescription": "Stelle eine Internetverbindung her und versuche es erneut.",
+  "homeRetry": "Erneut versuchen",
+  "homeLocalDataTitle": "Lektionen konnten nicht geladen werden",
+  "homeLocalDataDescription": "Versuche, deinen gespeicherten Kurs erneut zu laden.",
+  "progressUnavailable": "Fortschritt nicht verfügbar",
+  "homeLessonHelloTitle": "Hallo!",
+  "homeLessonHelloGoal": "Jemanden auf Deutsch begrüßen.",
+  "homeLessonIntroduceTitle": "Dich vorstellen",
+  "homeLessonIntroduceGoal": "Deinen Namen sagen und nach dem Namen fragen.",
+  "homeLessonCafeTitle": "Im Café",
+  "homeLessonCafeGoal": "Höflich ein Getränk auf Deutsch bestellen.",
+  "homeLessonShoppingTitle": "Einkaufen",
+  "homeLessonShoppingGoal": "Alltagsgegenstände auf Deutsch einkaufen.",
+  "homeLessonDirectionsTitle": "Den Weg finden",
+  "homeLessonDirectionsGoal": "Nach dem Weg fragen und die Antwort verstehen.",
+  "homePageTitle": "Dein Deutschkurs",
+  "navigationHome": "Startseite",
+  "navigationHomeTooltip": "Home",
+  "navigationPractice": "Üben",
+  "navigationPracticeTooltip": "Practice",
+  "navigationWords": "Wörter",
+  "navigationWordsTooltip": "Words",
+  "navigationProfile": "Profil",
+  "navigationProfileTooltip": "Profile",
+  "germanCourse": "Deutschkurs",
+  "streakLabel": "{count} Tage in Folge",
+  "@streakLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "launchTip": "Lerne den Artikel mit jedem Nomen.",
   "homeWelcome": "Willkommen, {name}!",
   "@homeWelcome": {
     "placeholders": {
       "name": {
         "type": "String"
+      }
+    }
+  },
+  "experiencePoints": "{count} XP",
+  "@experiencePoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

@@ -35,11 +35,156 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingPleaseWait => 'Please wait...';
 
   @override
+  String get homeGreeting => 'Hallo! Ready to learn?';
+
+  @override
+  String get homeJourneyTitle => 'Your German journey';
+
+  @override
+  String get homeCourseProgress => 'Course progress';
+
+  @override
+  String homeLessonsProgress(int completed, int total) {
+    return '$completed of $total lessons';
+  }
+
+  @override
+  String get homeLearningPath => 'Your learning path';
+
+  @override
+  String homeLessonUpNext(int number) {
+    return 'LESSON $number · UP NEXT';
+  }
+
+  @override
+  String homeLessonInProgress(int number) {
+    return 'LESSON $number · IN PROGRESS';
+  }
+
+  @override
+  String get homeStartLesson => 'Start lesson';
+
+  @override
+  String get homeResumeLesson => 'Continue lesson';
+
+  @override
+  String homeLessonCompleted(int number) {
+    return 'Lesson $number · Complete';
+  }
+
+  @override
+  String homeLessonLocked(int number) {
+    return 'Lesson $number · Locked';
+  }
+
+  @override
+  String get homeReplayLesson => 'Replay lesson';
+
+  @override
+  String get homeCourseComplete =>
+      'Keep your new German fresh with a short review.';
+
+  @override
+  String get homeCourseCompleteTitle => 'You finished your first unit!';
+
+  @override
+  String get homePractice => 'Start practice';
+
+  @override
+  String get homeOfflineTitle => 'No internet connection';
+
+  @override
+  String get homeOfflineDescription => 'Reconnect and try again.';
+
+  @override
+  String get homeRetry => 'Retry';
+
+  @override
+  String get homeLocalDataTitle => 'Couldn’t load lessons';
+
+  @override
+  String get homeLocalDataDescription => 'Try loading your saved course again.';
+
+  @override
+  String get progressUnavailable => 'Progress unavailable';
+
+  @override
+  String get homeLessonHelloTitle => 'Hello!';
+
+  @override
+  String get homeLessonHelloGoal => 'Greet someone in German.';
+
+  @override
+  String get homeLessonIntroduceTitle => 'Introduce yourself';
+
+  @override
+  String get homeLessonIntroduceGoal => 'Say your name and ask someone theirs.';
+
+  @override
+  String get homeLessonCafeTitle => 'At a café';
+
+  @override
+  String get homeLessonCafeGoal => 'Order a drink politely in German.';
+
+  @override
+  String get homeLessonShoppingTitle => 'Shopping';
+
+  @override
+  String get homeLessonShoppingGoal => 'Shop for everyday items in German.';
+
+  @override
+  String get homeLessonDirectionsTitle => 'Finding your way';
+
+  @override
+  String get homeLessonDirectionsGoal =>
+      'Ask for directions and understand the answer.';
+
+  @override
+  String get homePageTitle => 'Your German course';
+
+  @override
+  String get navigationHome => 'Home';
+
+  @override
+  String get navigationHomeTooltip => 'Startseite';
+
+  @override
+  String get navigationPractice => 'Practice';
+
+  @override
+  String get navigationPracticeTooltip => 'Üben';
+
+  @override
+  String get navigationWords => 'Words';
+
+  @override
+  String get navigationWordsTooltip => 'Wörter';
+
+  @override
+  String get navigationProfile => 'Profile';
+
+  @override
+  String get navigationProfileTooltip => 'Profil';
+
+  @override
+  String get germanCourse => 'German course';
+
+  @override
+  String streakLabel(int count) {
+    return '$count day streak';
+  }
+
+  @override
   String get launchTip => 'Learn the article with every noun.';
 
   @override
   String homeWelcome(String name) {
     return 'Welcome, $name!';
+  }
+
+  @override
+  String experiencePoints(int count) {
+    return '$count XP';
   }
 
   @override
