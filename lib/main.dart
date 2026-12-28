@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
-import 'package:umdeutsch/core/widgets/app_button.dart';
+import 'package:umdeutsch/core/widgets/page_recovery_view.dart';
 import 'package:umdeutsch/data/learner_preferences.dart';
+import 'package:umdeutsch/data/learner_progress.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
 import 'package:umdeutsch/screens/home_screen.dart';
 import 'package:umdeutsch/screens/launch_splash_screen.dart';
@@ -10,7 +11,7 @@ import 'package:umdeutsch/screens/welcome_screen.dart';
 // runApp runs MyApp which creates learner preferences (localStorage-like storage called SharedPreferences)
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // _lo
+  //
   runApp(MyApp(preferences: LearnerPreferences()));
 }
 
@@ -27,79 +28,116 @@ class _MyAppState extends State<MyApp> {
   late Future<_LaunchDestination> _launchDestination = _resolveInitialScreen();
 
   Future<_LaunchDestination> _resolveInitialScreen() async {
+    final localeCode = await widget.preferences.getLocale();
     final hasCompletedWelcome = await widget.preferences.hasCompletedWelcome();
     if (!hasCompletedWelcome) return const _LaunchDestination.welcome();
 
+    final courseState = await _restoreCourseState();
+
     final displayName = await widget.preferences.getDisplayName();
-    return _LaunchDestination.home(displayName ?? '');
+    return _LaunchDestination.home(displayName ?? '', localeCode, courseState);
   }
 
+  // retry launch if the Future fails, e.g. due to a transient error
   void _retryLaunch() {
     setState(() {
       _launchDestination = _resolveInitialScreen();
     });
   }
 
+  // restore the course state from the learner's progress stored in SharedPreferences
+  Future<HomeCourseState> _restoreCourseState() async {
+    final progress = LearnerProgress();
+    final completed = await progress.getCompletedLessonsIds();
+    const initial = HomeCourseState.zeroProgress();
+    final lessonIds = initial.lessons.map((l) => l.id).toList();
+    final current = progress.getCurrentLessonId(lessonIds, completed);
+
+    return HomeCourseState(
+      lessons: lessonIds.map((id) {
+        final status = completed.contains(id)
+            ? HomeLessonStatus.completed
+            : id == current
+            ? HomeLessonStatus.current
+            : HomeLessonStatus.locked;
+        return HomeLessonState(id: id, status: status);
+      }).toList(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'umDeutsch',
-      theme: AppTheme.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: FutureBuilder<_LaunchDestination>(
-        // rebuilds the UI when its Future changes state
-        future: _launchDestination,
-        builder: (context, snapshot) {
-          // function on how to build the UI based on the snapshot of the Future
-          // snapshot gives the current state of the Future, which can be loading, done, or error
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const LaunchSplashScreen();
-          }
+    return FutureBuilder<_LaunchDestination>(
+      // rebuilds the UI when its Future changes state
+      future: _launchDestination,
+      builder: (context, snapshot) {
+        return MaterialApp(
+          title: 'umDeutsch',
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: Locale(snapshot.data?.localeCode ?? 'en'),
+          home: Builder(
+            builder: (context) {
+              // function on how to build the UI based on the snapshot of the Future
+              // snapshot gives the current state of the Future, which can be loading, done, or error
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const LaunchSplashScreen();
+              }
 
-          // also handles the case where the Future completes with an error
-          if (snapshot.hasError) {
-            return Scaffold(
-              body: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Something went wrong',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: 160,
-                      child: AppButton(
-                        buttonText: 'Retry',
-                        onPressed: _retryLaunch,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
+              // also handles the case where the Future completes with an error
+              if (snapshot.hasError) {
+                // we would have the localization context
+                // because inside the MaterialApp builder, so we can use AppLocalizations.of(context) to get the localized strings
+                final strings = AppLocalizations.of(context)!;
 
-          final destination = snapshot.data!; // throw an error if null
-          if (destination.displayName case final displayName?) {
-            return HomeScreen(displayName: displayName);
-          }
+                return PageRecoveryView(
+                  title: strings.homeLocalDataTitle,
+                  description: strings.homeLocalDataDescription,
+                  icon: const IconData(
+                    0xe4e2,
+                    fontFamily: 'PhosphorRegular',
+                    fontPackage: 'phosphor_flutter',
+                  ),
+                  retryLabel: strings.homeRetry,
+                  onRetry: _retryLaunch,
+                  isCritical: true,
+                );
+              }
 
-          return WelcomeScreen(onComplete: widget.preferences.completeWelcome);
-        },
-      ),
-      debugShowCheckedModeBanner: false,
+              final destination = snapshot.data!; // throw an error if null
+              if (destination.displayName case final displayName?) {
+                return HomeScreen(
+                  displayName: displayName,
+                  courseState: destination.courseState,
+                );
+              }
+              return WelcomeScreen(
+                onComplete: widget.preferences.completeWelcome,
+              );
+            },
+          ),
+          debugShowCheckedModeBanner: false,
+        );
+      },
     );
   }
 }
 
 class _LaunchDestination {
-  const _LaunchDestination.welcome() : displayName = null;
-  const _LaunchDestination.home(this.displayName);
-
+  final String localeCode;
+  final HomeCourseState courseState;
   final String? displayName;
+
+  // if welcome, then default language is english and no name yet, and the course state is zero progress.
+  const _LaunchDestination.welcome()
+    : localeCode = 'en',
+      displayName = null,
+      courseState = const HomeCourseState.zeroProgress();
+
+  const _LaunchDestination.home(
+    this.displayName,
+    this.localeCode,
+    this.courseState,
+  );
 }
