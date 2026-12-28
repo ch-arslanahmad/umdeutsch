@@ -57,40 +57,45 @@ class _AppIconButtonState extends State<AppIconButton> {
       child: SizedBox(
         width: widget.size,
         height: widget.size,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: isTactile && isActive
-                ? AppTheme.actionPressed
-                : Colors.transparent,
+        child: Material(
+          color: isTactile && isActive
+              ? AppTheme.actionPressed
+              : backgroundColor,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          // Keep the lower tactile edge inside the same tappable target.
+          child: InkWell(
+            onTap: widget.isLoading ? null : widget.onPressed,
+            onTapDown: isActive && !widget.isLoading
+                ? (_) => setState(() => _isPressed = true)
+                : null,
+            onTapUp: isActive && !widget.isLoading
+                ? (_) => setState(() => _isPressed = false)
+                : null,
+            onTapCancel: () => setState(() => _isPressed = false),
             borderRadius: radius,
-          ),
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: isTactile && isActive && !_isPressed ? 4 : 0,
-            ),
-            child: Material(
-              color: backgroundColor,
-              borderRadius: radius,
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: widget.isLoading ? null : widget.onPressed,
-                onTapDown: isActive && !widget.isLoading
-                    ? (_) => setState(() => _isPressed = true)
-                    : null,
-                onTapUp: isActive && !widget.isLoading
-                    ? (_) => setState(() => _isPressed = false)
-                    : null,
-                onTapCancel: () => setState(() => _isPressed = false),
-                borderRadius: radius,
-                splashColor: AppTheme.actionOverlay.withValues(alpha: 0.35),
-                overlayColor: WidgetStateProperty.resolveWith((states) {
-                  if (states.contains(WidgetState.pressed) ||
-                      states.contains(WidgetState.hovered)) {
-                    return AppTheme.actionOverlay.withValues(alpha: 0.2);
-                  }
-                  return null;
-                }),
-                child: Padding(
+            splashColor: AppTheme.actionOverlay.withValues(alpha: 0.35),
+            overlayColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.pressed) ||
+                  states.contains(WidgetState.hovered)) {
+                return AppTheme.actionOverlay.withValues(alpha: 0.2);
+              }
+              return null;
+            }),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (isTactile && isActive)
+                  Positioned.fill(
+                    bottom: _isPressed ? 0 : 4,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: backgroundColor,
+                        borderRadius: radius,
+                      ),
+                    ),
+                  ),
+                Padding(
                   padding: EdgeInsets.only(
                     top: isTactile && isActive && _isPressed ? 4 : 0,
                   ),
@@ -116,7 +121,7 @@ class _AppIconButtonState extends State<AppIconButton> {
                           ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         ),
