@@ -32,7 +32,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeGetStarted => 'Get started';
 
   @override
-  String get loadingPleaseWait => 'Please wait';
+  String get loadingPleaseWait => 'Please wait...';
 
   @override
   String homeWelcome(String name) {

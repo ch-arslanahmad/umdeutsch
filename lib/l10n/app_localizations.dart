@@ -143,7 +143,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadingPleaseWait.
   ///
   /// In en, this message translates to:
-  /// **'Please wait'**
+  /// **'Please wait...'**
   String get loadingPleaseWait;
 
   /// No description provided for @homeWelcome.

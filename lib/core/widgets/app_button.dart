@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
+import 'package:umdeutsch/l10n/app_localizations.dart';
+import 'package:umdeutsch/preview_app.dart';
 
 class AppButton extends StatefulWidget {
   const AppButton({
@@ -7,13 +10,11 @@ class AppButton extends StatefulWidget {
     required this.buttonText,
     required this.onPressed,
     this.isLoading = false,
-    this.loadingText,
   });
 
   final String buttonText;
   final VoidCallback? onPressed;
   final bool isLoading;
-  final String? loadingText;
 
   @override
   State<AppButton> createState() => _AppButtonState();
@@ -25,6 +26,7 @@ class _AppButtonState extends State<AppButton> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final loadingText = AppLocalizations.of(context)!.loadingPleaseWait;
     final isActive = widget.onPressed != null || widget.isLoading;
     final disabledStates = {WidgetState.disabled};
     final disabledBackground =
@@ -111,7 +113,7 @@ class _AppButtonState extends State<AppButton> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                widget.loadingText ?? widget.buttonText,
+                                loadingText,
                                 style: theme.textTheme.labelLarge?.copyWith(
                                   fontFamily: 'Atkinson Hyperlegible Next',
                                   fontSize: 16,
@@ -141,4 +143,27 @@ class _AppButtonState extends State<AppButton> {
       ),
     );
   }
+}
+
+@Preview(
+  name: 'App button · Loading',
+  group: 'Components',
+  size: Size(360, 120),
+)
+Widget appButtonLoadingPreview() {
+  return wrapAppPreview(
+    Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Center(
+          child: AppButton(
+            buttonText: 'Get started',
+            onPressed: () {},
+            isLoading: true,
+          ),
+        ),
+      ),
+    ),
+    locale: const Locale('en'),
+  );
 }
