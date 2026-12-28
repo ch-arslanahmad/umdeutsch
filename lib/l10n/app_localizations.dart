@@ -140,6 +140,12 @@ abstract class AppLocalizations {
   /// **'Get started'**
   String get welcomeGetStarted;
 
+  /// No description provided for @loadingPleaseWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait'**
+  String get loadingPleaseWait;
+
   /// No description provided for @homeWelcome.
   ///
   /// In en, this message translates to:
