@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
-import 'package:umdeutsch/data/preferences/learner_preferences.dart';
+import 'package:umdeutsch/data/learner_preferences.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
 import 'package:umdeutsch/screens/welcome_screen.dart';
 
