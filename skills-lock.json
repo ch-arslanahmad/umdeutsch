@@ -14,6 +14,13 @@
       "source": "ahmtsahin/deutsch-loop",
       "sourceType": "github"
     },
+    "figma-design-to-code": {
+      "commit": "e72fb1f3551281c6e044c1fc6fcdb7e70317ff1e",
+      "computedHash": "4d0a156d25a538f771048d29dbbb571a3099bb02da8ce45b4e5bbc93dd36d8ab",
+      "skillPath": "skills/figma-design-to-code/SKILL.md",
+      "source": "figma/mcp-server-guide",
+      "sourceType": "github"
+    },
     "flutter-add-integration-test": {
       "commit": "4525385100af3536abbe04230bcf2fea265ae56d",
       "computedHash": "673adab6b5c93e8e337daecd3838eabc601a3d2951e9cef5d607f81c37eea08b",
