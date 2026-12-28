@@ -1,0 +1,55 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="256" height="256" fill="#E5E5E5"/>
+<g id="Mascot expressions">
+<rect x="-28" y="-63" width="952" height="374" rx="20" fill="#F4F2EC"/>
+<g id="Mascot/Expression">
+<g id="Emotion=Happy">
+<g id="Front-facing parrot &#194;&#183; linked">
+<g clip-path="url(#clip0_0_1)">
+<rect width="256" height="256" rx="55" fill="#FFE27B"/>
+<g id="parrot-editable-vector" clip-path="url(#clip1_0_1)">
+<g id="Clip path group">
+<mask id="mask0_0_1" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="-12" y="14" width="280" height="242">
+<g id="canvas-crop">
+<path id="Vector" d="M267.2 14.72H-11.2V256H267.2V14.72Z" fill="white"/>
+</g>
+</mask>
+<g mask="url(#mask0_0_1)">
+<g id="parrot">
+<g id="crest">
+<path id="Vector_2" d="M97.84 71.5599C86.24 57.6399 82.76 41.4 92.04 40.24C101.32 39.08 110.6 48.36 115.24 55.32C110.6 37.92 115.24 25.16 123.36 26.32C132.64 27.48 137.28 43.7199 138.44 54.16C145.4 42.5599 157 39.08 161.64 46.04C167.44 55.32 154.68 68.0799 150.04 75.04L97.84 71.5599Z" fill="#12B879" stroke-width="4.64" stroke-linejoin="round" stroke="#124C42"/>
+</g>
+<g id="head-and-shoulders">
+<path id="Vector_3" d="M51.4401 267.6C50.2801 243.24 58.4001 228.16 72.3201 218.88C34.0401 214.24 13.1601 188.72 13.1601 150.44C13.1601 95.92 56.0801 59.96 128 59.96C199.92 59.96 242.84 95.92 242.84 150.44C242.84 188.72 221.96 214.24 183.68 218.88C197.6 228.16 205.72 243.24 204.56 267.6H51.4401Z" fill="#0DB777" stroke-width="4.64" stroke-linejoin="round" stroke="#124C42"/>
+<path id="Vector_4" d="M85.0803 256C86.2403 231.64 102.48 216.56 128 216.56C153.52 216.56 169.76 231.64 170.92 256H85.0803Z" fill="#48D394"/>
+</g>
+<g id="golden-cheeks">
+<path id="Vector_5" d="M34.0401 173.64C37.5201 158.56 59.5601 155.08 79.2801 162.04C97.8401 169 104.8 182.92 94.3601 193.36C82.7601 206.12 54.9201 204.96 41.0001 193.36C35.2001 188.72 31.7201 181.76 34.0401 173.64Z" fill="#FFD45A"/>
+<path id="Vector_6" d="M221.96 173.64C218.48 158.56 196.44 155.08 176.72 162.04C158.16 169 151.2 182.92 161.64 193.36C173.24 206.12 201.08 204.96 215 193.36C220.8 188.72 224.28 181.76 221.96 173.64Z" fill="#FFD45A"/>
+</g>
+<g id="beak">
+<path id="Vector_7" d="M109.44 189.88C109.44 210.76 115.24 222.36 128 222.36C140.76 222.36 146.56 210.76 146.56 189.88H109.44Z" fill="#B8382F" stroke-width="4.64" stroke-linejoin="round" stroke="#124C42"/>
+<path id="Vector_8" d="M99.0001 181.76C99.0001 165.52 110.6 156.24 128 156.24C145.4 156.24 157 167.84 157 182.92C157 196.84 145.4 209.6 131.48 213.08C137.28 199.16 129.16 193.36 116.4 192.2C107.12 192.2 99.0001 189.88 99.0001 181.76Z" fill="#EF4B37" stroke-width="4.64" stroke-linejoin="round" stroke="#124C42"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g id="Expression &#194;&#183; smiling eyes">
+<path id="Vector_9" d="M51 145C58 131 71 121 84 121C97 121 109 127 117 140C119 143 117 147 114 147C112 147 110 146 109 144C101 134 93 130 83 130C73 130 64 137 58 148C55 152 48 151 51 145Z" fill="#124C42"/>
+<path id="Vector_10" d="M139 140C147 127 159 121 172 121C185 121 198 131 205 145C208 151 201 152 198 148C192 137 183 130 173 130C163 130 155 134 147 144C146 146 144 147 142 147C139 147 137 143 139 140Z" fill="#124C42"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_1">
+<rect width="256" height="256" rx="55" fill="white"/>
+</clipPath>
+<clipPath id="clip1_0_1">
+<rect width="278.4" height="241.28" fill="white" transform="translate(-11.2 14.72)"/>
+</clipPath>
+</defs>
+</svg>
