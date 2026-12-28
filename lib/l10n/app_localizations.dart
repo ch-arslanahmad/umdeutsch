@@ -221,31 +221,31 @@ abstract class AppLocalizations {
   /// No description provided for @homeCourseComplete.
   ///
   /// In en, this message translates to:
-  /// **'You completed the starter course. Keep practicing to retain what you learned.'**
+  /// **'Keep your new German fresh with a short review.'**
   String get homeCourseComplete;
 
   /// No description provided for @homeCourseCompleteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Starter course complete!'**
+  /// **'You finished your first unit!'**
   String get homeCourseCompleteTitle;
 
   /// No description provided for @homePractice.
   ///
   /// In en, this message translates to:
-  /// **'Go to Practice'**
+  /// **'Start practice'**
   String get homePractice;
 
   /// No description provided for @homeOfflineTitle.
   ///
   /// In en, this message translates to:
-  /// **'You’re offline'**
+  /// **'No internet connection'**
   String get homeOfflineTitle;
 
   /// No description provided for @homeOfflineDescription.
   ///
   /// In en, this message translates to:
-  /// **'Home needs an internet connection. Reconnect and try again.'**
+  /// **'Reconnect and try again.'**
   String get homeOfflineDescription;
 
   /// No description provided for @homeRetry.
@@ -257,14 +257,20 @@ abstract class AppLocalizations {
   /// No description provided for @homeLocalDataTitle.
   ///
   /// In en, this message translates to:
-  /// **'Couldn’t load your progress'**
+  /// **'Couldn’t load lessons'**
   String get homeLocalDataTitle;
 
   /// No description provided for @homeLocalDataDescription.
   ///
   /// In en, this message translates to:
-  /// **'Your saved course data is unavailable right now. Try again to restore your Home screen.'**
+  /// **'Try loading your saved course again.'**
   String get homeLocalDataDescription;
+
+  /// No description provided for @progressUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress unavailable'**
+  String get progressUnavailable;
 
   /// No description provided for @homeLessonHelloTitle.
   ///
