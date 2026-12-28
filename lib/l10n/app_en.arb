@@ -7,7 +7,7 @@
   "welcomeNameHint": "Your name",
   "welcomeNameHelper": "Just a name. No account needed.",
   "welcomeGetStarted": "Get started",
-  "loadingPleaseWait": "Please wait",
+  "loadingPleaseWait": "Please wait...",
   "homeWelcome": "Welcome, {name}!",
   "@homeWelcome": {
     "placeholders": {
