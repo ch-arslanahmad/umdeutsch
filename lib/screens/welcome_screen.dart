@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:umdeutsch/core/widgets/animated_mascot.dart';
 import 'package:umdeutsch/core/widgets/app_button.dart';
-import 'package:umdeutsch/core/widgets/name_form.dart';
+import 'package:umdeutsch/core/widgets/form_input.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
 import 'package:umdeutsch/preview_app.dart';
 import 'package:umdeutsch/screens/home_screen.dart';
@@ -19,6 +19,8 @@ class WelcomeScreen extends StatefulWidget {
 class _WelcomeScreenState extends State<WelcomeScreen> {
   final _nameController = TextEditingController();
   String _displayName = '';
+  // Keep the field neutral until the user edits, then validate the trimmed name.
+  bool _hasEditedName = false;
   bool _isSaving = false;
 
   // a stateful function to handle the disposal of the when the widget is removed from the widget tree.
@@ -102,20 +104,28 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          NameForm(
+                          FormInput(
                             controller: _nameController,
                             labelText: strings.welcomeNameLabel,
                             hintText: strings.welcomeNameHint,
                             helperText: strings.welcomeNameHelper,
+                            validation: !_hasEditedName
+                                ? FormInputValidation.neutral
+                                : _displayName.isEmpty
+                                ? FormInputValidation.invalid
+                                : FormInputValidation.valid,
+                            // The parent stores each edit and rebuilds with its new status.
                             onNameChanged: (name) {
-                              setState(() => _displayName = name);
+                              setState(() {
+                                _displayName = name;
+                                _hasEditedName = true;
+                              });
                             },
                           ),
                           const SizedBox(height: 12),
                           AppButton(
                             buttonText: strings.welcomeGetStarted,
                             isLoading: _isSaving,
-                            loadingText: strings.loadingPleaseWait,
                             onPressed: _displayName.trim().isEmpty || _isSaving
                                 ? null
                                 : () async {

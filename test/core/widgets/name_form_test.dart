@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:umdeutsch/core/widgets/name_form.dart';
+import 'package:umdeutsch/core/widgets/form_input.dart';
 
 void main() {
   testWidgets('reports the trimmed name as the learner types', (tester) async {
@@ -11,7 +11,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: NameForm(
+          body: FormInput(
             controller: controller,
             labelText: 'Your name',
             hintText: 'Your name',
