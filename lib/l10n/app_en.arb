@@ -8,11 +8,25 @@
   "welcomeNameHelper": "Just a name. No account needed.",
   "welcomeGetStarted": "Get started",
   "loadingPleaseWait": "Please wait...",
-  "homeWelcome": "Welcome, {name}!",
-  "@homeWelcome": {
+  "homePageTitle": "Your German course",
+  "navigationHome": "Home",
+  "navigationPractice": "Practice",
+  "navigationWords": "Words",
+  "navigationProfile": "Profile",
+  "germanCourse": "German course",
+  "streakLabel": "{count} day streak",
+  "@streakLabel": {
     "placeholders": {
-      "name": {
-        "type": "String"
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "experiencePoints": "{count} XP",
+  "@experiencePoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

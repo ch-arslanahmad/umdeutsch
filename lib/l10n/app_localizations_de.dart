@@ -35,8 +35,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loadingPleaseWait => 'Bitte warten...';
 
   @override
-  String homeWelcome(String name) {
-    return 'Willkommen, $name!';
+  String get homePageTitle => 'Dein Deutschkurs';
+
+  @override
+  String get navigationHome => 'Startseite';
+
+  @override
+  String get navigationPractice => 'Üben';
+
+  @override
+  String get navigationWords => 'Wörter';
+
+  @override
+  String get navigationProfile => 'Profil';
+
+  @override
+  String get germanCourse => 'Deutschkurs';
+
+  @override
+  String streakLabel(int count) {
+    return '$count Tage in Folge';
+  }
+
+  @override
+  String experiencePoints(int count) {
+    return '$count XP';
   }
 
   @override

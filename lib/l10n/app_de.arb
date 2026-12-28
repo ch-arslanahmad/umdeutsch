@@ -8,11 +8,25 @@
   "welcomeNameHelper": "Nur ein Name. Kein Konto nötig.",
   "welcomeGetStarted": "Los geht's",
   "loadingPleaseWait": "Bitte warten...",
-  "homeWelcome": "Willkommen, {name}!",
-  "@homeWelcome": {
+  "homePageTitle": "Dein Deutschkurs",
+  "navigationHome": "Startseite",
+  "navigationPractice": "Üben",
+  "navigationWords": "Wörter",
+  "navigationProfile": "Profil",
+  "germanCourse": "Deutschkurs",
+  "streakLabel": "{count} Tage in Folge",
+  "@streakLabel": {
     "placeholders": {
-      "name": {
-        "type": "String"
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "experiencePoints": "{count} XP",
+  "@experiencePoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

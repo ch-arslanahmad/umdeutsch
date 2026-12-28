@@ -146,11 +146,53 @@ abstract class AppLocalizations {
   /// **'Please wait...'**
   String get loadingPleaseWait;
 
-  /// No description provided for @homeWelcome.
+  /// No description provided for @homePageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome, {name}!'**
-  String homeWelcome(String name);
+  /// **'Your German course'**
+  String get homePageTitle;
+
+  /// No description provided for @navigationHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navigationHome;
+
+  /// No description provided for @navigationPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get navigationPractice;
+
+  /// No description provided for @navigationWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words'**
+  String get navigationWords;
+
+  /// No description provided for @navigationProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navigationProfile;
+
+  /// No description provided for @germanCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'German course'**
+  String get germanCourse;
+
+  /// No description provided for @streakLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} day streak'**
+  String streakLabel(int count);
+
+  /// No description provided for @experiencePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} XP'**
+  String experiencePoints(int count);
 
   /// No description provided for @genericLearner.
   ///
