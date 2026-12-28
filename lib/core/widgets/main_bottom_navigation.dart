@@ -15,12 +15,11 @@ class MainBottomNavigation extends StatelessWidget {
   });
 
   final MainDestination selectedDestination;
-  // Leave unset until the owning screen connects destination routes.
+  // Taps remain active even when no destination route is wired yet.
   final ValueChanged<MainDestination>? onDestinationSelected;
 
-  VoidCallback? _onSelect(MainDestination destination) {
-    final onSelect = onDestinationSelected;
-    return onSelect == null ? null : () => onSelect(destination);
+  VoidCallback _onSelect(MainDestination destination) {
+    return () => onDestinationSelected?.call(destination);
   }
 
   @override
@@ -45,6 +44,7 @@ class MainBottomNavigation extends StatelessWidget {
                 children: [
                   _NavigationItem(
                     label: strings.navigationHome,
+                    tooltip: strings.navigationHomeTooltip,
                     isSelected: selectedDestination == MainDestination.home,
                     onTap: _onSelect(MainDestination.home),
                     iconAsset: 'assets/illustrations/navigation/house-fill.svg',
@@ -53,6 +53,7 @@ class MainBottomNavigation extends StatelessWidget {
                   ),
                   _NavigationItem(
                     label: strings.navigationPractice,
+                    tooltip: strings.navigationPracticeTooltip,
                     isSelected: selectedDestination == MainDestination.practice,
                     onTap: _onSelect(MainDestination.practice),
                     iconAsset: 'assets/illustrations/navigation/repeat.svg',
@@ -61,6 +62,7 @@ class MainBottomNavigation extends StatelessWidget {
                   ),
                   _NavigationItem(
                     label: strings.navigationWords,
+                    tooltip: strings.navigationWordsTooltip,
                     isSelected: selectedDestination == MainDestination.words,
                     onTap: _onSelect(MainDestination.words),
                     iconAsset: 'assets/illustrations/navigation/books.svg',
@@ -69,6 +71,7 @@ class MainBottomNavigation extends StatelessWidget {
                   ),
                   _NavigationItem(
                     label: strings.navigationProfile,
+                    tooltip: strings.navigationProfileTooltip,
                     isSelected: selectedDestination == MainDestination.profile,
                     onTap: _onSelect(MainDestination.profile),
                     selectedColor: selectedColor,
@@ -88,6 +91,7 @@ class MainBottomNavigation extends StatelessWidget {
 class _NavigationItem extends StatelessWidget {
   const _NavigationItem({
     required this.label,
+    required this.tooltip,
     required this.isSelected,
     required this.onTap,
     required this.selectedColor,
@@ -97,8 +101,9 @@ class _NavigationItem extends StatelessWidget {
   });
 
   final String label;
+  final String tooltip;
   final bool isSelected;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
   final Color selectedColor;
   final Color defaultColor;
   final String? iconAsset;
@@ -168,6 +173,7 @@ class _NavigationItem extends StatelessWidget {
 
     final item = Semantics(
       selected: isSelected,
+      tooltip: tooltip,
       child: InkWell(
         onTap: onTap,
         child: SizedBox(height: 64, child: Center(child: content)),
@@ -175,7 +181,25 @@ class _NavigationItem extends StatelessWidget {
     );
 
     return Expanded(
-      child: profileArt ? Tooltip(message: label, child: item) : item,
+      child: Tooltip(
+        message: tooltip,
+        excludeFromSemantics: true,
+        triggerMode: TooltipTriggerMode.longPress,
+        preferBelow: false,
+        verticalOffset: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xFF142D37),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        textStyle: const TextStyle(
+          fontFamily: 'Atkinson Hyperlegible Next',
+          fontSize: 14,
+          height: 20 / 14,
+          color: Colors.white,
+        ),
+        child: item,
+      ),
     );
   }
 }

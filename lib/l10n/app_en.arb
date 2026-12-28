@@ -10,9 +10,13 @@
   "loadingPleaseWait": "Please wait...",
   "homePageTitle": "Your German course",
   "navigationHome": "Home",
+  "navigationHomeTooltip": "Startseite",
   "navigationPractice": "Practice",
+  "navigationPracticeTooltip": "Üben",
   "navigationWords": "Words",
+  "navigationWordsTooltip": "Wörter",
   "navigationProfile": "Profile",
+  "navigationProfileTooltip": "Profil",
   "germanCourse": "German course",
   "streakLabel": "{count} day streak",
   "@streakLabel": {

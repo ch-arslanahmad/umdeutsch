@@ -41,13 +41,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navigationHome => 'Startseite';
 
   @override
+  String get navigationHomeTooltip => 'Home';
+
+  @override
   String get navigationPractice => 'Üben';
+
+  @override
+  String get navigationPracticeTooltip => 'Practice';
 
   @override
   String get navigationWords => 'Wörter';
 
   @override
+  String get navigationWordsTooltip => 'Words';
+
+  @override
   String get navigationProfile => 'Profil';
+
+  @override
+  String get navigationProfileTooltip => 'Profile';
 
   @override
   String get germanCourse => 'Deutschkurs';
