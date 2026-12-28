@@ -70,6 +70,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get launchTip => 'Lerne den Artikel mit jedem Nomen.';
+
+  @override
+  String homeWelcome(String name) {
+    return 'Willkommen, $name!';
+  }
+
+  @override
   String experiencePoints(int count) {
     return '$count XP';
   }

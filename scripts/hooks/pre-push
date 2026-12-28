@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+run_widget_preview=0
+zero_sha=0000000000000000000000000000000000000000
+
+while IFS=' ' read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "$local_sha" ] || continue
+
+  if [ "$remote_sha" = "$zero_sha" ]; then
+    changed_files="$(git log --format= --name-only "$local_sha" --not --remotes)"
+  else
+    changed_files="$(git diff --name-only "$remote_sha" "$local_sha")"
+  fi
+
+  if printf '%s\n' "$changed_files" |
+    grep -Eq '^(lib/|assets/|pubspec\.yaml$|pubspec\.lock$|analysis_options\.yaml$|l10n\.yaml$)'; then
+    run_widget_preview=1
+  fi
+done
+
+verify_args=()
+if [ "$run_widget_preview" -eq 1 ]; then
+  verify_args+=(--widget-preview)
+fi
+
+./scripts/verify_flutter.sh "${verify_args[@]}"

@@ -212,6 +212,18 @@ abstract class AppLocalizations {
   /// **'{count} day streak'**
   String streakLabel(int count);
 
+  /// No description provided for @launchTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn the article with every noun.'**
+  String get launchTip;
+
+  /// No description provided for @homeWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}!'**
+  String homeWelcome(String name);
+
   /// No description provided for @experiencePoints.
   ///
   /// In en, this message translates to:
