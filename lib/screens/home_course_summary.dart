@@ -1,0 +1,68 @@
+part of 'home_screen.dart';
+
+class _HomeCourseSummary extends StatelessWidget {
+  const _HomeCourseSummary({required this.courseState, this.onLessonSelected});
+
+  final HomeCourseState courseState;
+  final ValueChanged<String>? onLessonSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final progress = courseState.completedLessons / courseState.lessons.length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          strings.homeGreeting,
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: const Color(0xFF35544D)),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          strings.homeJourneyTitle,
+          style: Theme.of(context).textTheme.headlineLarge,
+        ),
+        const SizedBox(height: 2),
+        Text('A1', style: Theme.of(context).textTheme.bodyMedium),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              strings.homeCourseProgress,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: const Color(0xFF35544D)),
+            ),
+            Text(
+              strings.homeLessonsProgress(
+                courseState.completedLessons,
+                courseState.lessons.length,
+              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ProgressBar(value: progress),
+        const SizedBox(height: 16),
+        Text(
+          strings.homeLearningPath,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            fontFamily: 'Manrope',
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            height: 28 / 22,
+          ),
+        ),
+        const SizedBox(height: 12),
+        _HomeRoadmap(
+          courseState: courseState,
+          onLessonSelected: onLessonSelected,
+        ),
+      ],
+    );
+  }
+}
