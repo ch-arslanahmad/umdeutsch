@@ -4,6 +4,7 @@ import 'package:umdeutsch/core/widgets/animated_mascot.dart';
 import 'package:umdeutsch/core/widgets/app_button.dart';
 import 'package:umdeutsch/core/widgets/form_input.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
+import 'package:umdeutsch/navigation/app_page_route.dart';
 import 'package:umdeutsch/preview_app.dart';
 import 'package:umdeutsch/screens/home_screen.dart';
 
@@ -53,10 +54,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       }
     }
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => HomeScreen(displayName: _displayName),
-      ),
+    Navigator.of(context).pushReplacement<void, void>(
+      AppPageRoute<void>(builder: (_) => HomeScreen(displayName: _displayName)),
     );
   }
 

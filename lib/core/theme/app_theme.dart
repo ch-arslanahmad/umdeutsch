@@ -47,6 +47,9 @@ abstract final class AppTheme {
         ),
         bodyMedium: TextStyle(fontSize: 16, height: 1.5, color: _textPrimary),
       ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {TargetPlatform.android: _AppPageTransitionsBuilder()},
+      ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.resolveWith((states) {
@@ -71,6 +74,39 @@ abstract final class AppTheme {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _AppPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _AppPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.of(context).disableAnimations) return child;
+
+    final incoming = animation.drive(
+      Tween<Offset>(
+        begin: const Offset(0.06, 0),
+        end: Offset.zero,
+      ).chain(CurveTween(curve: Curves.easeOutCubic)),
+    );
+    final outgoing = secondaryAnimation.drive(
+      Tween<Offset>(
+        begin: Offset.zero,
+        end: const Offset(-0.06, 0),
+      ).chain(CurveTween(curve: Curves.easeInCubic)),
+    );
+
+    return SlideTransition(
+      position: outgoing,
+      child: SlideTransition(position: incoming, child: child),
     );
   }
 }
