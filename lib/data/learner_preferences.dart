@@ -20,7 +20,7 @@ class LearnerPreferences {
     return _preferences.getString(_displayNameKey);
   }
 
-  Future<void> completeWelcome(String displayName) async {
+  Future<void> setDisplayName(String displayName) async {
     final name = displayName.trim();
     if (name.isEmpty) {
       throw ArgumentError.value(
@@ -31,6 +31,10 @@ class LearnerPreferences {
     }
 
     await _preferences.setString(_displayNameKey, name);
+  }
+
+  Future<void> completeWelcome(String displayName) async {
+    await setDisplayName(displayName);
     await _preferences.setBool(_welcomeCompletedKey, true);
   }
 

@@ -78,6 +78,7 @@ class LearnerRecord {
       locale = json['locale'],
       switched = json['switched'],
       notice = json['notice'] ?? false,
+      confirmationVariant = json['confirmationVariant'] == 1 ? 1 : 0,
       pendingDate = json['pendingDate'],
       celebration = json['celebration'],
       receipt = json['receipt'];
@@ -89,6 +90,7 @@ class LearnerRecord {
   int legacyXp;
   String locale;
   bool switched, notice;
+  int confirmationVariant;
   String? pendingDate, celebration;
   Map<String, dynamic>? receipt;
 
@@ -105,6 +107,7 @@ class LearnerRecord {
     'locale': locale,
     'switched': switched,
     'notice': notice,
+    'confirmationVariant': confirmationVariant,
     'pendingDate': pendingDate,
     'celebration': celebration,
     'receipt': receipt,
