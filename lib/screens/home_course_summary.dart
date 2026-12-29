@@ -18,7 +18,6 @@ class _HomeCourseSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
-    final progress = courseState.completedLessons / courseState.lessons.length;
     final hasCurrent = courseState.lessons.any(
       (lesson) => lesson.status == HomeLessonStatus.current,
     );
@@ -39,26 +38,15 @@ class _HomeCourseSummary extends StatelessWidget {
         const SizedBox(height: 2),
         Text('A1', style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              strings.homeCourseProgress,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: AppTheme.textSecondary),
-            ),
-            Text(
-              strings.homeLessonsProgress(
-                courseState.completedLessons,
-                courseState.lessons.length,
-              ),
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w600),
-            ),
-          ],
+        CourseProgressCard(
+          completed: courseState.completedLessons,
+          total: courseState.lessons.length,
+          label: strings.homeCourseProgress,
+          detail: strings.homeLessonsProgress(
+            courseState.completedLessons,
+            courseState.lessons.length,
+          ),
         ),
-        const SizedBox(height: 8),
-        ProgressBar(value: progress),
         if (!hasCurrent) ...[
           const SizedBox(height: 12),
           _CourseCompleteMessage(

@@ -9,6 +9,10 @@ class _ConnectedHome extends StatelessWidget {
     this.onResumeLessonSelected,
     this.onPracticeSelected,
     this.onDestinationSelected,
+    this.onStreakPressed,
+    this.streakCount = 0,
+    this.experiencePoints = 0,
+    this.learnedWordCount = 0,
   });
 
   final String displayName;
@@ -18,6 +22,10 @@ class _ConnectedHome extends StatelessWidget {
   final ValueChanged<String>? onResumeLessonSelected;
   final VoidCallback? onPracticeSelected;
   final ValueChanged<MainDestination>? onDestinationSelected;
+  final VoidCallback? onStreakPressed;
+  final int streakCount;
+  final int experiencePoints;
+  final int learnedWordCount;
 
   @override
   Widget build(BuildContext context) {
@@ -29,8 +37,9 @@ class _ConnectedHome extends StatelessWidget {
     return Scaffold(
       appBar: LearnerTopBar(
         displayName: name,
-        streakCount: 0,
-        experiencePoints: 0,
+        streakCount: streakCount,
+        experiencePoints: experiencePoints,
+        onStreakPressed: onStreakPressed,
       ),
       bottomNavigationBar: MainBottomNavigation(
         selectedDestination: MainDestination.home,
