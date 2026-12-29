@@ -357,7 +357,11 @@ class ExerciseFeedback extends StatelessWidget {
           if (actionLabel != null && onAction != null)
             SizedBox(
               height: 48,
-              child: _FeedbackAction(label: actionLabel!, onPressed: onAction!),
+              child: _FeedbackAction(
+                state: state,
+                label: actionLabel!,
+                onPressed: onAction!,
+              ),
             ),
         ],
       ),
@@ -487,23 +491,72 @@ class CompactLearningMetric extends StatelessWidget {
 }
 
 class _FeedbackAction extends StatelessWidget {
-  const _FeedbackAction({required this.label, required this.onPressed});
+  const _FeedbackAction({
+    required this.state,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final ExerciseFeedbackState state;
   final String label;
   final VoidCallback onPressed;
+
   @override
-  Widget build(BuildContext context) => Material(
-    color: Theme.of(context).colorScheme.primary,
-    child: InkWell(
-      onTap: onPressed,
-      child: Center(
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(color: Colors.white, fontSize: 16),
+  Widget build(BuildContext context) {
+    final (color, edge, foreground, edgeWidth) = switch (state) {
+      ExerciseFeedbackState.correct => (
+        Theme.of(context).colorScheme.primary,
+        AppTheme.actionPressed,
+        Colors.white,
+        4.0,
+      ),
+      ExerciseFeedbackState.incorrect => (
+        Theme.of(context).colorScheme.error,
+        AppTheme.feedbackErrorEdge,
+        Colors.white,
+        2.0,
+      ),
+      ExerciseFeedbackState.almost => (
+        AppTheme.feedbackWarning,
+        AppTheme.feedbackWarningEdge,
+        AppTheme.textPrimary,
+        2.0,
+      ),
+    };
+
+    return Container(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(12),
+        border: Border(
+          top: BorderSide(color: edge),
+          left: BorderSide(color: edge),
+          right: BorderSide(color: edge),
+          bottom: BorderSide(color: edge, width: edgeWidth),
         ),
       ),
-    ),
-  );
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: edgeWidth - 1),
+            child: Center(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: foreground,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 @Preview(name: 'Lesson header', group: 'Lesson', size: Size(400, 100))
