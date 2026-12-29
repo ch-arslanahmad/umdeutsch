@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
+import 'package:umdeutsch/l10n/app_localizations.dart';
 import 'package:umdeutsch/preview_app.dart';
 
 @immutable
@@ -39,21 +40,20 @@ class SentenceWordBank extends StatelessWidget {
     final byId = {for (final item in items) item.id: item};
     final selected = selectedIds
         .map((id) => byId[id])
-        .whereType<WordBankItem>();
+        .whereType<WordBankItem>()
+        .toList();
 
-    void place(String id, [int? index]) {
-      if (selectedIds.contains(id)) return;
+    void place(String id, [int? slot]) {
+      if (!byId.containsKey(id)) return;
       final next = [...selectedIds];
-      next.insert(index?.clamp(0, next.length).toInt() ?? next.length, id);
-      onSelectedIdsChanged(next);
-    }
-
-    void reorder(String id, int index) {
-      final from = selectedIds.indexOf(id);
-      if (from == -1 || from == index) return;
-      final next = [...selectedIds];
-      next.removeAt(from);
-      next.insert(index.clamp(0, next.length), id);
+      final from = next.indexOf(id);
+      var index = slot ?? next.length;
+      if (from >= 0) {
+        next.removeAt(from);
+        if (from < index) index--;
+        if (from == index) return;
+      }
+      next.insert(index, id);
       onSelectedIdsChanged(next);
     }
 
@@ -74,7 +74,7 @@ class SentenceWordBank extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           DragTarget<String>(
-            onAccept: (id) => place(id),
+            onAcceptWithDetails: (details) => place(details.data),
             builder: (context, candidateData, rejectedData) => Container(
               width: double.infinity,
               constraints: const BoxConstraints(minHeight: 48),
@@ -88,22 +88,57 @@ class SentenceWordBank extends StatelessWidget {
                     : AppTheme.actionSecondaryHover,
               ),
               child: Wrap(
-                spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (var index = 0; index < selected.length; index++)
-                    DragTarget<String>(
-                      onAccept: (id) => reorder(id, index),
-                      builder: (context, candidateData, rejectedData) =>
-                          _draggableWordTile(
-                            selected.elementAt(index),
-                            onTap: () => remove(selectedIds[index]),
-                            key: ValueKey(selectedIds[index]),
+                  for (final (index, item) in selected.indexed)
+                    Stack(
+                      key: ValueKey(item.id),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: _draggableWordTile(
+                            item,
+                            onTap: () => remove(item.id),
                           ),
+                        ),
+                        // Split each tile into before/after drop zones. Let taps
+                        // and drag starts pass through to the tile underneath.
+                        Positioned.fill(
+                          child: Row(
+                            children: [
+                              for (final after in [false, true])
+                                Expanded(
+                                  child: DragTarget<String>(
+                                    onAcceptWithDetails: (details) => place(
+                                      details.data,
+                                      index + (after ? 1 : 0),
+                                    ),
+                                    builder: (context, candidates, _) =>
+                                        IgnorePointer(
+                                          child: Align(
+                                            alignment: after
+                                                ? Alignment.centerRight
+                                                : Alignment.centerLeft,
+                                            child: Container(
+                                              width: 3,
+                                              color: candidates.isEmpty
+                                                  ? Colors.transparent
+                                                  : Theme.of(context)
+                                                        .colorScheme
+                                                        .primary,
+                                            ),
+                                          ),
+                                        ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   if (selectedIds.isEmpty)
-                    SizedBox(
-                      height: 44,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
@@ -125,28 +160,29 @@ class SentenceWordBank extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           DragTarget<String>(
-            onAccept: remove,
-            builder: (context, candidateData, rejectedData) => Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final item in items)
-                  if (selectedIds.contains(item.id))
-                    _WordTile(item: item, disabled: true, onTap: null)
-                  else
-                    LongPressDraggable<String>(
-                      data: item.id,
-                      feedback: Material(
-                        color: Colors.transparent,
-                        child: _WordTile(item: item, onTap: null),
+            onWillAcceptWithDetails: (details) =>
+                selectedIds.contains(details.data),
+            onAcceptWithDetails: (details) => remove(details.data),
+            builder: (context, candidateData, rejectedData) => Container(
+              width: double.infinity,
+              color: candidateData.isEmpty
+                  ? Colors.transparent
+                  : AppTheme.actionSecondaryHover,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final item in items)
+                    if (selectedIds.contains(item.id))
+                      _WordTile(item: item, disabled: true, onTap: null)
+                    else
+                      _draggableWordTile(
+                        item,
+                        onTap: () => place(item.id),
+                        key: ValueKey(item.id),
                       ),
-                      childWhenDragging: Opacity(
-                        opacity: 0.35,
-                        child: _WordTile(item: item, onTap: null),
-                      ),
-                      child: _WordTile(item: item, onTap: () => place(item.id)),
-                    ),
-              ],
+                ],
+              ),
             ),
           ),
           if (selectedIds.isNotEmpty) ...[
@@ -195,13 +231,19 @@ class _WordTile extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            child: Text(
-              item.word,
-              style: TextStyle(
-                fontSize: 14,
-                height: 20 / 14,
-                fontWeight: FontWeight.w600,
-                color: disabled ? AppTheme.textSecondary : AppTheme.textPrimary,
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                item.word,
+                style: TextStyle(
+                  fontSize: 14,
+                  height: 20 / 14,
+                  fontWeight: FontWeight.w600,
+                  color: disabled
+                      ? AppTheme.textSecondary
+                      : AppTheme.textPrimary,
+                ),
               ),
             ),
           ),
@@ -215,7 +257,8 @@ Widget _draggableWordTile(
   WordBankItem item, {
   required VoidCallback onTap,
   Key? key,
-}) => LongPressDraggable<String>(
+}) => Draggable<String>(
+  maxSimultaneousDrags: 1,
   key: key,
   data: item.id,
   feedback: Material(
@@ -448,26 +491,25 @@ class LabeledTextAnswerField extends StatelessWidget {
 @Preview(
   name: 'Sentence word bank · English',
   group: 'Components',
-  size: Size(390, 300),
+  size: Size(390, 272),
 )
 Widget sentenceWordBankEnglishPreview() => wrapAppPreview(
-  const Scaffold(body: _WordBankPreview(german: false)),
+  const Scaffold(body: _WordBankPreview()),
   locale: const Locale('en'),
 );
 
 @Preview(
   name: 'Sentence word bank · German',
   group: 'Components',
-  size: Size(320, 300),
+  size: Size(320, 272),
 )
 Widget sentenceWordBankGermanPreview() => wrapAppPreview(
-  const Scaffold(body: _WordBankPreview(german: true)),
+  const Scaffold(body: _WordBankPreview()),
   locale: const Locale('de'),
 );
 
 class _WordBankPreview extends StatefulWidget {
-  const _WordBankPreview({required this.german});
-  final bool german;
+  const _WordBankPreview();
 
   @override
   State<_WordBankPreview> createState() => _WordBankPreviewState();
@@ -477,24 +519,25 @@ class _WordBankPreviewState extends State<_WordBankPreview> {
   List<String> _selected = const ['ich'];
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(20),
-    child: SentenceWordBank(
-      items: const [
-        WordBankItem(id: 'ich', word: 'Ich'),
-        WordBankItem(id: 'lerne', word: 'lerne'),
-        WordBankItem(id: 'Deutsch', word: 'Deutsch'),
-      ],
-      selectedIds: _selected,
-      label: widget.german ? 'Dein Satz' : 'Your sentence',
-      bankLabel: widget.german ? 'Wortbank' : 'Word bank',
-      emptyMessage: widget.german
-          ? 'Tippe auf ein Wort, um deinen Satz zu bilden'
-          : 'Tap a word to build your sentence',
-      undoLabel: widget.german ? 'Zurücksetzen' : 'Undo',
-      onSelectedIdsChanged: (ids) => setState(() => _selected = ids),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: SentenceWordBank(
+        items: const [
+          WordBankItem(id: 'ich', word: 'Ich'),
+          WordBankItem(id: 'lerne', word: 'lerne'),
+          WordBankItem(id: 'Deutsch', word: 'Deutsch'),
+        ],
+        selectedIds: _selected,
+        label: l10n.lessonYourSentence,
+        bankLabel: l10n.lessonWordBankLabel,
+        emptyMessage: l10n.lessonWordBankEmpty,
+        undoLabel: l10n.lessonWordBankClear,
+        onSelectedIdsChanged: (ids) => setState(() => _selected = ids),
+      ),
+    );
+  }
 }
 
 @Preview(
