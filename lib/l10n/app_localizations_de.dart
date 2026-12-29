@@ -179,8 +179,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String streakTitle(Object count) {
-    return '$count Tage in Folge';
+  String streakTitle(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage in Folge',
+      one: '1 Tag in Folge',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -195,13 +201,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get streakStart => 'Starte deine Serie';
 
   @override
+  String get streakThreeDayDescription => 'Du hast drei Tage in Folge geübt.';
+
+  @override
   String streakDescription(Object count) {
-    return 'Du hast an $count Tagen hintereinander geübt.';
+    return 'Du hast $count Tage in Folge geübt.';
   }
 
   @override
   String get streakStartDescription =>
-      'Lerne heute, um deine Serie zu beginnen.';
+      'Schließe eine Aufgabe in einer Lektion oder im Übungsbereich ab, um deine Serie zu starten.';
 
   @override
   String get streakFirstDescription =>
@@ -211,10 +220,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get streakThisWeek => 'Diese Woche';
 
   @override
-  String get streakDone => 'Erledigt';
+  String get streakDone => 'Fertig';
 
   @override
-  String get streakMissed => 'Verpasst';
+  String get streakMissed => 'Fehlt';
 
   @override
   String get streakLater => 'Später';
