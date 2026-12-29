@@ -474,6 +474,9 @@ class _LessonScreenState extends State<LessonScreen> {
         : _isAlmost
         ? ExerciseFeedbackState.almost
         : ExerciseFeedbackState.incorrect;
+    if (q.type == LessonQuestionType.teaching) {
+      return _teachingContent(q, title, goal, language, l10n);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -481,127 +484,189 @@ class _LessonScreenState extends State<LessonScreen> {
         const SizedBox(height: 8),
         Text(correction ? l10n.lessonCorrectionHint : goal),
         const SizedBox(height: 24),
-        if (q.type == LessonQuestionType.teaching) ...[
-          LessonPassage(
-            title: q.prompt,
-            child: Text(q.explanation ?? q.prompt),
+        Text(
+          _localizedQuestionText(q, language),
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 20),
+        if (q.type == LessonQuestionType.choice ||
+            q.type == LessonQuestionType.listening)
+          ...q.choices.map(
+            (choice) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: AnswerOption(
+                label: choice,
+                selected: _selected == choice,
+                enabled: !_feedbackVisible,
+                onTap: () {
+                  setState(() => _selected = choice);
+                  _saveDraft(choice);
+                },
+              ),
+            ),
           ),
-          if (_content != null) ...[
-            const SizedBox(height: 16),
-            LessonPassage(
-              title: l10n.lessonReadingLabel,
+        if (q.type == LessonQuestionType.written)
+          LabeledTextAnswerField(
+            controller: _answerController,
+            label: l10n.lessonYourAnswer,
+            hint: l10n.lessonWrittenHint,
+            onChanged: (value) {
+              setState(() {});
+              _saveDraft(value);
+            },
+          ),
+        if (q.type == LessonQuestionType.wordBank)
+          SentenceWordBank(
+            items: [
+              for (var i = 0; i < q.choices.length; i++)
+                WordBankItem(id: '$i', word: q.choices[i]),
+            ],
+            selectedIds: _selectedWordIds,
+            onSelectedIdsChanged: (ids) {
+              setState(() => _selectedWordIds = ids);
+              _saveDraft(ids.join(','));
+            },
+            label: l10n.lessonYourSentence,
+            emptyMessage: l10n.lessonWordBankEmpty,
+            undoLabel: l10n.lessonWordBankClear,
+            moveLeftLabel: l10n.lessonMoveLeft,
+            moveRightLabel: l10n.lessonMoveRight,
+          ),
+        if (q.type == LessonQuestionType.listening) ...[
+          const SizedBox(height: 12),
+          ListeningPrompt(
+            prompt: _listeningReady
+                ? l10n.lessonTapToListen
+                : l10n.lessonAudioPlayed,
+            label: l10n.lessonReplayAudio,
+            onTap: () => _playAudio(q),
+          ),
+          TextButton(
+            onPressed: _skipListening,
+            child: Text(l10n.lessonCantListen),
+          ),
+        ],
+        if (_feedbackVisible) ...[
+          const SizedBox(height: 16),
+          ExerciseFeedback(
+            state: state,
+            message: correct
+                ? l10n.lessonCorrect
+                : _isAlmost
+                ? l10n.lessonAlmost
+                : l10n.lessonNotQuite,
+          ),
+          if (_isAlmost)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(l10n.lessonAlmostHint),
+            ),
+          if (correct && q.explanation != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(q.explanation!),
+            ),
+          if (!_isAlmost && !correct)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
               child: Text(
-                language == 'de' ? _content!.article.de : _content!.article.en,
+                '${l10n.lessonCorrectAnswer}: ${q.acceptedAnswers.join(' / ')}',
               ),
             ),
-            const SizedBox(height: 16),
-            GrammarBlock(
-              title: l10n.lessonGrammarLabel,
-              child: Text(
-                language == 'de' ? _content!.grammar.de : _content!.grammar.en,
-              ),
-            ),
-            for (final vocabulary in _content!.vocabulary)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: VocabularyRow(
-                  word:
-                      '${vocabulary.article == null ? '' : '${vocabulary.article} '}${vocabulary.german}',
-                  meaning: vocabulary.english,
-                ),
-              ),
-          ],
-        ] else ...[
+        ],
+      ],
+    );
+  }
+
+  Widget _teachingContent(
+    LessonQuestion question,
+    String title,
+    String goal,
+    String language,
+    AppLocalizations l10n,
+  ) {
+    final content = _content;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final prompt = _localizedQuestionText(question, language);
+    final teaching = content == null
+        ? question.explanation ?? question.prompt
+        : language == 'de'
+        ? content.teaching.de
+        : content.teaching.en;
+
+    Widget sectionLabel(String label) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Text(
+        label.toUpperCase(),
+        style: textTheme.labelLarge?.copyWith(
+          color: theme.colorScheme.primary,
+          letterSpacing: 1.1,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: textTheme.headlineLarge),
+        const SizedBox(height: 8),
+        Text(goal, style: textTheme.bodyLarge),
+        const SizedBox(height: 28),
+        sectionLabel(language == 'de' ? 'Lektion' : 'Lesson'),
+        Text(prompt, style: textTheme.headlineMedium),
+        const SizedBox(height: 12),
+        Text(teaching, style: textTheme.bodyLarge),
+        if (content != null) ...[
+          const SizedBox(height: 28),
+          sectionLabel(l10n.lessonReadingLabel),
           Text(
-            _localizedQuestionText(q, language),
-            style: Theme.of(context).textTheme.headlineSmall,
+            language == 'de' ? content.article.de : content.article.en,
+            style: textTheme.bodyLarge?.copyWith(height: 1.55),
           ),
-          const SizedBox(height: 20),
-          if (q.type == LessonQuestionType.choice ||
-              q.type == LessonQuestionType.listening)
-            ...q.choices.map(
-              (choice) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: AnswerOption(
-                  label: choice,
-                  selected: _selected == choice,
-                  enabled: !_feedbackVisible,
-                  onTap: () {
-                    setState(() => _selected = choice);
-                    _saveDraft(choice);
-                  },
-                ),
-              ),
-            ),
-          if (q.type == LessonQuestionType.written)
-            LabeledTextAnswerField(
-              controller: _answerController,
-              label: l10n.lessonYourAnswer,
-              hint: l10n.lessonWrittenHint,
-              onChanged: (value) {
-                setState(() {});
-                _saveDraft(value);
-              },
-            ),
-          if (q.type == LessonQuestionType.wordBank)
-            SentenceWordBank(
-              items: [
-                for (var i = 0; i < q.choices.length; i++)
-                  WordBankItem(id: '$i', word: q.choices[i]),
-              ],
-              selectedIds: _selectedWordIds,
-              onSelectedIdsChanged: (ids) {
-                setState(() => _selectedWordIds = ids);
-                _saveDraft(ids.join(','));
-              },
-              label: l10n.lessonYourSentence,
-              emptyMessage: l10n.lessonWordBankEmpty,
-              undoLabel: l10n.lessonWordBankClear,
-              moveLeftLabel: l10n.lessonMoveLeft,
-              moveRightLabel: l10n.lessonMoveRight,
-            ),
-          if (q.type == LessonQuestionType.listening) ...[
-            const SizedBox(height: 12),
-            ListeningPrompt(
-              prompt: _listeningReady
-                  ? l10n.lessonTapToListen
-                  : l10n.lessonAudioPlayed,
-              label: l10n.lessonReplayAudio,
-              onTap: () => _playAudio(q),
-            ),
-            TextButton(
-              onPressed: _skipListening,
-              child: Text(l10n.lessonCantListen),
-            ),
-          ],
-          if (_feedbackVisible) ...[
+          if (content.dialogue.isNotEmpty) ...[
             const SizedBox(height: 16),
-            ExerciseFeedback(
-              state: state,
-              message: correct
-                  ? l10n.lessonCorrect
-                  : _isAlmost
-                  ? l10n.lessonAlmost
-                  : l10n.lessonNotQuite,
-            ),
-            if (_isAlmost)
+            for (final line in content.dialogue)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(l10n.lessonAlmostHint),
-              ),
-            if (correct && q.explanation != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(q.explanation!),
-              ),
-            if (!_isAlmost && !correct)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  '${l10n.lessonCorrectAnswer}: ${q.acceptedAnswers.join(' / ')}',
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 58,
+                      child: Text(line.speaker, style: textTheme.titleSmall),
+                    ),
+                    Expanded(
+                      child: Text(
+                        language == 'de' ? line.text.de : line.text.en,
+                        style: textTheme.bodyLarge,
+                      ),
+                    ),
+                  ],
                 ),
               ),
           ],
+          const SizedBox(height: 18),
+          GrammarBlock(
+            title: l10n.lessonGrammarLabel,
+            child: Text(
+              language == 'de' ? content.grammar.de : content.grammar.en,
+            ),
+          ),
+          const SizedBox(height: 24),
+          sectionLabel(language == 'de' ? 'Wortschatz' : 'Vocabulary'),
+          for (final vocabulary in content.vocabulary)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: VocabularyRow(
+                word:
+                    '${vocabulary.article == null ? '' : '${vocabulary.article} '}${vocabulary.german}',
+                meaning: language == 'de'
+                    ? vocabulary.german
+                    : vocabulary.english,
+              ),
+            ),
         ],
       ],
     );
