@@ -4,58 +4,52 @@ class LessonAudioService {
   LessonAudioService({FlutterTts? tts}) : _tts = tts ?? FlutterTts();
 
   final FlutterTts _tts;
-  Future<void>? _initialization;
-  bool _ready = false;
-  bool _available = false;
+  Future<bool>? _initialization;
+  int _generation = 0;
+  Future<void>? _stopping;
 
-  bool get ready => _ready;
-  bool get available => _available;
+  Future<bool> initialize() => _initialization ??= _initialize();
 
-  Future<bool> initialize() async {
-    final pending = _initialization;
-    if (pending != null) {
-      await pending;
-      return _available;
-    }
-
-    final initialization = _initialize();
-    _initialization = initialization;
-    await initialization;
-    return _available;
-  }
-
-  Future<void> _initialize() async {
-    _ready = false;
-    _available = false;
+  Future<bool> _initialize() async {
     try {
-      _available = await _tts.isLanguageAvailable('de-DE') == true;
-      if (_available) {
-        await _tts.setLanguage('de-DE');
-      }
-    } catch (_) {
-      _available = false;
-    } finally {
-      _ready = true;
-    }
-  }
-
-  Future<bool> speak(String utterance) async {
-    if (!await initialize() || utterance.trim().isEmpty) {
-      return false;
-    }
-
-    try {
+      if (await _tts.isLanguageAvailable('de-DE') != true) return false;
       await _tts.setLanguage('de-DE');
-      final result = await _tts.speak(utterance.trim());
-      return result == 1 || result == true;
+      await _tts.awaitSpeakCompletion(true);
+      return true;
     } catch (_) {
       return false;
     }
   }
 
-  Future<void> stop() async {
+  Future<bool> speak(String utterance, {void Function()? onStart}) async {
+    final stopping = stop();
+    final token = ++_generation;
+    if (utterance.trim().isEmpty || !await initialize()) return false;
+    await stopping;
+    await _stopping;
+    if (token != _generation) return false;
+    try {
+      _tts.setStartHandler(() {
+        if (token == _generation) onStart?.call();
+      });
+      final result = await _tts.speak(utterance.trim());
+      return token == _generation && (result == 1 || result == true);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> stop() {
+    _generation++;
+    return _stopping = _stop();
+  }
+
+  Future<void> _stop() async {
+    if (_initialization == null) return;
     try {
       await _tts.stop();
-    } catch (_) {}
+    } catch (_) {
+      // A missing voice or a detached platform channel has nothing to stop.
+    }
   }
 }

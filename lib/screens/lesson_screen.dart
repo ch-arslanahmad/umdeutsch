@@ -1,3 +1,10 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+import 'package:umdeutsch/data/learner_streak.dart';
+import 'package:umdeutsch/core/widgets/page_recovery_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
@@ -9,6 +16,7 @@ import 'package:umdeutsch/core/widgets/grammar_block.dart';
 import 'package:umdeutsch/core/widgets/lesson_header.dart';
 import 'package:umdeutsch/core/widgets/lesson_passage.dart';
 import 'package:umdeutsch/core/widgets/tappable_word.dart';
+import 'package:umdeutsch/core/widgets/translation_sheet.dart';
 import 'package:umdeutsch/core/widgets/vocabulary_row.dart';
 import 'package:umdeutsch/core/widgets/lesson_result.dart' as result_ui;
 import 'package:umdeutsch/lesson/lesson_audio_service.dart';
@@ -25,366 +33,465 @@ class LessonScreen extends StatefulWidget {
     required this.lessonId,
     required this.onClose,
     required this.onComplete,
-    this.onActivityQualified,
     this.repository,
     this.title,
     this.goal,
-    this.xp = 10,
+    this.preview = false,
   });
 
   final String lessonId;
   final VoidCallback onClose;
   final ValueChanged<LessonResult> onComplete;
-  final Future<void> Function()? onActivityQualified;
   final LessonRepository? repository;
   final String? title;
   final String? goal;
-  final int xp;
+  final bool preview;
 
   @override
   State<LessonScreen> createState() => _LessonScreenState();
 }
 
 class _LessonScreenState extends State<LessonScreen> {
-  late final LessonRepository _repository;
-  late final TextEditingController _answerController;
-  late String _sessionId;
+  late final _repository =
+      widget.repository ?? SharedPreferencesLessonRepository();
+  final _answerController = TextEditingController();
+  final _audioService = LessonAudioService();
+  final _connection = InternetConnection();
+  StreamSubscription<InternetStatus>? _subscription;
   LessonSession? _session;
   LessonContent? _content;
-  List<LessonQuestion> _questions = const [];
   String? _selected;
   List<String> _selectedWordIds = const [];
-  bool _feedbackVisible = false;
-  bool _isAlmost = false;
-  bool _isCorrect = false;
   bool _listeningReady = false;
   bool _isAudioPlaying = false;
-  bool _completionSent = false;
-  bool _showTeachingDetails = false;
-  late final LessonAudioService _audioService = LessonAudioService();
+  bool _audioPending = false;
+  int _audioToken = 0;
+  bool _offline = false;
+  bool _busy = false;
+  bool _exiting = false;
+  bool _loadFailed = false;
+  bool _saveFailed = false;
+  String? _activityDate;
+  int _saveVersion = 0;
+  BuildContext? _lookupContext;
+
+  bool get _feedbackVisible => _session?.feedback != null;
+  bool get _isAlmost => _session?.feedback == LessonAttemptOutcome.almost;
+  bool get _isCorrect => _session?.feedback == LessonAttemptOutcome.correct;
+  bool get _showTeachingDetails => _session?.teachingDetails == true;
 
   @override
   void initState() {
     super.initState();
-    _repository = widget.repository ?? SharedPreferencesLessonRepository();
-    _answerController = TextEditingController();
-    _sessionId = 'lesson-model-v1-${widget.lessonId}';
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_session == null && _questions.isEmpty) _initialize();
-  }
-
-  @override
-  void didUpdateWidget(covariant LessonScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.lessonId != widget.lessonId) {
-      _session = null;
-      _content = null;
-      _questions = const [];
-      _sessionId = 'lesson-model-v1-${widget.lessonId}';
-      _completionSent = false;
-      _showTeachingDetails = false;
-      _selected = null;
-      _selectedWordIds = const [];
-      _answerController.clear();
-      _initialize();
+    if (!widget.preview) {
+      _subscription = _connection.onStatusChange.listen((status) {
+        if (!mounted ||
+            status != InternetStatus.disconnected ||
+            _session?.result != null) {
+          return;
+        }
+        _cancelAudio();
+        setState(() => _offline = true);
+      });
     }
+    _initialize();
   }
 
   Future<void> _initialize() async {
-    final content = LessonCatalog.find(widget.lessonId);
-    final questions = content?.questions ?? const <LessonQuestion>[];
-    final playableQuestions = questions
-        .where(
-          (question) =>
-              question.type != LessonQuestionType.listening ||
-              question.acceptedAnswers.isNotEmpty,
-        )
-        .toList(growable: false);
-    final restored = await _repository.loadSession(
-      widget.lessonId,
-      _sessionId,
-      playableQuestions,
-    );
-    if (!mounted) return;
-    final session =
-        restored ??
-        LessonSession(
-          lessonId: widget.lessonId,
-          sessionId: _sessionId,
-          questions: playableQuestions,
-        );
-    final currentId = session.currentQuestion?.id;
-    final draft = currentId == null ? null : session.draftFor(currentId);
+    if (_busy) return;
     setState(() {
+      _busy = true;
+      _loadFailed = false;
+    });
+    try {
+      if (!widget.preview && !await _connection.hasInternetAccess) {
+        if (mounted) setState(() => _offline = true);
+        return;
+      }
+      final content = LessonCatalog.find(widget.lessonId);
+      if (content == null || content.questions.isEmpty) {
+        throw StateError('Missing lesson');
+      }
+      final saved = widget.preview
+          ? null
+          : await _repository.loadSession(widget.lessonId, content.questions);
+      if (!mounted) return;
       _content = content;
-      _questions = playableQuestions;
-      _session = session;
-      _answerController.text = draft ?? '';
-      _selected = draft;
-      _selectedWordIds = draft == null || draft.isEmpty
-          ? const []
-          : draft.split(',');
-    });
-  }
-
-  String get _answer =>
-      _session?.currentQuestion?.type == LessonQuestionType.written
-      ? _answerController.text.trim()
-      : _session?.currentQuestion?.type == LessonQuestionType.wordBank
-      ? _selectedWordIds
-            .map(
-              (id) => _questions
-                  .firstWhere((q) => q.type == LessonQuestionType.wordBank)
-                  .choices[int.parse(id)],
-            )
-            .join(' ')
-      : _selected ?? '';
-
-  String _normalize(String value) => value
-      .trim()
-      .toLowerCase()
-      .replaceAll(RegExp(r'[.!?]+$'), '')
-      .replaceAll(RegExp(r'\s+'), ' ');
-
-  String _localizedText(String value, String language) {
-    final parts = value.split(' / ');
-    if (parts.length != 2) return value;
-    return language == 'de' ? parts.first : parts.last;
-  }
-
-  String _localizedQuestionText(LessonQuestion question, String language) =>
-      _localizedText(question.prompt, language);
-
-  bool _matches(String answer, String expected) =>
-      _normalize(answer) == _normalize(expected);
-
-  bool get _correct {
-    final q = _session?.currentQuestion;
-    return q != null &&
-        q.acceptedAnswers.any((answer) => _matches(_answer, answer));
-  }
-
-  bool _almost(LessonQuestion q, String answer) {
-    if (q.type != LessonQuestionType.written &&
-        q.type != LessonQuestionType.wordBank) {
-      return false;
-    }
-    final typed = _normalize(answer)
-        .split(' ')
-        .where((word) => word.isNotEmpty)
-        .toSet();
-    return q.acceptedAnswers.any(
-      (expected) =>
-          typed.intersection(_normalize(expected).split(' ').toSet()).length >=
-          2,
-    );
-  }
-
-  Future<void> _save(LessonSession session) async {
-    await _repository.saveSession(session);
-  }
-
-  Future<void> _submit() async {
-    final session = _session;
-    final q = session?.currentQuestion;
-    if (session == null || q == null || _answer.isEmpty || _feedbackVisible) {
-      return;
-    }
-    final correct = _correct;
-    final isAlmostRetry =
-        session.progress[q.id]?.firstAttempt?.outcome ==
-            LessonAttemptOutcome.almost &&
-        session.progress[q.id]!.attempts.length == 1;
-    final almost = !correct && !isAlmostRetry && _almost(q, _answer);
-    setState(() {
-      _feedbackVisible = true;
-      _isCorrect = correct;
-      _isAlmost = almost;
-    });
-    if (session.phase == LessonSessionPhase.corrections) {
-      return;
-    }
-    final updated = isAlmostRetry
-        ? session.resolveAlmost(q.id, resolved: correct, answer: _answer)
-        : session.recordFirstAttempt(
-            q.id,
-            correct
-                ? LessonAttemptOutcome.correct
-                : almost
-                ? LessonAttemptOutcome.almost
-                : LessonAttemptOutcome.incorrect,
-            answer: _answer,
+      final session =
+          saved ??
+          LessonSession(
+            lessonId: widget.lessonId,
+            sessionId:
+                '${widget.lessonId}-${DateTime.now().microsecondsSinceEpoch}',
+            questions: content.questions,
           );
-    setState(() => _session = updated);
-    await _save(updated);
-    if (correct && q.type != LessonQuestionType.teaching) {
-      await widget.onActivityQualified?.call();
+      _restore(session);
+      if (session.phase == LessonSessionPhase.complete) {
+        await _finishIfComplete(session);
+      } else {
+        _enterQuestion();
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadFailed = true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _next() async {
-    final session = _session;
-    final q = session?.currentQuestion;
-    if (session == null || q == null) return;
-    if (q.type == LessonQuestionType.teaching && !_showTeachingDetails) {
-      setState(() => _showTeachingDetails = true);
-      return;
-    }
-    var updated = session;
-    if (session.phase == LessonSessionPhase.corrections) {
-      updated = session.resolveCorrection(
-        q.id,
-        correct: _isCorrect,
-        listeningEligible:
-            q.type != LessonQuestionType.listening || _listeningReady,
-        answer: _answer,
-      );
-    } else {
-      updated = session.advanceFirstPass();
-    }
-    _resetAnswer();
-    final nextId = updated.currentQuestion?.id;
-    final nextDraft = nextId == null ? null : updated.draftFor(nextId);
-    setState(() {
-      _session = updated;
-      _feedbackVisible = false;
-      _isCorrect = false;
-      _isAlmost = false;
-      _showTeachingDetails = false;
-      _restoreDraft(nextDraft, updated.currentQuestion);
-    });
-    await _save(updated);
-    await _finishIfComplete(updated);
-  }
-
-  void _retryAlmost() {
-    final session = _session;
-    final question = session?.currentQuestion;
-    if (session == null || question == null) return;
-    final draft = session.draftFor(question.id);
-    setState(() {
-      _feedbackVisible = false;
-      _isAlmost = false;
-      _restoreDraft(draft, question);
-    });
-  }
-
-  void _resetAnswer() {
-    _selected = null;
-    _selectedWordIds = const [];
-    _answerController.clear();
-  }
-
-  void _restoreDraft(String? draft, LessonQuestion? question) {
-    _answerController.text = question?.type == LessonQuestionType.written
+  void _restore(LessonSession session) {
+    final q = session.currentQuestion;
+    final draft = q == null ? null : session.draftFor(q.id);
+    _answerController.text = q?.type == LessonQuestionType.written
         ? draft ?? ''
         : '';
     _selected =
-        question?.type == LessonQuestionType.choice ||
-            question?.type == LessonQuestionType.listening
+        q?.type == LessonQuestionType.choice ||
+            q?.type == LessonQuestionType.listening
         ? draft
         : null;
     _selectedWordIds =
-        question?.type == LessonQuestionType.wordBank &&
+        q?.type == LessonQuestionType.wordBank &&
             draft != null &&
             draft.isNotEmpty
-        ? draft.split(',')
+        ? draft
+              .split(',')
+              .where(
+                (id) =>
+                    q!.choices.elementAtOrNull(int.tryParse(id) ?? -1) != null,
+              )
+              .toList()
         : const [];
+    setState(() => _session = session);
   }
 
-  Future<void> _saveDraft(String? value) async {
-    final session = _session;
-    final question = session?.currentQuestion;
-    if (session == null || question == null) return;
-    final updated = session.setDraft(question.id, value);
-    _session = updated;
+  String get _answer {
+    final q = _session?.currentQuestion;
+    if (q == null) return '';
+    if (q.type == LessonQuestionType.written) {
+      return _answerController.text.trim();
+    }
+    if (q.type == LessonQuestionType.wordBank) {
+      return _selectedWordIds.map((id) => q.choices[int.parse(id)]).join(' ');
+    }
+    return _selected ?? '';
+  }
+
+  bool get _canCheck {
+    final q = _session?.currentQuestion;
+    if (q == null ||
+        _feedbackVisible ||
+        _busy ||
+        _offline ||
+        _saveFailed ||
+        _exiting ||
+        _answer.isEmpty) {
+      return false;
+    }
+    if (q.type == LessonQuestionType.listening && !_listeningReady) {
+      return false;
+    }
+    if (q.type == LessonQuestionType.wordBank) {
+      return _selectedWordIds.toSet().length == q.choices.length;
+    }
+    if (q.variant == ChoiceVariant.pictureNoun) {
+      final parts = _answer.split(' ');
+      return parts.length == 2 &&
+          q.choices.contains(parts.first) &&
+          q.nouns.contains(parts.last);
+    }
+    return q.type == LessonQuestionType.written || q.choices.contains(_answer);
+  }
+
+  Future<bool> _save(LessonSession session) async {
+    final version = ++_saveVersion;
+    try {
+      if (!widget.preview) {
+        await _repository.saveSession(session, activityDate: _activityDate);
+      }
+      if (version == _saveVersion) _activityDate = null;
+      return true;
+    } catch (_) {
+      if (mounted && version == _saveVersion) {
+        _cancelAudio();
+        setState(() => _saveFailed = true);
+      }
+      return false;
+    }
+  }
+
+  Future<void> _retry() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      if (!widget.preview && !await _connection.hasInternetAccess) {
+        if (mounted) setState(() => _offline = true);
+        return;
+      }
+      if (!mounted) return;
+      setState(() => _offline = false);
+      final session = _session;
+      if (session == null || _loadFailed) {
+        _busy = false;
+        await _initialize();
+        return;
+      }
+      if (_saveFailed && !await _save(session)) return;
+      if (!mounted) return;
+      setState(() => _saveFailed = false);
+      if (session.phase == LessonSessionPhase.complete) {
+        await _finishIfComplete(session);
+      } else {
+        _enterQuestion();
+      }
+    } catch (_) {
+      if (mounted) setState(() => _offline = true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _saveDraft(String value) async {
+    final session = _session!;
+    if (_feedbackVisible || _busy || _offline || _saveFailed || _exiting) {
+      return;
+    }
+    final updated = session.setDraft(session.currentQuestion!.id, value);
+    setState(() => _session = updated);
     await _save(updated);
   }
 
-  Future<void> _skipListening() async {
-    final session = _session;
-    final q = session?.currentQuestion;
-    if (session == null || q?.type != LessonQuestionType.listening) return;
-    final updated = session.skipListening(q!.id);
+  Future<void> _submit() async {
+    if (!_canCheck) return;
+    FocusScope.of(context).unfocus();
+    _cancelAudio();
+    final session = _session!;
+    final q = session.currentQuestion!;
+    final correct = q.accepts(_answer);
+    final previous = session.progress[q.id];
+    final retry =
+        previous?.firstAttempt?.outcome == LessonAttemptOutcome.almost &&
+        previous!.attempts.length == 1;
+    final almost = !correct && previous == null && q.isClose(_answer);
+    final outcome = correct
+        ? LessonAttemptOutcome.correct
+        : almost
+        ? LessonAttemptOutcome.almost
+        : LessonAttemptOutcome.incorrect;
+    var updated = session;
+    if (q.scored) {
+      _activityDate = LearnerStreak.dateKey(DateTime.now());
+      if (session.phase == LessonSessionPhase.firstPass) {
+        updated = retry
+            ? session.resolveAlmost(q.id, resolved: correct, answer: _answer)
+            : session.recordFirstAttempt(q.id, outcome, answer: _answer);
+      }
+    }
+    updated = updated.showFeedback(outcome);
     setState(() {
       _session = updated;
-      _feedbackVisible = false;
-      _resetAnswer();
+      _busy = true;
     });
     await _save(updated);
-    await _finishIfComplete(updated);
+    if (mounted) setState(() => _busy = false);
   }
 
-  Future<void> _confirmExit(AppLocalizations l10n) async {
-    final session = _session;
-    if (session != null) await _save(session);
+  Future<void> _next() async {
+    if (_busy || _offline || _saveFailed) return;
+    final session = _session!;
+    final q = session.currentQuestion!;
+    if (q.type == LessonQuestionType.teaching && !_showTeachingDetails) {
+      await _transition(session.showDetails());
+      return;
+    }
+    if (_isAlmost || (q.guided && !_isCorrect)) {
+      await _transition(session.dismissFeedback());
+      return;
+    }
+    var next = session.dismissFeedback().setDraft(q.id, null);
+    if (session.phase == LessonSessionPhase.corrections) {
+      next = next.resolveCorrection(q.id, correct: _isCorrect, answer: _answer);
+    } else {
+      next = next.advanceFirstPass();
+    }
+    await _transition(next);
+  }
+
+  Future<void> _transition(LessonSession next) async {
+    _cancelAudio();
+    _busy = true;
+    _listeningReady = false;
+    _restore(next);
+    final saved = await _save(next);
     if (!mounted) return;
-    final german = Localizations.localeOf(context).languageCode == 'de';
-    final shouldExit = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(german ? 'Lektion verlassen?' : 'Leave lesson?'),
-        content: Text(
-          german
-              ? 'Dein Fortschritt wird gespeichert.'
-              : 'Your progress will be saved.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(german ? 'Weiterlernen' : 'Keep learning'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.lessonClose),
-          ),
-        ],
-      ),
-    );
-    if (shouldExit == true) widget.onClose();
+    if (saved) {
+      if (next.phase == LessonSessionPhase.complete) {
+        await _finishIfComplete(next);
+      } else {
+        _enterQuestion();
+      }
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  void _cancelAudio() {
+    Tooltip.dismissAllToolTips();
+    final lookup = _lookupContext;
+    _lookupContext = null;
+    if (lookup != null && lookup.mounted) Navigator.pop(lookup);
+    _audioToken++;
+    _isAudioPlaying = false;
+    _audioPending = false;
+    unawaited(_audioService.stop());
+  }
+
+  void _enterQuestion() {
+    _listeningReady = false;
+    final q = _session?.currentQuestion;
+    if (_feedbackVisible ||
+        _offline ||
+        _exiting ||
+        q?.type != LessonQuestionType.listening) {
+      return;
+    }
+    unawaited(_playAudio(q!));
   }
 
   Future<void> _playAudio(LessonQuestion question) async {
-    final text =
-        question.audioId ??
-        (question.acceptedAnswers.isEmpty
-            ? null
-            : question.acceptedAnswers.first);
-    if (text == null) {
-      await _skipListening();
+    if (_feedbackVisible || _offline || _exiting) return;
+    if (_audioPending) {
+      setState(_cancelAudio);
       return;
     }
-    setState(() => _isAudioPlaying = true);
-    final played = await _audioService.speak(text);
-    if (!mounted) return;
-    setState(() => _isAudioPlaying = false);
-    if (!played) {
-      await _skipListening();
+    final token = ++_audioToken;
+    final id = _session!.sessionId;
+    bool current() =>
+        mounted &&
+        token == _audioToken &&
+        _session?.sessionId == id &&
+        _session?.currentQuestion == question &&
+        !_offline &&
+        !_exiting;
+    _audioPending = true;
+    final played = await _audioService.speak(
+      question.audioId ?? '',
+      onStart: () {
+        if (current()) {
+          setState(() {
+            _isAudioPlaying = true;
+            _listeningReady = true;
+          });
+        }
+      },
+    );
+    if (!current()) return;
+    setState(() {
+      _audioPending = false;
+      _isAudioPlaying = false;
+      _listeningReady = played;
+    });
+    if (!played) await _skipListening();
+  }
+
+  Future<void> _skipListening() async {
+    final session = _session!;
+    final q = session.currentQuestion;
+    if (q == null ||
+        q.type != LessonQuestionType.listening ||
+        _feedbackVisible ||
+        _offline) {
       return;
     }
-    setState(() => _listeningReady = true);
+    await _transition(session.skipListening(q.id));
   }
 
   Future<void> _finishIfComplete(LessonSession session) async {
-    if (session.phase != LessonSessionPhase.complete || _completionSent) return;
-    final complete = session.complete(xp: widget.xp);
-    if (complete.result == null) return;
-    _completionSent = true;
-    await _repository.saveSession(complete);
-    if (mounted) setState(() => _session = complete);
+    if (session.result != null) return;
+    try {
+      final score = session.complete(xp: 0).result!;
+      final receipt = await _repository.completeLesson(score);
+      if (mounted) {
+        setState(() {
+          _session = session.complete(xp: receipt.xpAwarded);
+          _offline = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _saveFailed = true);
+    }
   }
 
-  void _completeResult() {
-    final result = _session?.result;
-    if (result != null) widget.onComplete(result);
+  Future<void> _completeResult() async {
+    if (_busy) return;
+    final result = _session!.result!;
+    setState(() => _busy = true);
+    try {
+      await _repository.acknowledge(result);
+      if (mounted) widget.onComplete(result);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _saveFailed = true;
+        });
+      }
+    }
+  }
+
+  Future<void> _confirmExit(AppLocalizations l10n) async {
+    if (_exiting || (_busy && _session != null)) return;
+    if (_session?.result != null) {
+      await _completeResult();
+      return;
+    }
+    _exiting = true;
+    setState(_cancelAudio);
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (context) => Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.lessonLeaveTitle,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 12),
+              Text(l10n.lessonLeaveBody),
+              const SizedBox(height: 20),
+              AppButton(
+                buttonText: l10n.lessonKeep,
+                onPressed: () => Navigator.pop(context, false),
+              ),
+              const SizedBox(height: 12),
+              AppButton(
+                buttonText: l10n.lessonLeave,
+                variant: AppButtonVariant.secondary,
+                onPressed: () => Navigator.pop(context, true),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (leave == true) {
+      if (_session == null || await _save(_session!)) {
+        if (mounted) widget.onClose();
+        return;
+      }
+    }
+    _exiting = false;
+    if (!_saveFailed) _enterQuestion();
   }
 
   @override
   void dispose() {
+    _subscription?.cancel();
+    _cancelAudio();
     _answerController.dispose();
     super.dispose();
   }
@@ -392,101 +499,218 @@ class _LessonScreenState extends State<LessonScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final session = _session;
-    if (session == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-    final q = session.currentQuestion;
-    final complete = session.phase == LessonSessionPhase.complete;
-    final correction = session.phase == LessonSessionPhase.corrections;
-    final currentIndex = correction ? session.position : session.position;
-    final progress = complete
-        ? 1.0
-        : correction
-        ? 0.9
-        : (currentIndex + 1) / (_questions.length + 1);
-    final result = session.result ?? session.complete(xp: widget.xp).result;
-    if (complete && result != null && !_completionSent) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _finishIfComplete(session);
-      });
-    }
+    return PopScope<LessonResult?>(
+      canPop: false,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _confirmExit(l10n);
+      },
+      child: _body(l10n),
+    );
+  }
 
+  Widget _body(AppLocalizations l10n) {
+    final session = _session;
+    if (_offline || _loadFailed || _saveFailed) {
+      return PageRecoveryView(
+        title: _offline
+            ? l10n.homeOfflineTitle
+            : _saveFailed
+            ? l10n.lessonSaveError
+            : l10n.lessonLoadError,
+        description: _offline
+            ? l10n.homeOfflineDescription
+            : _saveFailed
+            ? l10n.lessonSaveRetry
+            : l10n.lessonLoadRetry,
+        icon: _offline
+            ? const IconData(
+                0xe4f2,
+                fontFamily: 'PhosphorRegular',
+                fontPackage: 'umdeutsch',
+              )
+            : Icons.error_outline,
+        iconColor: _offline ? AppTheme.feedbackWarningEdge : null,
+        isCritical: !_offline,
+        retryLabel: l10n.homeRetry,
+        onRetry: _retry,
+        isRetrying: _busy,
+      );
+    }
+    if (session == null ||
+        (session.phase == LessonSessionPhase.complete &&
+            session.result == null)) {
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              LessonHeader(
+                progress: 0,
+                count: l10n.lessonLearn,
+                onClose: () => _confirmExit(l10n),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    Text(
+                      l10n.lessonLoading,
+                      style: Theme.of(context).textTheme.headlineLarge,
+                    ),
+                    const SizedBox(height: 16),
+                    for (var i = 0; i < 3; i++)
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border.all(color: AppTheme.borderSubtle),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 8,
+                          horizontal: 16,
+                        ),
+                        child: const Row(
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ColoredBox(
+                                  color: AppTheme.progressTrack,
+                                  child: SizedBox(width: 136, height: 16),
+                                ),
+                                SizedBox(height: 8),
+                                ColoredBox(
+                                  color: AppTheme.progressTrack,
+                                  child: SizedBox(width: 92, height: 12),
+                                ),
+                              ],
+                            ),
+                            Spacer(),
+                            ColoredBox(
+                              color: AppTheme.progressTrack,
+                              child: SizedBox.square(dimension: 48),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (session.result case final result?) {
+      return Scaffold(
+        body: result_ui.LessonResult(
+          firstTryScore: result.percentage,
+          xpEarned: result.xp,
+          scoreLabel: l10n.lessonFirstTryScore,
+          scoreDetail: l10n.lessonResultScoreDetail(
+            result.firstTryCorrectCount,
+            result.eligibleScoredCount,
+          ),
+          xpLabel: l10n.lessonXpEarnedLabel,
+          xpDetail: l10n.lessonResultXpDetail,
+          continueLabel: l10n.lessonContinue,
+          heading: l10n.lessonCompleteTitle,
+          message: [
+            if (result.firstTryCorrectCount < result.eligibleScoredCount)
+              l10n.lessonRepaired
+            else if (result.eligibleScoredCount > 0)
+              l10n.lessonResultMessage,
+            if (result.skippedCount > 0)
+              l10n.lessonSkipped(result.skippedCount),
+          ].join(' '),
+          onContinue: _completeResult,
+        ),
+      );
+    }
+    final q = session.currentQuestion!;
+    final correction = session.phase == LessonSessionPhase.corrections;
+    final total = correction
+        ? session.correctionTotal
+        : session.questions.length + 1;
+    final position = correction
+        ? total - session.correctionQueue.length
+        : session.position +
+              (q.type == LessonQuestionType.teaching && !_showTeachingDetails
+                  ? 1
+                  : 2);
+    final retry = _isAlmost || q.guided && !_isCorrect;
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             LessonHeader(
-              progress: progress,
-              count: complete
-                  ? ''
-                  : correction
-                  ? l10n.lessonCorrection
-                  : '${currentIndex + 1} / ${_questions.length}',
+              progress: total == 0 ? 0 : position / total,
+              correction: correction,
+              count: '$position / $total',
               onClose: () => _confirmExit(l10n),
             ),
             Expanded(
-              child: complete && result != null
-                  ? result_ui.LessonResult(
-                      firstTryScore: result.percentage,
-                      xpEarned: result.xp,
-                      scoreLabel: l10n.lessonFirstTryScore,
-                      scoreDetail: l10n.lessonResultScoreDetail(
-                        result.firstTryCorrectCount,
-                        result.eligibleScoredCount,
-                      ),
-                      xpLabel: l10n.lessonXpEarnedLabel,
-                      xpDetail: l10n.lessonResultXpDetail,
-                      continueLabel: l10n.lessonDone,
-                      heading: l10n.lessonCompleteTitle,
-                      message: l10n.lessonResultMessage,
-                      onContinue: _completeResult,
-                    )
-                  : SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 560),
-                          child: q == null
-                              ? const SizedBox.shrink()
-                              : _questionContent(q, correction, l10n),
-                        ),
+              child: SingleChildScrollView(
+                key: ValueKey((q.id, correction, _showTeachingDetails)),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: AbsorbPointer(
+                      absorbing: _busy || _feedbackVisible,
+                      child: ExcludeFocus(
+                        excluding: _feedbackVisible,
+                        child: _questionContent(q, correction, l10n),
                       ),
                     ),
-            ),
-            if (!complete && q != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 560),
-                  child: _feedbackVisible
-                      ? ExerciseFeedback(
-                          state: _isCorrect
-                              ? ExerciseFeedbackState.correct
-                              : _isAlmost
-                              ? ExerciseFeedbackState.almost
-                              : ExerciseFeedbackState.incorrect,
-                          heading: _isCorrect
-                              ? l10n.lessonFeedbackCorrectTitle
-                              : _isAlmost
-                              ? l10n.lessonFeedbackAlmostTitle
-                              : l10n.lessonFeedbackIncorrectTitle,
-                          message: _feedbackMessage(q, l10n),
-                          actionLabel: _isAlmost
-                              ? l10n.lessonTryAgain
-                              : l10n.lessonContinue,
-                          onAction: _isAlmost ? _retryAlmost : _next,
-                        )
-                      : AppButton(
-                          buttonText: q.type == LessonQuestionType.teaching
-                              ? l10n.lessonContinue
-                              : l10n.lessonCheck,
-                          onPressed: q.type == LessonQuestionType.teaching
-                              ? _next
-                              : (_answer.isEmpty ? null : _submit),
-                        ),
+                  ),
                 ),
               ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: _feedbackVisible
+                    ? ExerciseFeedback(
+                        state: _isCorrect
+                            ? ExerciseFeedbackState.correct
+                            : _isAlmost
+                            ? ExerciseFeedbackState.almost
+                            : ExerciseFeedbackState.incorrect,
+                        heading: _isCorrect
+                            ? l10n.lessonFeedbackCorrectTitle
+                            : _isAlmost
+                            ? l10n.lessonFeedbackAlmostTitle
+                            : l10n.lessonFeedbackIncorrectTitle,
+                        message: _feedbackMessage(q, l10n),
+                        actionLabel: retry
+                            ? l10n.lessonTryAgain
+                            : q.variant == ChoiceVariant.article
+                            ? l10n.lessonAssess
+                            : l10n.lessonContinue,
+                        onAction: _next,
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (q.type == LessonQuestionType.listening)
+                            TextButton(
+                              onPressed: _busy ? null : _skipListening,
+                              child: Text(l10n.lessonCantListen),
+                            ),
+                          AppButton(
+                            buttonText: q.type == LessonQuestionType.teaching
+                                ? l10n.lessonContinue
+                                : l10n.lessonCheck,
+                            onPressed: q.type == LessonQuestionType.teaching
+                                ? _next
+                                : _canCheck
+                                ? _submit
+                                : null,
+                          ),
+                        ],
+                      ),
+              ),
+            ),
           ],
         ),
       ),
@@ -499,94 +723,131 @@ class _LessonScreenState extends State<LessonScreen> {
     AppLocalizations l10n,
   ) {
     final language = Localizations.localeOf(context).languageCode;
-    final goal =
-        widget.goal ??
-        (language == 'de' ? _content?.goal.de : _content?.goal.en) ??
-        l10n.homeLessonHelloGoal;
+    final theme = Theme.of(context);
     if (q.type == LessonQuestionType.teaching) {
-      return _teachingContent(q, goal, language, l10n);
+      return _teachingContent(
+        q,
+        widget.goal ?? _content!.goal.forLanguage(language),
+        language,
+        l10n,
+      );
     }
+    final bank = q.type == LessonQuestionType.wordBank;
+    final listening = q.type == LessonQuestionType.listening;
+    final both = q.variant == ChoiceVariant.pictureNoun;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (correction) ...[
+          Text(
+            l10n.lessonFix,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: AppTheme.feedbackWarningEdge,
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         Text(
-          _localizedQuestionText(q, language),
-          style: Theme.of(context).textTheme.headlineLarge,
+          q.prompt.forLanguage(language),
+          style: theme.textTheme.headlineLarge,
         ),
-        const SizedBox(height: 8),
-        Text(
-          correction
-              ? l10n.lessonCorrectionHint
-              : q.type == LessonQuestionType.choice
-              ? l10n.lessonChooseAnswer
-              : goal,
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: AppTheme.textSecondary),
-        ),
-        const SizedBox(height: 20),
-        if (q.type == LessonQuestionType.choice &&
-            _content?.dialogue.isNotEmpty == true) ...[
+        if (q.hint != null || both) ...[
+          const SizedBox(height: 8),
+          Text(
+            q.hint?.forLanguage(language) ?? l10n.lessonChooseBoth,
+            style: theme.textTheme.bodyMedium,
+          ),
+        ],
+        const SizedBox(height: 16),
+        if (q.image case final image?) ...[
+          SvgPicture.asset(
+            image,
+            height: 112,
+            fit: BoxFit.contain,
+            excludeFromSemantics: true,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            q.source!,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 24),
+        ] else if (q.source != null) ...[
+          LessonPassage(
+            child: Text(
+              q.source!,
+              style: q.type == LessonQuestionType.written
+                  ? theme.textTheme.headlineSmall
+                  : theme.textTheme.bodyMedium,
+            ),
+          ),
+          const SizedBox(height: 16),
+        ] else if (q.type == LessonQuestionType.choice) ...[
           LessonPassage(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final line in _content!.dialogue)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      line.text.de,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
+                  Text('— ${line.text.de}', style: theme.textTheme.bodyMedium),
               ],
             ),
           ),
           const SizedBox(height: 16),
         ],
-        if (q.type == LessonQuestionType.choice ||
-            q.type == LessonQuestionType.listening)
-          ...q.choices.map(
-            (choice) => Padding(
+        if (listening) ...[
+          ListeningPrompt(
+            prompt: l10n.lessonListeningOrder,
+            label: _isAudioPlaying
+                ? l10n.lessonStopAudio
+                : l10n.lessonReplayAudio,
+            tapLabel: l10n.lessonTapLabel,
+            isPlaying: _isAudioPlaying,
+            onTap: () => _playAudio(q),
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (both) ...[
+          _choiceGroup(l10n.lessonArticle, q.choices, 0),
+          const SizedBox(height: 16),
+          _choiceGroup(l10n.lessonNoun, q.nouns, 1),
+        ] else if (q.type == LessonQuestionType.choice || listening)
+          for (final choice in q.choices)
+            Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: AnswerOption(
                 label: choice,
                 selected: _selected == choice,
                 result: !_feedbackVisible
                     ? AnswerOptionResult.none
-                    : q.acceptedAnswers.any(
-                        (answer) => _matches(choice, answer),
-                      )
+                    : q.accepts(choice)
                     ? AnswerOptionResult.correct
                     : _selected == choice
                     ? AnswerOptionResult.incorrect
                     : AnswerOptionResult.none,
                 enabled: !_feedbackVisible,
                 onTap: () {
-                  setState(() => _selected = choice);
+                  _selected = choice;
                   _saveDraft(choice);
                 },
               ),
             ),
-          ),
         if (q.type == LessonQuestionType.written)
           LabeledTextAnswerField(
             controller: _answerController,
             label: l10n.lessonYourAnswer,
             hint: l10n.lessonWrittenHint,
-            onChanged: (value) {
-              setState(() {});
-              _saveDraft(value);
-            },
+            onChanged: _saveDraft,
           ),
-        if (q.type == LessonQuestionType.wordBank)
+        if (bank)
           SentenceWordBank(
             items: [
-              for (var i = 0; i < q.choices.length; i++)
+              for (final i in _tileOrder(q))
                 WordBankItem(id: '$i', word: q.choices[i]),
             ],
             selectedIds: _selectedWordIds,
             onSelectedIdsChanged: (ids) {
-              setState(() => _selectedWordIds = ids);
+              _selectedWordIds = ids;
               _saveDraft(ids.join(','));
             },
             label: l10n.lessonYourSentence,
@@ -594,23 +855,51 @@ class _LessonScreenState extends State<LessonScreen> {
             emptyMessage: l10n.lessonWordBankEmpty,
             undoLabel: l10n.lessonWordBankClear,
           ),
-        if (q.type == LessonQuestionType.listening) ...[
-          const SizedBox(height: 12),
-          ListeningPrompt(
-            prompt: l10n.lessonListeningOrder,
-            label: l10n.lessonReplayAudio,
-            tapLabel: l10n.lessonTapLabel,
-            isPlaying: _isAudioPlaying,
-            onTap: () => _playAudio(q),
-          ),
-          TextButton(
-            onPressed: _skipListening,
-            child: Text(l10n.lessonCantListen),
-          ),
-        ],
       ],
     );
   }
+
+  Widget _choiceGroup(String title, List<String> options, int index) {
+    final parts = (_selected ?? ' ').split(' ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: Theme.of(context).textTheme.labelLarge),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final option in options)
+              ChoiceChip(
+                label: Text(option),
+                selected: parts[index] == option,
+                showCheckmark: false,
+                selectedColor: AppTheme.accentReward,
+                onSelected: (_) {
+                  parts[index] = option;
+                  _selected = parts.join(' ');
+                  _saveDraft(_selected!);
+                },
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  final _orders = <String, List<int>>{};
+  List<int> _tileOrder(LessonQuestion q) => _orders.putIfAbsent(q.id, () {
+    final indices = List.generate(q.choices.length, (i) => i);
+    final seed = '${_session!.sessionId}:${q.id}'.codeUnits.fold(
+      0,
+      (n, c) => (31 * n + c) & 0x7fffffff,
+    );
+    indices.shuffle(Random(seed));
+    if (indices.length > 1 &&
+        q.accepts(indices.map((i) => q.choices[i]).join(' '))) {
+      indices.add(indices.removeAt(0));
+    }
+    return indices;
+  });
 
   Widget _teachingContent(
     LessonQuestion question,
@@ -622,10 +911,10 @@ class _LessonScreenState extends State<LessonScreen> {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final prompt = content == null
-        ? _localizedQuestionText(question, language)
+        ? question.prompt.forLanguage(language)
         : goal;
     final teaching = content == null
-        ? question.explanation ?? question.prompt
+        ? (question.explanation ?? question.prompt).forLanguage(language)
         : language == 'de'
         ? content.teaching.de
         : content.teaching.en;
@@ -643,7 +932,7 @@ class _LessonScreenState extends State<LessonScreen> {
             VocabularyRow(
               word:
                   '${item.article == null ? '' : '${item.article} '}${item.german}',
-              meaning: language == 'de' ? item.german : item.english,
+              meaning: item.english,
               onAudio: () async {
                 await _audioService.speak(item.german);
               },
@@ -672,9 +961,7 @@ class _LessonScreenState extends State<LessonScreen> {
         const SizedBox(height: 20),
         if (content != null && content.dialogue.isNotEmpty)
           LessonPassage(
-            title: content.id == 'cafe'
-                ? 'Im Café'
-                : (language == 'de' ? 'Dialog' : 'Dialogue'),
+            title: content.id == 'cafe' ? 'Im Café' : l10n.lessonDialogue,
             onAudio: () => _audioService.speak(
               content.dialogue.map((line) => line.text.de).join(' '),
             ),
@@ -718,14 +1005,17 @@ class _LessonScreenState extends State<LessonScreen> {
   }
 
   String _feedbackMessage(LessonQuestion question, AppLocalizations l10n) {
-    if (_isAlmost) return l10n.lessonAlmostHint;
+    if (_isAlmost) {
+      final noun = question.articleCue(_answer);
+      return noun == null
+          ? l10n.lessonSpellingHint
+          : l10n.lessonArticleHint(noun);
+    }
     final language = Localizations.localeOf(context).languageCode;
     if (_isCorrect) {
-      return question.explanation == null
-          ? l10n.lessonCorrect
-          : _localizedText(question.explanation!, language);
+      return question.explanation?.forLanguage(language) ?? l10n.lessonCorrect;
     }
-    return '${l10n.lessonNotQuite} ${l10n.lessonCorrectAnswer}: ${_localizedText(question.acceptedAnswers.join(' / '), language)}';
+    return '${l10n.lessonCorrectAnswer}: ${question.acceptedAnswers.first}';
   }
 
   List<Widget> _dialogueWords(String line) {
@@ -749,7 +1039,34 @@ class _LessonScreenState extends State<LessonScreen> {
                 ),
               );
             }
-            return TappableWord(label: word, tooltip: gloss);
+            return TappableWord(
+              label: word,
+              tooltip: gloss,
+              onTap: () async {
+                _cancelAudio();
+                await showModalBottomSheet<void>(
+                  context: context,
+                  useSafeArea: true,
+                  isScrollControlled: true,
+                  showDragHandle: true,
+                  builder: (sheetContext) {
+                    _lookupContext = sheetContext;
+                    final canonical =
+                        LessonCatalog.dictionaryForms[clean] ??
+                        word.replaceAll(RegExp(r'[^\p{L}]', unicode: true), '');
+                    return TranslationSheet(
+                      word: canonical,
+                      meaning: gloss,
+                      onPlay: () async {
+                        if (!_offline) await _audioService.speak(canonical);
+                      },
+                    );
+                  },
+                );
+                _lookupContext = null;
+                await _audioService.stop();
+              },
+            );
           },
         ),
       ],
@@ -761,6 +1078,7 @@ class _LessonScreenState extends State<LessonScreen> {
 Widget lessonScreenEnglishPreview() => wrapAppPreview(
   const LessonScreen(
     lessonId: 'hello',
+    preview: true,
     onClose: _noop,
     onComplete: _ignoreResult,
   ),
@@ -771,6 +1089,7 @@ Widget lessonScreenEnglishPreview() => wrapAppPreview(
 Widget lessonScreenGermanPreview() => wrapAppPreview(
   const LessonScreen(
     lessonId: 'hello',
+    preview: true,
     onClose: _noop,
     onComplete: _ignoreResult,
   ),
