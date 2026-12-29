@@ -1,14 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
-import 'package:umdeutsch/core/widgets/app_icon_button.dart';
+import 'package:umdeutsch/core/widgets/pronunciation_button.dart';
 import 'package:umdeutsch/preview_app.dart';
-
-const _speakerLow = IconData(
-  0xe44c,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'umdeutsch',
-);
 
 /// Reading passage presented on a white, bordered card.
 class LessonPassage extends StatelessWidget {
@@ -21,7 +15,7 @@ class LessonPassage extends StatelessWidget {
   });
   final Widget child;
   final String? title;
-  final VoidCallback? onAudio;
+  final Future<void> Function()? onAudio;
   final String audioLabel;
   @override
   Widget build(BuildContext context) => Container(
@@ -45,12 +39,7 @@ class LessonPassage extends StatelessWidget {
                 ),
               ),
               if (onAudio != null)
-                AppIconButton(
-                  icon: _speakerLow,
-                  tooltip: audioLabel,
-                  onPressed: onAudio,
-                  isCircular: true,
-                ),
+                PronunciationButton(label: audioLabel, onPlay: onAudio),
             ],
           ),
           const SizedBox(height: 8),
@@ -63,12 +52,13 @@ class LessonPassage extends StatelessWidget {
 
 @Preview(name: 'Lesson passage', group: 'Lesson', size: Size(360, 180))
 Widget lessonPassagePreview() => wrapAppPreview(
-  const Scaffold(
+  Scaffold(
     body: Padding(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       child: LessonPassage(
         title: 'A short story',
-        child: Text('Heute gehe ich in den Park.'),
+        onAudio: () => Future<void>.delayed(const Duration(seconds: 2)),
+        child: const Text('Heute gehe ich in den Park.'),
       ),
     ),
   ),
