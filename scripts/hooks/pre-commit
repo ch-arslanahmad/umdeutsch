@@ -29,6 +29,9 @@ if [ "${#dart_files[@]}" -eq 0 ]; then
   exit 0
 fi
 
+# Flutter queries its own Git checkout to identify the SDK version.
+unset $(git rev-parse --local-env-vars)
+
 printf '%s\n' 'Checking staged Dart files only.'
 dart format --output=none --set-exit-if-changed "${dart_files[@]}"
 dart analyze "${dart_files[@]}"
