@@ -73,33 +73,35 @@ class LessonResult extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _ResultMetric(
-                          value: '+$xpEarned',
-                          label: xpLabel,
-                          detail: xpDetail,
-                          backgroundColor: AppTheme.accentReward,
-                          textColor: AppTheme.textPrimary,
-                          labelColor: AppTheme.textPrimary,
-                        ),
-                      ),
-                      if (firstTryScore != null) ...[
-                        const SizedBox(width: 12),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                         Expanded(
                           child: _ResultMetric(
-                            value: '$firstTryScore%',
-                            label: scoreLabel,
-                            detail: scoreDetail,
-                            backgroundColor: const Color(0xFFF1F3ED),
+                            value: '+$xpEarned',
+                            label: xpLabel,
+                            detail: xpDetail,
+                            backgroundColor: AppTheme.accentReward,
                             textColor: AppTheme.textPrimary,
-                            labelColor: AppTheme.textSecondary,
+                            labelColor: AppTheme.textPrimary,
                           ),
                         ),
+                        if (firstTryScore != null) ...[
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _ResultMetric(
+                              value: '$firstTryScore%',
+                              label: scoreLabel,
+                              detail: scoreDetail,
+                              backgroundColor: const Color(0xFFF1F3ED),
+                              textColor: AppTheme.textPrimary,
+                              labelColor: AppTheme.textSecondary,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                   const Spacer(),
                   AppButton(buttonText: continueLabel, onPressed: onContinue),
@@ -189,7 +191,7 @@ Widget lessonResultGermanPreview() => wrapAppPreview(
   const LessonResult(
     firstTryScore: 90,
     xpEarned: 10,
-    scoreLabel: 'Beim ersten Versuch',
+    scoreLabel: 'Erster Versuch',
     scoreDetail: '4 / 5 richtig',
     xpLabel: 'XP erhalten',
     xpDetail: 'Diese Lektion',

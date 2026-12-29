@@ -391,7 +391,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lessonCorrectAnswer => 'Richtige Antwort';
 
   @override
-  String get lessonFirstTryScore => 'Beim ersten Versuch';
+  String get lessonFirstTryScore => 'Erster Versuch';
 
   @override
   String get lessonXpEarnedLabel => 'XP erhalten';
