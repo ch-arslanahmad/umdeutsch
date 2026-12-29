@@ -637,7 +637,7 @@ Widget tappableWordPreview() => wrapAppPreview(
 @Preview(
   name: 'Course progress card',
   group: 'Data display',
-  size: Size(390, 190),
+  size: Size(390, 220),
 )
 Widget courseProgressCardPreview() => wrapAppPreview(
   const Scaffold(
