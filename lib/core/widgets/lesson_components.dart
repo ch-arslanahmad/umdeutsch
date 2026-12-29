@@ -474,8 +474,12 @@ class CompactLearningMetric extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           value,
-          style: Theme.of(context).textTheme.headlineSmall
-              ?.copyWith(fontSize: 28, height: 36 / 28),
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            fontFamily: 'Manrope',
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            height: 28 / 22,
+          ),
         ),
       ],
     ),
