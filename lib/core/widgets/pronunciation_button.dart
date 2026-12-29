@@ -4,16 +4,8 @@ import 'package:umdeutsch/core/widgets/app_icon_button.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
 import 'package:umdeutsch/preview_app.dart';
 
-const _speakerLow = IconData(
-  0xe44c,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'umdeutsch',
-);
-const _speakerHigh = IconData(
-  0xe44a,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'umdeutsch',
-);
+const _speakerLow = IconData(0xe44c, fontFamily: 'PhosphorRegular');
+const _speakerHigh = IconData(0xe44a, fontFamily: 'PhosphorRegular');
 
 class PronunciationButton extends StatefulWidget {
   const PronunciationButton({
