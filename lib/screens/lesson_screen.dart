@@ -731,14 +731,8 @@ class _LessonScreenState extends State<LessonScreen> {
               RegExp(r'^[^\p{L}]+|[^\p{L}]+$', unicode: true),
               '',
             );
-            LessonVocabulary? vocabulary;
-            for (final item in content.vocabulary) {
-              if (item.german.toLowerCase() == clean) {
-                vocabulary = item;
-                break;
-              }
-            }
-            if (vocabulary == null) {
+            final gloss = LessonCatalog.dialogueGlosses[clean];
+            if (gloss == null) {
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: Text(
@@ -748,11 +742,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 ),
               );
             }
-            final item = vocabulary;
-            return TappableWord(
-              label: word,
-              tooltip: language == 'de' ? item.german : item.english,
-            );
+            return TappableWord(label: word, tooltip: gloss);
           },
         ),
       ],
