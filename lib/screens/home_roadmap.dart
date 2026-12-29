@@ -1,9 +1,25 @@
 part of 'home_screen.dart';
 
-const _checkIcon = IconData(0xe182, fontFamily: 'PhosphorRegular');
-const _lockIcon = IconData(0xe2fa, fontFamily: 'PhosphorRegular');
-const _playIcon = IconData(0xe3d0, fontFamily: 'PhosphorRegular');
-const _replayIcon = IconData(0xe038, fontFamily: 'PhosphorRegular');
+const _checkIcon = IconData(
+  0xe182,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'umdeutsch',
+);
+const _lockIcon = IconData(
+  0xe2fa,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'umdeutsch',
+);
+const _playIcon = IconData(
+  0xe3d0,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'umdeutsch',
+);
+const _replayIcon = IconData(
+  0xe038,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'umdeutsch',
+);
 
 class _HomeRoadmap extends StatelessWidget {
   const _HomeRoadmap({
