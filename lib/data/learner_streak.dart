@@ -1,15 +1,11 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'learner_progress.dart';
 
 /// Local calendar activity for the learner's shared daily streak.
 class LearnerStreak {
-  LearnerStreak({SharedPreferencesAsync? preferences})
-    : _preferences = preferences ?? SharedPreferencesAsync();
-
-  final SharedPreferencesAsync _preferences;
-  static const _activityKey = 'learner.qualifyingActivityDates';
-
-  Future<Set<String>> activityDates() async =>
-      (await _preferences.getStringList(_activityKey) ?? const []).toSet();
+  LearnerStreak({LearnerProgress? progress})
+    : _progress = progress ?? LearnerProgress();
+  final LearnerProgress _progress;
+  Future<Set<String>> activityDates() async => (await _progress.read()).dates;
 
   Future<int> currentCount({DateTime? now}) async {
     final dates = await activityDates();
@@ -30,10 +26,15 @@ class LearnerStreak {
     return count;
   }
 
-  Future<void> recordQualifyingActivity({DateTime? now}) async {
-    final dates = await activityDates();
-    dates.add(dateKey(now ?? DateTime.now()));
-    await _preferences.setStringList(_activityKey, dates.toList()..sort());
+  Future<bool> recordQualifyingActivity({DateTime? now}) {
+    final date = dateKey(now ?? DateTime.now());
+    return _progress.update((record) => credit(record, date));
+  }
+
+  static bool credit(LearnerRecord record, String date) {
+    if (!record.dates.add(date)) return false;
+    record.pendingDate = date;
+    return true;
   }
 
   static String dateKey(DateTime value) =>
