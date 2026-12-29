@@ -398,8 +398,8 @@ abstract class AppLocalizations {
   /// No description provided for @streakTitle.
   ///
   /// In en, this message translates to:
-  /// **'{count}-day streak'**
-  String streakTitle(Object count);
+  /// **'{count, plural, =1{1-day streak} other{{count}-day streak}}'**
+  String streakTitle(num count);
 
   /// No description provided for @streakCurrent.
   ///
@@ -416,8 +416,14 @@ abstract class AppLocalizations {
   /// No description provided for @streakStart.
   ///
   /// In en, this message translates to:
-  /// **'Start a streak'**
+  /// **'Start your streak'**
   String get streakStart;
+
+  /// No description provided for @streakThreeDayDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You practised three days in a row.'**
+  String get streakThreeDayDescription;
 
   /// No description provided for @streakDescription.
   ///
@@ -428,7 +434,7 @@ abstract class AppLocalizations {
   /// No description provided for @streakStartDescription.
   ///
   /// In en, this message translates to:
-  /// **'Learn today to start your streak.'**
+  /// **'Complete an exercise in a lesson or Practice to earn your first day.'**
   String get streakStartDescription;
 
   /// No description provided for @streakFirstDescription.

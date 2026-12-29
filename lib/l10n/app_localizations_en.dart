@@ -175,8 +175,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String streakTitle(Object count) {
-    return '$count-day streak';
+  String streakTitle(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-day streak',
+      one: '1-day streak',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -194,7 +200,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get streakStart => 'Start a streak';
+  String get streakStart => 'Start your streak';
+
+  @override
+  String get streakThreeDayDescription => 'You practised three days in a row.';
 
   @override
   String streakDescription(Object count) {
@@ -202,7 +211,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get streakStartDescription => 'Learn today to start your streak.';
+  String get streakStartDescription =>
+      'Complete an exercise in a lesson or Practice to earn your first day.';
 
   @override
   String get streakFirstDescription =>
