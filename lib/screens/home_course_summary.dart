@@ -38,14 +38,29 @@ class _HomeCourseSummary extends StatelessWidget {
         const SizedBox(height: 2),
         Text('A1', style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(height: 12),
-        CourseProgressCard(
-          completed: courseState.completedLessons,
-          total: courseState.lessons.length,
-          label: strings.homeCourseProgress,
-          detail: strings.homeLessonsProgress(
-            courseState.completedLessons,
-            courseState.lessons.length,
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              strings.homeCourseProgress,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: AppTheme.textSecondary),
+            ),
+            Text(
+              strings.homeLessonsProgress(
+                courseState.completedLessons,
+                courseState.lessons.length,
+              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ProgressBar(
+          value: courseState.lessons.isEmpty
+              ? 0
+              : courseState.completedLessons / courseState.lessons.length,
         ),
         if (!hasCurrent) ...[
           const SizedBox(height: 12),
