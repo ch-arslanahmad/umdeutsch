@@ -4,6 +4,9 @@ import 'package:umdeutsch/core/widgets/page_recovery_view.dart';
 import 'package:umdeutsch/data/learner_preferences.dart';
 import 'package:umdeutsch/data/learner_progress.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
+import 'package:umdeutsch/lesson/lesson_question.dart';
+import 'package:umdeutsch/lesson/lesson_repository.dart';
+import 'package:umdeutsch/navigation/lesson_navigation.dart';
 import 'package:umdeutsch/screens/home_screen.dart';
 import 'package:umdeutsch/screens/launch_splash_screen.dart';
 import 'package:umdeutsch/screens/welcome_screen.dart';
@@ -25,6 +28,8 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  final LessonRepository _lessonRepository =
+      SharedPreferencesLessonRepository();
   late Future<_LaunchDestination> _launchDestination = _resolveInitialScreen();
 
   Future<_LaunchDestination> _resolveInitialScreen() async {
@@ -33,9 +38,19 @@ class _MyAppState extends State<MyApp> {
     if (!hasCompletedWelcome) return const _LaunchDestination.welcome();
 
     final courseState = await _restoreCourseState();
+    final completedLessonIds = await _lessonRepository.completedLessonIds();
+    final resumeLessonId = courseState.lessons
+        .where((lesson) => !completedLessonIds.contains(lesson.id))
+        .map((lesson) => lesson.id)
+        .firstOrNull;
 
     final displayName = await widget.preferences.getDisplayName();
-    return _LaunchDestination.home(displayName ?? '', localeCode, courseState);
+    return _LaunchDestination.home(
+      displayName ?? '',
+      localeCode,
+      courseState,
+      resumeLessonId,
+    );
   }
 
   // retry launch if the Future fails, e.g. due to a transient error
@@ -63,6 +78,23 @@ class _MyAppState extends State<MyApp> {
         return HomeLessonState(id: id, status: status);
       }).toList(),
     );
+  }
+
+  Future<void> _openLesson(BuildContext context, String lessonId) async {
+    final result = await Navigator.of(context).push<LessonResult?>(
+      lessonRoute(
+        lessonId: lessonId,
+        onClose: () => Navigator.of(context).pop(),
+        onComplete: (result) => Navigator.of(context).pop(result),
+      ),
+    );
+    if (result == null) return;
+
+    await _lessonRepository.completeLesson(result);
+    if (!mounted) return;
+    setState(() {
+      _launchDestination = _resolveInitialScreen();
+    });
   }
 
   @override
@@ -94,11 +126,7 @@ class _MyAppState extends State<MyApp> {
                 return PageRecoveryView(
                   title: strings.homeLocalDataTitle,
                   description: strings.homeLocalDataDescription,
-                  icon: const IconData(
-                    0xe4e2,
-                    fontFamily: 'PhosphorRegular',
-                    fontPackage: 'phosphor_flutter',
-                  ),
+                  icon: const IconData(0xe4e2, fontFamily: 'PhosphorRegular'),
                   retryLabel: strings.homeRetry,
                   onRetry: _retryLaunch,
                   isCritical: true,
@@ -110,6 +138,11 @@ class _MyAppState extends State<MyApp> {
                 return HomeScreen(
                   displayName: displayName,
                   courseState: destination.courseState,
+                  resumeLessonId: destination.resumeLessonId,
+                  onLessonSelected: (lessonId) =>
+                      _openLesson(context, lessonId),
+                  onResumeLessonSelected: (lessonId) =>
+                      _openLesson(context, lessonId),
                 );
               }
               return WelcomeScreen(
@@ -128,16 +161,19 @@ class _LaunchDestination {
   final String localeCode;
   final HomeCourseState courseState;
   final String? displayName;
+  final String? resumeLessonId;
 
   // if welcome, then default language is english and no name yet, and the course state is zero progress.
   const _LaunchDestination.welcome()
     : localeCode = 'en',
       displayName = null,
-      courseState = const HomeCourseState.zeroProgress();
+      courseState = const HomeCourseState.zeroProgress(),
+      resumeLessonId = null;
 
   const _LaunchDestination.home(
     this.displayName,
     this.localeCode,
     this.courseState,
+    this.resumeLessonId,
   );
 }
