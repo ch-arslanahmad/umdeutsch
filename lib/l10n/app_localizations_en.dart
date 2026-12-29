@@ -529,4 +529,253 @@ class AppLocalizationsEn extends AppLocalizations {
   String lessonXpEarned(int count) {
     return '+$count XP';
   }
+
+  @override
+  String get wordsSearchHint => 'Search German or English';
+
+  @override
+  String get wordsRecentlyLearned => 'Recently learned';
+
+  @override
+  String wordsMatchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matches',
+      one: '1 match',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wordsLoadMore => 'Load more';
+
+  @override
+  String get wordsClearSearch => 'Clear search';
+
+  @override
+  String get wordsNoMatchesTitle => 'No matching words';
+
+  @override
+  String get wordsNoMatchesDescription =>
+      'Try a different German or English word.';
+
+  @override
+  String get wordsFirstTitle => 'Your words start here';
+
+  @override
+  String get wordsFirstDescription =>
+      'Finish your first lesson to see the words you learned.';
+
+  @override
+  String get wordsStartLesson => 'Start a lesson';
+
+  @override
+  String get wordsErrorTitle => 'Couldn’t load words';
+
+  @override
+  String get wordsErrorDescription => 'Try loading your learned words again.';
+
+  @override
+  String get wordsLoading => 'Loading learned words';
+
+  @override
+  String get wordsMasculine => 'noun, masculine';
+
+  @override
+  String get wordsFeminine => 'noun, feminine';
+
+  @override
+  String get wordsNeuter => 'noun, neuter';
+
+  @override
+  String get wordsAudioUnavailable => 'Pronunciation unavailable';
+
+  @override
+  String get profileCourseLabel => 'German · A1';
+
+  @override
+  String profileLessonsCompleted(int completed, int total) {
+    return '$completed of $total lessons completed';
+  }
+
+  @override
+  String get profileStreak => 'Streak';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsTitleTooltip => 'Einstellungen';
+
+  @override
+  String get settingsDisplayName => 'Display name';
+
+  @override
+  String get settingsNameHelp => 'Saved on this device.';
+
+  @override
+  String get settingsSaveName => 'Save name';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageTooltip => 'Sprache';
+
+  @override
+  String get settingsGerman => 'German (Deutsch)';
+
+  @override
+  String get settingsLanguageHelp =>
+      'Press and hold a label to see it in German.';
+
+  @override
+  String get settingsSaveError => 'Couldn’t save your changes. Try again.';
+
+  @override
+  String get settingsImmersionEyebrow => 'SPRACHE';
+
+  @override
+  String get settingsImmersionTitleA => 'Noch ein bisschen Deutsch?';
+
+  @override
+  String get settingsImmersionBodyA =>
+      'German helps you practise every day. Choose what works for you.';
+
+  @override
+  String get settingsImmersionTitleB =>
+      'Bitte, bitte! Bleib noch ein bisschen bei Deutsch.';
+
+  @override
+  String get settingsImmersionBodyB =>
+      'Pretty please? A little more German! Think German, speak German, be a little German.';
+
+  @override
+  String get settingsKeepGerman => 'Deutsch behalten';
+
+  @override
+  String get settingsSwitchEnglish => 'Zu Englisch wechseln';
+
+  @override
+  String get settingsRecommended => 'Empfohlen für die Immersion';
+
+  @override
+  String get settingsReassurance =>
+      'Du kannst die Sprache jederzeit wieder ändern.';
+
+  @override
+  String practiceQuestionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions',
+      one: '1 question',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get practiceMixedTitle => 'Mixed practice';
+
+  @override
+  String get practiceMixedDescription =>
+      'Read, write, listen and build a sentence.';
+
+  @override
+  String get practiceStart => 'Start practice';
+
+  @override
+  String get practiceMissedTitle => 'Missed questions';
+
+  @override
+  String practiceMissedCount(int count) {
+    return '$count to review';
+  }
+
+  @override
+  String get practiceCaughtUp => 'All caught up';
+
+  @override
+  String get practiceVocabTitle => 'Vocabulary';
+
+  @override
+  String get practiceVocabDescription => 'Articles and pictures';
+
+  @override
+  String get practiceReadGerman => 'Read in German';
+
+  @override
+  String get practiceAnswerEnglish => 'Answer in English';
+
+  @override
+  String get practiceReadEnglish => 'Read in English';
+
+  @override
+  String get practiceAnswerGerman => 'Answer in German';
+
+  @override
+  String get practiceWriteGerman => 'Write in German';
+
+  @override
+  String get practiceWriteDescription => 'Translate a short text';
+
+  @override
+  String get practiceFirstUseTitle => 'Ready to practise?';
+
+  @override
+  String get practiceFirstUseDescription =>
+      'Finish your first lesson to unlock review.';
+
+  @override
+  String get practiceGoHome => 'Go to Home';
+
+  @override
+  String get practiceCompleteTitle => 'Practice complete';
+
+  @override
+  String get practiceReviewedLabel => 'Reviewed';
+
+  @override
+  String get practiceReviewedDetail => 'Questions';
+
+  @override
+  String get practiceLeaveTitle => 'Leave practice?';
+
+  @override
+  String get practiceLeaveBody =>
+      'This round won’t count. You can start again anytime.';
+
+  @override
+  String get practiceLeave => 'Leave practice';
+
+  @override
+  String get practiceLoading => 'Getting your practice ready';
+
+  @override
+  String get practiceLoadError => 'Couldn’t load practice';
+
+  @override
+  String get practiceLoadRetry => 'Try opening practice again.';
+
+  @override
+  String get practiceSaveRetry => 'Try again before leaving practice.';
+
+  @override
+  String get practiceCompletedMessage => 'Great work. Keep practising.';
+
+  @override
+  String get practiceRepairedMessage => 'All mistakes corrected.';
+
+  @override
+  String get practiceNoScoreMessage => 'No questions were scored.';
+
+  @override
+  String get practiceClose => 'Close practice';
+
+  @override
+  String get practiceProgress => 'Practice progress';
+
+  @override
+  String get practiceListenPrompt => 'Listen to the audio';
 }

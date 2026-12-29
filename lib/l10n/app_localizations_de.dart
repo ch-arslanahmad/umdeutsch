@@ -529,4 +529,262 @@ class AppLocalizationsDe extends AppLocalizations {
   String lessonXpEarned(int count) {
     return '+$count XP';
   }
+
+  @override
+  String get wordsSearchHint => 'Deutsch oder Englisch suchen';
+
+  @override
+  String get wordsRecentlyLearned => 'Zuletzt gelernt';
+
+  @override
+  String wordsMatchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Treffer',
+      one: '1 Treffer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wordsLoadMore => 'Mehr laden';
+
+  @override
+  String get wordsClearSearch => 'Suche löschen';
+
+  @override
+  String get wordsNoMatchesTitle => 'Keine passenden Wörter';
+
+  @override
+  String get wordsNoMatchesDescription =>
+      'Versuche ein anderes deutsches oder englisches Wort.';
+
+  @override
+  String get wordsFirstTitle => 'Hier beginnt dein Wortschatz';
+
+  @override
+  String get wordsFirstDescription =>
+      'Schließe deine erste Lektion ab, um deine gelernten Wörter zu sehen.';
+
+  @override
+  String get wordsStartLesson => 'Eine Lektion starten';
+
+  @override
+  String get wordsErrorTitle => 'Wörter konnten nicht geladen werden';
+
+  @override
+  String get wordsErrorDescription =>
+      'Versuche, deine gelernten Wörter erneut zu laden.';
+
+  @override
+  String get wordsLoading => 'Gelernte Wörter werden geladen';
+
+  @override
+  String get wordsMasculine => 'Nomen, maskulin';
+
+  @override
+  String get wordsFeminine => 'Nomen, feminin';
+
+  @override
+  String get wordsNeuter => 'Nomen, neutral';
+
+  @override
+  String get wordsAudioUnavailable => 'Aussprache nicht verfügbar';
+
+  @override
+  String get profileCourseLabel => 'Deutsch · A1';
+
+  @override
+  String profileLessonsCompleted(int completed, int total) {
+    return '$completed von $total Lektionen abgeschlossen';
+  }
+
+  @override
+  String get profileStreak => 'Serie';
+
+  @override
+  String get settingsTitle => 'Einstellungen';
+
+  @override
+  String get settingsTitleTooltip => 'Settings';
+
+  @override
+  String get settingsDisplayName => 'Name';
+
+  @override
+  String get settingsNameHelp => 'Nur auf diesem Gerät gespeichert.';
+
+  @override
+  String get settingsSaveName => 'Namen speichern';
+
+  @override
+  String get settingsLanguage => 'Sprache';
+
+  @override
+  String get settingsLanguageTooltip => 'Language';
+
+  @override
+  String get settingsGerman => 'Deutsch';
+
+  @override
+  String get settingsLanguageHelp =>
+      'Halte eine Beschriftung gedrückt, um sie auf Englisch zu sehen.';
+
+  @override
+  String get settingsSaveError =>
+      'Deine Änderungen konnten nicht gespeichert werden. Versuche es erneut.';
+
+  @override
+  String get settingsImmersionEyebrow => 'SPRACHE';
+
+  @override
+  String get settingsImmersionTitleA => 'Noch ein bisschen Deutsch?';
+
+  @override
+  String get settingsImmersionBodyA =>
+      'German helps you practise every day. Choose what works for you.';
+
+  @override
+  String get settingsImmersionTitleB =>
+      'Bitte, bitte! Bleib noch ein bisschen bei Deutsch.';
+
+  @override
+  String get settingsImmersionBodyB =>
+      'Pretty please? A little more German! Think German, speak German, be a little German.';
+
+  @override
+  String get settingsKeepGerman => 'Deutsch behalten';
+
+  @override
+  String get settingsSwitchEnglish => 'Zu Englisch wechseln';
+
+  @override
+  String get settingsRecommended => 'Empfohlen für die Immersion';
+
+  @override
+  String get settingsReassurance =>
+      'Du kannst die Sprache jederzeit wieder ändern.';
+
+  @override
+  String practiceQuestionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Aufgaben',
+      one: '1 Aufgabe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get practiceMixedTitle => 'Gemischte Übungen';
+
+  @override
+  String get practiceMixedDescription =>
+      'Lesen, schreiben, hören und Sätze bilden.';
+
+  @override
+  String get practiceStart => 'Übung starten';
+
+  @override
+  String get practiceMissedTitle => 'Fehler üben';
+
+  @override
+  String practiceMissedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Aufgaben',
+      one: '1 Aufgabe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get practiceCaughtUp => 'Alles aufgeholt';
+
+  @override
+  String get practiceVocabTitle => 'Wortschatz';
+
+  @override
+  String get practiceVocabDescription => 'Artikel und Bilder';
+
+  @override
+  String get practiceReadGerman => 'Deutsch lesen';
+
+  @override
+  String get practiceAnswerEnglish => 'Auf Englisch antworten';
+
+  @override
+  String get practiceReadEnglish => 'Englisch lesen';
+
+  @override
+  String get practiceAnswerGerman => 'Auf Deutsch antworten';
+
+  @override
+  String get practiceWriteGerman => 'Deutsch schreiben';
+
+  @override
+  String get practiceWriteDescription => 'Einen kurzen Text übersetzen';
+
+  @override
+  String get practiceFirstUseTitle => 'Bereit zum Üben?';
+
+  @override
+  String get practiceFirstUseDescription =>
+      'Schließe deine erste Lektion ab, um die Übungen freizuschalten.';
+
+  @override
+  String get practiceGoHome => 'Zur Startseite';
+
+  @override
+  String get practiceCompleteTitle => 'Übung abgeschlossen';
+
+  @override
+  String get practiceReviewedLabel => 'Bearbeitet';
+
+  @override
+  String get practiceReviewedDetail => 'Aufgaben';
+
+  @override
+  String get practiceLeaveTitle => 'Übung verlassen?';
+
+  @override
+  String get practiceLeaveBody =>
+      'Diese Runde wird nicht gewertet. Du kannst jederzeit neu starten.';
+
+  @override
+  String get practiceLeave => 'Übung verlassen';
+
+  @override
+  String get practiceLoading => 'Deine Übung wird vorbereitet';
+
+  @override
+  String get practiceLoadError => 'Übung konnte nicht geladen werden';
+
+  @override
+  String get practiceLoadRetry => 'Öffne die Übung erneut.';
+
+  @override
+  String get practiceSaveRetry =>
+      'Versuche es erneut, bevor du die Übung verlässt.';
+
+  @override
+  String get practiceCompletedMessage => 'Gut gemacht. Übe weiter.';
+
+  @override
+  String get practiceRepairedMessage => 'Alle Fehler korrigiert.';
+
+  @override
+  String get practiceNoScoreMessage => 'Keine Aufgaben wurden gewertet.';
+
+  @override
+  String get practiceClose => 'Übung schließen';
+
+  @override
+  String get practiceProgress => 'Übungsfortschritt';
+
+  @override
+  String get practiceListenPrompt => 'Höre dir das Audio an';
 }
