@@ -226,7 +226,7 @@ Widget _draggableWordTile(
   child: _WordTile(item: item, onTap: onTap),
 );
 
-class ListeningPrompt extends StatelessWidget {
+class ListeningPrompt extends StatefulWidget {
   const ListeningPrompt({
     super.key,
     required this.prompt,
@@ -237,12 +237,29 @@ class ListeningPrompt extends StatelessWidget {
   });
 
   final String prompt;
-  final VoidCallback onTap;
+  final Future<void> Function() onTap;
 
   /// Accessible action name for replaying the listening sample.
   final String label;
   final String tapLabel;
   final bool isPlaying;
+
+  @override
+  State<ListeningPrompt> createState() => _ListeningPromptState();
+}
+
+class _ListeningPromptState extends State<ListeningPrompt> {
+  bool _playing = false;
+
+  Future<void> _play() async {
+    if (_playing) return;
+    setState(() => _playing = true);
+    try {
+      await widget.onTap();
+    } finally {
+      if (mounted) setState(() => _playing = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Container(
@@ -256,6 +273,17 @@ class ListeningPrompt extends StatelessWidget {
     ),
     child: Column(
       children: [
+        Text(
+          widget.prompt,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontFamily: 'Manrope',
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            height: 24 / 18,
+          ),
+        ),
+        const SizedBox(height: 8),
         Expanded(
           child: Row(
             children: [
@@ -269,20 +297,22 @@ class ListeningPrompt extends StatelessWidget {
               const SizedBox(width: 12),
               Semantics(
                 button: true,
-                label: label,
+                label: widget.label,
                 child: SizedBox(
                   width: 104,
                   height: 48,
                   child: InkWell(
-                    onTap: onTap,
+                    onTap: _play,
                     borderRadius: BorderRadius.circular(12),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        _SpeechWaveform(isPlaying: isPlaying),
+                        _SpeechWaveform(
+                          isPlaying: widget.isPlaying || _playing,
+                        ),
                         const SizedBox(width: 4),
                         Text(
-                          tapLabel,
+                          widget.tapLabel,
                           style: Theme.of(context).textTheme.labelLarge
                               ?.copyWith(fontSize: 12, height: 18 / 12),
                         ),
@@ -294,52 +324,75 @@ class ListeningPrompt extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          prompt,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontFamily: 'Manrope',
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            height: 24 / 18,
-          ),
-        ),
       ],
     ),
   );
 }
 
-class _SpeechWaveform extends StatelessWidget {
+class _SpeechWaveform extends StatefulWidget {
   const _SpeechWaveform({required this.isPlaying});
 
   final bool isPlaying;
 
   @override
-  Widget build(BuildContext context) {
-    final color = isPlaying
-        ? AppTheme.progressGradientStart
-        : const Color(0xFF71887E);
+  State<_SpeechWaveform> createState() => _SpeechWaveformState();
+}
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        for (final height in const <double>[6, 12, 18, 10, 22, 14, 8, 16, 5])
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 1.5),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeInOut,
-              width: 3,
-              height: height,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(4),
+class _SpeechWaveformState extends State<_SpeechWaveform>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _animation = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 500),
+  );
+
+  @override
+  void didUpdateWidget(covariant _SpeechWaveform oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isPlaying != oldWidget.isPlaying) {
+      if (widget.isPlaying && !MediaQuery.disableAnimationsOf(context)) {
+        _animation.repeat(reverse: true);
+      } else {
+        _animation.stop();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _animation.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const heights = <double>[6, 12, 18, 10, 22, 14, 8, 16, 5];
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < heights.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 1.5),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 3,
+                height: widget.isPlaying
+                    ? heights[i] *
+                          (i.isEven
+                              ? 0.65 + 0.35 * _animation.value
+                              : 1 - 0.35 * _animation.value)
+                    : heights[i],
+                decoration: BoxDecoration(
+                  color: widget.isPlaying
+                      ? AppTheme.progressGradientStart
+                      : const Color(0xFF71887E),
+                  borderRadius: BorderRadius.circular(4),
+                ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -392,31 +445,92 @@ class LabeledTextAnswerField extends StatelessWidget {
   );
 }
 
-@Preview(name: 'Exercise controls', group: 'Components')
-Widget exerciseControlsEnglishPreview() => wrapAppPreview(
-  const _ExerciseControlsPreview(locale: Locale('en')),
+@Preview(name: 'Sentence word bank · English', group: 'Components')
+Widget sentenceWordBankEnglishPreview() => wrapAppPreview(
+  const _WordBankPreview(german: false),
   locale: const Locale('en'),
 );
 
-@Preview(name: 'Exercise controls - German', group: 'Components')
-Widget exerciseControlsGermanPreview() => wrapAppPreview(
-  const _ExerciseControlsPreview(locale: Locale('de')),
+@Preview(name: 'Sentence word bank · German', group: 'Components')
+Widget sentenceWordBankGermanPreview() => wrapAppPreview(
+  const _WordBankPreview(german: true),
   locale: const Locale('de'),
 );
 
-class _ExerciseControlsPreview extends StatefulWidget {
-  const _ExerciseControlsPreview({required this.locale});
-
-  final Locale locale;
+class _WordBankPreview extends StatefulWidget {
+  const _WordBankPreview({required this.german});
+  final bool german;
 
   @override
-  State<_ExerciseControlsPreview> createState() =>
-      _ExerciseControlsPreviewState();
+  State<_WordBankPreview> createState() => _WordBankPreviewState();
 }
 
-class _ExerciseControlsPreviewState extends State<_ExerciseControlsPreview> {
-  final _controller = TextEditingController();
+class _WordBankPreviewState extends State<_WordBankPreview> {
   List<String> _selected = const ['ich'];
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(20),
+    child: SentenceWordBank(
+      items: const [
+        WordBankItem(id: 'ich', word: 'Ich'),
+        WordBankItem(id: 'lerne', word: 'lerne'),
+        WordBankItem(id: 'Deutsch', word: 'Deutsch'),
+      ],
+      selectedIds: _selected,
+      label: widget.german ? 'Dein Satz' : 'Your sentence',
+      bankLabel: widget.german ? 'Wortbank' : 'Word bank',
+      emptyMessage: widget.german
+          ? 'Tippe auf ein Wort, um deinen Satz zu bilden'
+          : 'Tap a word to build your sentence',
+      undoLabel: widget.german ? 'Zurücksetzen' : 'Undo',
+      onSelectedIdsChanged: (ids) => setState(() => _selected = ids),
+    ),
+  );
+}
+
+@Preview(name: 'Listening prompt · English', group: 'Components')
+Widget listeningPromptEnglishPreview() => wrapAppPreview(
+  _listeningPreview(german: false),
+  locale: const Locale('en'),
+);
+
+@Preview(name: 'Listening prompt · German', group: 'Components')
+Widget listeningPromptGermanPreview() =>
+    wrapAppPreview(_listeningPreview(german: true), locale: const Locale('de'));
+
+Widget _listeningPreview({required bool german}) => Padding(
+  padding: const EdgeInsets.all(20),
+  child: ListeningPrompt(
+    prompt: german ? 'Höre dir die Reihenfolge an' : 'Listen to the order',
+    label: german ? 'Anhören' : 'Listen',
+    tapLabel: german ? 'Tippen' : 'Tap',
+    onTap: () => Future<void>.delayed(const Duration(seconds: 2)),
+  ),
+);
+
+@Preview(name: 'Text answer · English', group: 'Components')
+Widget textAnswerEnglishPreview() => wrapAppPreview(
+  const _TextAnswerPreview(german: false),
+  locale: const Locale('en'),
+);
+
+@Preview(name: 'Text answer · German', group: 'Components')
+Widget textAnswerGermanPreview() => wrapAppPreview(
+  const _TextAnswerPreview(german: true),
+  locale: const Locale('de'),
+);
+
+class _TextAnswerPreview extends StatefulWidget {
+  const _TextAnswerPreview({required this.german});
+  final bool german;
+
+  @override
+  State<_TextAnswerPreview> createState() => _TextAnswerPreviewState();
+}
+
+class _TextAnswerPreviewState extends State<_TextAnswerPreview> {
+  final _controller = TextEditingController();
 
   @override
   void dispose() {
@@ -425,54 +539,12 @@ class _ExerciseControlsPreviewState extends State<_ExerciseControlsPreview> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          SentenceWordBank(
-            items: const [
-              WordBankItem(id: 'ich', word: 'Ich'),
-              WordBankItem(id: 'lerne', word: 'lerne'),
-              WordBankItem(id: 'Deutsch', word: 'Deutsch'),
-            ],
-            selectedIds: _selected,
-            label: widget.locale.languageCode == 'de'
-                ? 'Dein Satz'
-                : 'Your sentence',
-            bankLabel: widget.locale.languageCode == 'de'
-                ? 'Wortbank'
-                : 'Word bank',
-            emptyMessage: widget.locale.languageCode == 'de'
-                ? 'Tippe auf ein Wort, um deinen Satz zu bilden'
-                : 'Tap a word to build your sentence',
-            undoLabel: widget.locale.languageCode == 'de'
-                ? 'Zurücksetzen'
-                : 'Undo',
-            onSelectedIdsChanged: (ids) => setState(() => _selected = ids),
-          ),
-          const SizedBox(height: 20),
-          ListeningPrompt(
-            prompt: widget.locale.languageCode == 'de'
-                ? 'Höre dir die Reihenfolge an'
-                : 'Listen to the order',
-            label: widget.locale.languageCode == 'de' ? 'Anhören' : 'Listen',
-            tapLabel: widget.locale.languageCode == 'de' ? 'Tippen' : 'Tap',
-            isPlaying: false,
-            onTap: () {},
-          ),
-          const SizedBox(height: 20),
-          LabeledTextAnswerField(
-            controller: _controller,
-            label: widget.locale.languageCode == 'de'
-                ? 'Deine Antwort'
-                : 'Your answer',
-            hint: widget.locale.languageCode == 'de'
-                ? 'Hier eingeben'
-                : 'Type here',
-          ),
-        ],
-      ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(20),
+    child: LabeledTextAnswerField(
+      controller: _controller,
+      label: widget.german ? 'Deine Antwort' : 'Your answer',
+      hint: widget.german ? 'Hier eingeben' : 'Type here',
     ),
   );
 }
