@@ -445,15 +445,23 @@ class LabeledTextAnswerField extends StatelessWidget {
   );
 }
 
-@Preview(name: 'Sentence word bank · English', group: 'Components')
+@Preview(
+  name: 'Sentence word bank · English',
+  group: 'Components',
+  size: Size(390, 300),
+)
 Widget sentenceWordBankEnglishPreview() => wrapAppPreview(
-  const _WordBankPreview(german: false),
+  const Scaffold(body: _WordBankPreview(german: false)),
   locale: const Locale('en'),
 );
 
-@Preview(name: 'Sentence word bank · German', group: 'Components')
+@Preview(
+  name: 'Sentence word bank · German',
+  group: 'Components',
+  size: Size(320, 300),
+)
 Widget sentenceWordBankGermanPreview() => wrapAppPreview(
-  const _WordBankPreview(german: true),
+  const Scaffold(body: _WordBankPreview(german: true)),
   locale: const Locale('de'),
 );
 
@@ -489,13 +497,21 @@ class _WordBankPreviewState extends State<_WordBankPreview> {
   );
 }
 
-@Preview(name: 'Listening prompt · English', group: 'Components')
+@Preview(
+  name: 'Listening prompt · English',
+  group: 'Components',
+  size: Size(390, 242),
+)
 Widget listeningPromptEnglishPreview() => wrapAppPreview(
-  _listeningPreview(german: false),
+  Scaffold(body: _listeningPreview(german: false)),
   locale: const Locale('en'),
 );
 
-@Preview(name: 'Listening prompt · German', group: 'Components')
+@Preview(
+  name: 'Listening prompt · German',
+  group: 'Components',
+  size: Size(320, 242),
+)
 Widget listeningPromptGermanPreview() =>
     wrapAppPreview(_listeningPreview(german: true), locale: const Locale('de'));
 
@@ -509,15 +525,23 @@ Widget _listeningPreview({required bool german}) => Padding(
   ),
 );
 
-@Preview(name: 'Text answer · English', group: 'Components')
+@Preview(
+  name: 'Text answer · English',
+  group: 'Components',
+  size: Size(390, 130),
+)
 Widget textAnswerEnglishPreview() => wrapAppPreview(
-  const _TextAnswerPreview(german: false),
+  const Scaffold(body: _TextAnswerPreview(german: false)),
   locale: const Locale('en'),
 );
 
-@Preview(name: 'Text answer · German', group: 'Components')
+@Preview(
+  name: 'Text answer · German',
+  group: 'Components',
+  size: Size(320, 130),
+)
 Widget textAnswerGermanPreview() => wrapAppPreview(
-  const _TextAnswerPreview(german: true),
+  const Scaffold(body: _TextAnswerPreview(german: true)),
   locale: const Locale('de'),
 );
 
