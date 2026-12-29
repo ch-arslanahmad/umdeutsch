@@ -27,6 +27,7 @@ class LessonQuestion {
     this.image,
     this.nouns = const [],
     this.guided = false,
+    this.allowLookup = false,
   }) : choices = List.unmodifiable(choices),
        acceptedAnswers = List.unmodifiable(acceptedAnswers);
 
@@ -42,6 +43,7 @@ class LessonQuestion {
   final LessonText? explanation;
   final String? audioId;
   final bool guided;
+  final bool allowLookup;
   bool get scored => !guided && type != LessonQuestionType.teaching;
 }
 
