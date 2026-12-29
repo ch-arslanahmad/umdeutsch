@@ -1,12 +1,5 @@
 import 'lesson_question.dart';
 
-class LessonText {
-  const LessonText({required this.de, required this.en});
-
-  final String de;
-  final String en;
-}
-
 class LessonVocabulary {
   const LessonVocabulary({
     required this.id,
@@ -62,6 +55,18 @@ class LessonCatalog {
   LessonCatalog._();
 
   /// Contextual glosses for the words used in the teaching dialogues.
+  static const dictionaryForms = {
+    'tag': 'der Tag',
+    'kaffee': 'der Kaffee',
+    'wasser': 'das Wasser',
+    'schal': 'der Schal',
+    'euro': 'der Euro',
+    'apotheke': 'die Apotheke',
+    'dank': 'der Dank',
+    'tee': 'der Tee',
+    'bahnhof': 'der Bahnhof',
+  };
+
   static const dialogueGlosses = <String, String>{
     'hallo': 'hello',
     'ben': 'Ben',
@@ -169,27 +174,42 @@ class LessonCatalog {
         LessonQuestion(
           id: 'hello-teach',
           type: LessonQuestionType.teaching,
-          prompt: 'Greet someone with Hallo.',
+          prompt: const LessonText(
+            en: 'Greet someone with Hallo.',
+            de: 'Begrüße jemanden mit „Hallo“.',
+          ),
           acceptedAnswers: ['Hallo'],
         ),
         LessonQuestion(
           id: 'hello-reading',
           type: LessonQuestionType.choice,
-          prompt: 'Wie verabschiedet sich Mia?',
+          prompt: const LessonText(
+            en: 'How does Mia say goodbye?',
+            de: 'Wie verabschiedet sich Mia?',
+          ),
           choices: ['Guten Morgen', 'Tschüss', 'Guten Tag'],
           acceptedAnswers: ['Tschüss'],
-          explanation: 'Mia sagt „Tschüss“. / Mia says “Bye.”',
+          explanation: const LessonText(
+            en: 'Mia says “Bye.”',
+            de: 'Mia sagt „Tschüss“.',
+          ),
         ),
         LessonQuestion(
           id: 'hello-written',
           type: LessonQuestionType.written,
-          prompt: 'Translate “See you soon” into German.',
+          prompt: const LessonText(
+            en: 'Translate “See you soon” into German.',
+            de: 'Übersetze „See you soon“ ins Deutsche.',
+          ),
           acceptedAnswers: ['Bis bald', 'bis bald'],
         ),
         LessonQuestion(
           id: 'hello-listening',
           type: LessonQuestionType.listening,
-          prompt: 'Listen and choose the greeting. / Hör zu und wähle die Begrüßung.',
+          prompt: const LessonText(
+            en: 'Which greeting did you hear?',
+            de: 'Welche Begrüßung hast du gehört?',
+          ),
           audioId: 'Guten Tag! Wie geht es dir?',
           choices: ['Guten Tag!', 'Tschüss!', 'Gute Nacht!'],
           acceptedAnswers: ['Guten Tag!'],
@@ -197,7 +217,10 @@ class LessonCatalog {
         LessonQuestion(
           id: 'hello-bank',
           type: LessonQuestionType.wordBank,
-          prompt: 'Build: “Good day, Mia!”',
+          prompt: const LessonText(
+            en: 'Build “Good day, Mia!” in German.',
+            de: 'Bilde „Good day, Mia!“ auf Deutsch.',
+          ),
           choices: ['Guten', 'Tag,', 'Mia!'],
           acceptedAnswers: ['Guten Tag, Mia!'],
         ),
@@ -264,26 +287,38 @@ class LessonCatalog {
         LessonQuestion(
           id: 'intro-teach',
           type: LessonQuestionType.teaching,
-          prompt: 'Say “My name is Lea” in German.',
+          prompt: const LessonText(
+            en: 'Say “My name is Lea” in German.',
+            de: 'Sag „My name is Lea“ auf Deutsch.',
+          ),
           acceptedAnswers: ['Ich heiße Lea.', 'Ich heiße Lea'],
         ),
         LessonQuestion(
           id: 'intro-reading',
           type: LessonQuestionType.choice,
-          prompt: 'Wie heißt die neue Person?',
+          prompt: const LessonText(
+            en: 'What is the new person’s name?',
+            de: 'Wie heißt die neue Person?',
+          ),
           choices: ['Sam', 'Lea', 'Mia'],
           acceptedAnswers: ['Lea'],
         ),
         LessonQuestion(
           id: 'intro-written',
           type: LessonQuestionType.written,
-          prompt: 'Translate “What is your name?”',
+          prompt: const LessonText(
+            en: 'Translate “What is your name?”',
+            de: 'Übersetze „What is your name?“ ins Deutsche.',
+          ),
           acceptedAnswers: ['Wie heißt du?', 'Wie heisst du?'],
         ),
         LessonQuestion(
           id: 'intro-listening',
           type: LessonQuestionType.listening,
-          prompt: 'Listen and choose the name. / Hör zu und wähle den Namen.',
+          prompt: const LessonText(
+            en: 'Which name did you hear?',
+            de: 'Welchen Namen hast du gehört?',
+          ),
           audioId: 'Ich heiße Lea.',
           choices: ['Sam', 'Lea', 'Mia'],
           acceptedAnswers: ['Lea'],
@@ -291,7 +326,10 @@ class LessonCatalog {
         LessonQuestion(
           id: 'intro-bank',
           type: LessonQuestionType.wordBank,
-          prompt: 'Build: “My name is Sam.”',
+          prompt: const LessonText(
+            en: 'Build “My name is Sam.” in German.',
+            de: 'Bilde „My name is Sam.“ auf Deutsch.',
+          ),
           choices: ['Ich', 'heiße', 'Sam.'],
           acceptedAnswers: ['Ich heiße Sam.'],
         ),
@@ -362,32 +400,71 @@ class LessonCatalog {
         LessonQuestion(
           id: 'cafe-teach',
           type: LessonQuestionType.teaching,
-          prompt:
-              'Bestelle ein Getränk auf Deutsch. / Order a drink in German.',
+          prompt: const LessonText(
+            en: 'Order a drink in German.',
+            de: 'Bestelle ein Getränk auf Deutsch.',
+          ),
           acceptedAnswers: [
             'Ich möchte bitte einen Kaffee.',
             'Ich möchte einen Kaffee, bitte.',
           ],
         ),
         LessonQuestion(
+          id: 'cafe-article',
+          guided: true,
+          type: LessonQuestionType.choice,
+          variant: ChoiceVariant.article,
+          prompt: const LessonText(
+            en: 'Complete the request',
+            de: 'Ergänze die Bestellung',
+          ),
+          hint: const LessonText(
+            en: 'Remember: use einen Kaffee for “a coffee” here.',
+            de: 'Denk an „einen Kaffee“ im Akkusativ.',
+          ),
+          source: 'Ich möchte ___ Kaffee, bitte.',
+          choices: ['einen', 'ein'],
+          acceptedAnswers: ['einen'],
+          explanation: const LessonText(
+            en: 'Exactly. Masculine nouns take einen in this sentence.',
+            de: 'Richtig. Hier steht „einen“ vor dem männlichen Nomen.',
+          ),
+        ),
+        LessonQuestion(
           id: 'cafe-reading',
           type: LessonQuestionType.choice,
-          prompt: 'Was bestellt der Gast? / What did the guest order?',
+          prompt: const LessonText(
+            en: 'What does the guest order?',
+            de: 'Was bestellt der Gast?',
+          ),
           choices: ['Kaffee und Wasser', 'Nur Kaffee', 'Tee und Wasser'],
           acceptedAnswers: ['Kaffee und Wasser'],
-          explanation: 'Nora bestellt Kaffee, und der Kellner bietet Wasser an. / Nora asks for coffee, and the waiter offers water.',
+          explanation: const LessonText(
+            en: 'Nora asks for coffee, and the waiter offers water.',
+            de: 'Nora bestellt Kaffee, und der Kellner bietet Wasser an.',
+          ),
         ),
         LessonQuestion(
           id: 'cafe-written',
           type: LessonQuestionType.written,
-          prompt: 'Translate “No, thank you.”',
-          acceptedAnswers: ['Nein, danke.', 'Nein danke'],
+          prompt: const LessonText(
+            en: 'Translate into German',
+            de: 'Übersetze ins Deutsche',
+          ),
+          source: 'I would like a tea, please.',
+          acceptedAnswers: [
+            'Ich möchte einen Tee, bitte.',
+            'Ich möchte bitte einen Tee.',
+            'Ich möchte einen Tee bitte.',
+          ],
         ),
         LessonQuestion(
           id: 'cafe-listening',
           type: LessonQuestionType.listening,
-          prompt:
-              'Listen and choose the drink. / Hör zu und wähle das Getränk.',
+          prompt: const LessonText(
+            en: 'Which drink did you hear?',
+            de: 'Welches Getränk hast du gehört?',
+          ),
           audioId: 'Ich möchte bitte einen Tee.',
           choices: ['Einen Kaffee', 'Einen Tee', 'Ein Wasser'],
           acceptedAnswers: ['Einen Tee'],
@@ -395,12 +472,13 @@ class LessonCatalog {
         LessonQuestion(
           id: 'cafe-bank',
           type: LessonQuestionType.wordBank,
-          prompt: 'Build: “I would like a tea, please.”',
-          choices: ['Ich', 'möchte', 'bitte', 'einen', 'Tee.'],
-          acceptedAnswers: [
-            'Ich möchte bitte einen Tee.',
-            'Ich möchte einen Tee, bitte.',
-          ],
+          prompt: const LessonText(
+            en: 'Translate into English',
+            de: 'Übersetze ins Englische',
+          ),
+          source: 'Ich möchte einen Kaffee, bitte.',
+          choices: ['I', 'would', 'like', 'a', 'coffee,', 'please.'],
+          acceptedAnswers: ['I would like a coffee, please.'],
         ),
       ],
     ),
@@ -477,29 +555,70 @@ class LessonCatalog {
         LessonQuestion(
           id: 'shopping-teach',
           type: LessonQuestionType.teaching,
-          prompt: 'Ask “How much is the bag?” in German.',
+          prompt: const LessonText(
+            en: 'Ask “How much is the bag?” in German.',
+            de: 'Frag „How much is the bag?“ auf Deutsch.',
+          ),
           acceptedAnswers: [
             'Wie viel kostet die Tasche?',
             'Was kostet die Tasche?',
           ],
         ),
         LessonQuestion(
+          id: 'shopping-article',
+          guided: true,
+          type: LessonQuestionType.choice,
+          variant: ChoiceVariant.pictureArticle,
+          image: 'assets/illustrations/openmoji/red-apple-1f34e.svg',
+          prompt: const LessonText(
+            en: 'Tap the correct article',
+            de: 'Wähle den richtigen Artikel',
+          ),
+          source: '___ Apfel',
+          choices: ['der', 'die', 'das'],
+          acceptedAnswers: ['der'],
+        ),
+        LessonQuestion(
+          id: 'shopping-picture',
+          guided: true,
+          type: LessonQuestionType.choice,
+          variant: ChoiceVariant.pictureNoun,
+          image: 'assets/illustrations/openmoji/red-apple-1f34e.svg',
+          prompt: const LessonText(
+            en: 'What is this in German?',
+            de: 'Wie heißt das auf Deutsch?',
+          ),
+          source: 'the apple',
+          choices: ['das', 'der', 'die'],
+          nouns: ['Brot', 'Apfel', 'Birne'],
+          acceptedAnswers: ['der Apfel'],
+        ),
+        LessonQuestion(
           id: 'shopping-reading',
           type: LessonQuestionType.choice,
-          prompt: 'Wie viel kostet der Schal?',
+          prompt: const LessonText(
+            en: 'How much is the scarf?',
+            de: 'Wie viel kostet der Schal?',
+          ),
           choices: ['Zehn Euro', 'Zwanzig Euro', 'Dreißig Euro'],
           acceptedAnswers: ['Zwanzig Euro'],
         ),
         LessonQuestion(
           id: 'shopping-written',
           type: LessonQuestionType.written,
-          prompt: 'Translate “I’ll take it” (the scarf).',
+          prompt: const LessonText(
+            en: 'Translate “I’ll take it” (the scarf).',
+            de: 'Übersetze „I’ll take it“ (den Schal).',
+          ),
           acceptedAnswers: ['Ich nehme ihn.', 'Ich nehme ihn'],
         ),
         LessonQuestion(
           id: 'shopping-listening',
           type: LessonQuestionType.listening,
-          prompt: 'Listen and choose the price. / Hör zu und wähle den Preis.',
+          prompt: const LessonText(
+            en: 'Which price did you hear?',
+            de: 'Welchen Preis hast du gehört?',
+          ),
           audioId: 'Der Schal kostet zwanzig Euro.',
           choices: ['Zehn Euro', 'Zwanzig Euro', 'Dreißig Euro'],
           acceptedAnswers: ['Zwanzig Euro'],
@@ -507,7 +626,10 @@ class LessonCatalog {
         LessonQuestion(
           id: 'shopping-bank',
           type: LessonQuestionType.wordBank,
-          prompt: 'Build: “How much does the shirt cost?”',
+          prompt: const LessonText(
+            en: 'Build “How much does the shirt cost?” in German.',
+            de: 'Bilde „How much does the shirt cost?“ auf Deutsch.',
+          ),
           choices: ['Wie', 'viel', 'kostet', 'das', 'Hemd?'],
           acceptedAnswers: ['Wie viel kostet das Hemd?'],
         ),
@@ -580,26 +702,38 @@ class LessonCatalog {
         LessonQuestion(
           id: 'way-teach',
           type: LessonQuestionType.teaching,
-          prompt: 'Ask “Where is the station?” in German.',
+          prompt: const LessonText(
+            en: 'Ask “Where is the station?” in German.',
+            de: 'Frag „Where is the station?“ auf Deutsch.',
+          ),
           acceptedAnswers: ['Wo ist der Bahnhof?'],
         ),
         LessonQuestion(
           id: 'way-reading',
           type: LessonQuestionType.choice,
-          prompt: 'Wohin soll Lina zuerst gehen?',
+          prompt: const LessonText(
+            en: 'Where should Lina go first?',
+            de: 'Wohin soll Lina zuerst gehen?',
+          ),
           choices: ['Nach rechts', 'Geradeaus', 'Nach links'],
           acceptedAnswers: ['Geradeaus'],
         ),
         LessonQuestion(
           id: 'way-written',
           type: LessonQuestionType.written,
-          prompt: 'Translate “Then left.”',
+          prompt: const LessonText(
+            en: 'Translate “Then left.”',
+            de: 'Übersetze „Then left.“ ins Deutsche.',
+          ),
           acceptedAnswers: ['Dann links.', 'Dann nach links.'],
         ),
         LessonQuestion(
           id: 'way-listening',
           type: LessonQuestionType.listening,
-          prompt: 'Listen and choose the direction. / Hör zu und wähle die Richtung.',
+          prompt: const LessonText(
+            en: 'Which direction did you hear?',
+            de: 'Welche Richtung hast du gehört?',
+          ),
           audioId: 'Gehen Sie geradeaus und dann links.',
           choices: [
             'Nach rechts',
@@ -611,7 +745,10 @@ class LessonCatalog {
         LessonQuestion(
           id: 'way-bank',
           type: LessonQuestionType.wordBank,
-          prompt: 'Build: “Go straight ahead and then left.”',
+          prompt: const LessonText(
+            en: 'Build “Go straight ahead and then left.” in German.',
+            de: 'Bilde „Go straight ahead and then left.“ auf Deutsch.',
+          ),
           choices: ['Gehen', 'Sie', 'geradeaus', 'und', 'dann', 'links.'],
           acceptedAnswers: ['Gehen Sie geradeaus und dann links.'],
         ),
