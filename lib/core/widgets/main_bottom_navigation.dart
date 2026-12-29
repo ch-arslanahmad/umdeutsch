@@ -1,3 +1,4 @@
+import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -46,14 +47,14 @@ class _MainBottomNavigationState extends State<MainBottomNavigation> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
-    const selectedColor = Color(0xFF142D37);
-    const defaultColor = Color(0xFF35544D);
+    const selectedColor = AppTheme.textPrimary;
+    const defaultColor = AppTheme.textSecondary;
 
     return Material(
       color: Colors.white,
       child: Container(
         decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: Color(0xFFD2DDD5))),
+          border: Border(top: BorderSide(color: AppTheme.borderSubtle)),
         ),
         child: SafeArea(
           top: false,
@@ -152,7 +153,7 @@ class _NavigationItemState extends State<_NavigationItem> {
         : widget.defaultColor;
     final iconScale = _isPressed ? 0.94 : 1.0;
     final focusRing = _isFocused
-        ? Border.all(color: const Color(0xFF124C42), width: 1)
+        ? Border.all(color: AppTheme.actionLink, width: 1)
         : null;
     final content = widget.profileArt
         ? SizedBox(
@@ -163,11 +164,11 @@ class _NavigationItemState extends State<_NavigationItem> {
               curve: Curves.easeInOut,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFFFE27B),
+                color: AppTheme.brandSunshine,
                 border:
                     focusRing ??
                     (widget.isSelected
-                        ? Border.all(color: const Color(0xFF124C42), width: 2)
+                        ? Border.all(color: AppTheme.actionLink, width: 2)
                         : null),
               ),
               child: Center(
@@ -196,7 +197,7 @@ class _NavigationItemState extends State<_NavigationItem> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: widget.isSelected
-                      ? const Color(0xFFFFD45A)
+                      ? AppTheme.accentReward
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(16),
                   border: focusRing,
@@ -259,11 +260,11 @@ class _NavigationItemState extends State<_NavigationItem> {
         verticalOffset: 32,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: const Color(0xFF142D37),
+          color: AppTheme.textPrimary,
           borderRadius: BorderRadius.circular(8),
         ),
         textStyle: const TextStyle(
-          fontFamily: 'Atkinson Hyperlegible Next',
+          fontFamily: AppTheme.bodyFont,
           fontSize: 14,
           height: 20 / 14,
           color: Colors.white,
