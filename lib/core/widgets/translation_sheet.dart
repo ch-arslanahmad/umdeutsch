@@ -7,6 +7,7 @@ import 'package:umdeutsch/preview_app.dart';
 class TranslationSheet extends StatelessWidget {
   const TranslationSheet({
     super.key,
+    this.onStop,
     required this.word,
     required this.meaning,
     required this.onPlay,
@@ -15,6 +16,8 @@ class TranslationSheet extends StatelessWidget {
   final String word;
   final String meaning;
   final Future<void> Function() onPlay;
+
+  final Future<void> Function()? onStop;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +54,7 @@ class TranslationSheet extends StatelessWidget {
                 Expanded(child: Text(word, style: text.headlineSmall)),
                 PronunciationButton(
                   label: l10n.lessonReplayAudio,
+                  onStop: onStop,
                   onPlay: onPlay,
                 ),
               ],
