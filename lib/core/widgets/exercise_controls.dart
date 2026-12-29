@@ -18,20 +18,18 @@ class SentenceWordBank extends StatelessWidget {
     required this.selectedIds,
     required this.onSelectedIdsChanged,
     required this.label,
+    required this.bankLabel,
     required this.emptyMessage,
     required this.undoLabel,
-    required this.moveLeftLabel,
-    required this.moveRightLabel,
   });
 
   final List<WordBankItem> items;
   final List<String> selectedIds;
   final ValueChanged<List<String>> onSelectedIdsChanged;
   final String label;
+  final String bankLabel;
   final String emptyMessage;
   final String undoLabel;
-  final String moveLeftLabel;
-  final String moveRightLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -40,74 +38,115 @@ class SentenceWordBank extends StatelessWidget {
     final byId = {for (final item in items) item.id: item};
     final selected = selectedIds
         .map((id) => byId[id])
-        .whereType<WordBankItem>()
-        .toList(growable: false);
+        .whereType<WordBankItem>();
 
-    return Container(
+    void place(String id, [int? index]) {
+      if (selectedIds.contains(id)) return;
+      final next = [...selectedIds];
+      next.insert(index?.clamp(0, next.length).toInt() ?? next.length, id);
+      onSelectedIdsChanged(next);
+    }
+
+    void reorder(String id, int index) {
+      final from = selectedIds.indexOf(id);
+      if (from == -1 || from == index) return;
+      final next = [...selectedIds];
+      next.removeAt(from);
+      next.insert(index.clamp(0, next.length), id);
+      onSelectedIdsChanged(next);
+    }
+
+    void remove(String id) {
+      if (!selectedIds.contains(id)) return;
+      onSelectedIdsChanged([...selectedIds]..remove(id));
+    }
+
+    return SizedBox(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: AppTheme.borderSubtle),
-        borderRadius: BorderRadius.circular(16),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (var index = 0; index < selected.length; index++)
-                _WordTile(
-                  item: selected.elementAt(index),
-                  selected: true,
-                  onTap: () =>
-                      onSelectedIdsChanged([...selectedIds]..removeAt(index)),
-                  moveLeftLabel: moveLeftLabel,
-                  moveRightLabel: moveRightLabel,
-                  onMoveLeft: index == 0
-                      ? null
-                      : () {
-                          final next = [...selectedIds];
-                          final id = next.removeAt(index);
-                          next.insert(index - 1, id);
-                          onSelectedIdsChanged(next);
-                        },
-                  onMoveRight: index == selectedIds.length - 1
-                      ? null
-                      : () {
-                          final next = [...selectedIds];
-                          final id = next.removeAt(index);
-                          next.insert(index + 1, id);
-                          onSelectedIdsChanged(next);
-                        },
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(color: AppTheme.textSecondary),
+          ),
+          const SizedBox(height: 8),
+          DragTarget<String>(
+            onAccept: (id) => place(id),
+            builder: (context, candidateData, rejectedData) => Container(
+              width: double.infinity,
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: AppTheme.borderSubtle),
                 ),
-              if (selectedIds.isEmpty)
-                Text(
-                  emptyMessage,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-            ],
+                color: candidateData.isEmpty
+                    ? Colors.transparent
+                    : AppTheme.actionSecondaryHover,
+              ),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (var index = 0; index < selected.length; index++)
+                    DragTarget<String>(
+                      onAccept: (id) => reorder(id, index),
+                      builder: (context, candidateData, rejectedData) =>
+                          _draggableWordTile(
+                            selected.elementAt(index),
+                            onTap: () => remove(selectedIds[index]),
+                            key: ValueKey(selectedIds[index]),
+                          ),
+                    ),
+                  if (selectedIds.isEmpty)
+                    SizedBox(
+                      height: 44,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          emptyMessage,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppTheme.textSecondary),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final item in items)
-                if (!selectedIds.contains(item.id))
-                  _WordTile(
-                    item: item,
-                    selected: false,
-                    moveLeftLabel: moveLeftLabel,
-                    moveRightLabel: moveRightLabel,
-                    onTap: () =>
-                        onSelectedIdsChanged([...selectedIds, item.id]),
-                  ),
-            ],
+          Text(
+            bankLabel,
+            style: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(color: AppTheme.textSecondary),
+          ),
+          const SizedBox(height: 8),
+          DragTarget<String>(
+            onAccept: remove,
+            builder: (context, candidateData, rejectedData) => Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final item in items)
+                  if (selectedIds.contains(item.id))
+                    _WordTile(item: item, disabled: true, onTap: null)
+                  else
+                    LongPressDraggable<String>(
+                      data: item.id,
+                      feedback: Material(
+                        color: Colors.transparent,
+                        child: _WordTile(item: item, onTap: null),
+                      ),
+                      childWhenDragging: Opacity(
+                        opacity: 0.35,
+                        child: _WordTile(item: item, onTap: null),
+                      ),
+                      child: _WordTile(item: item, onTap: () => place(item.id)),
+                    ),
+              ],
+            ),
           ),
           if (selectedIds.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -129,74 +168,40 @@ class SentenceWordBank extends StatelessWidget {
 class _WordTile extends StatelessWidget {
   const _WordTile({
     required this.item,
-    required this.selected,
     required this.onTap,
-    this.onMoveLeft,
-    this.onMoveRight,
-    required this.moveLeftLabel,
-    required this.moveRightLabel,
+    this.disabled = false,
   });
 
   final WordBankItem item;
-  final bool selected;
-  final VoidCallback onTap;
-  final VoidCallback? onMoveLeft;
-  final VoidCallback? onMoveRight;
-  final String moveLeftLabel;
-  final String moveRightLabel;
+  final bool disabled;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    selected: selected,
+    enabled: !disabled,
     label: item.word,
     child: Material(
-      color: selected ? AppTheme.accentReward : Colors.white,
+      color: disabled ? AppTheme.actionDisabled : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: selected ? AppTheme.textSecondary : AppTheme.borderSubtle,
-          width: selected ? 2 : 1,
-        ),
+        side: const BorderSide(color: AppTheme.borderSubtle),
       ),
       child: InkWell(
-        onTap: onTap,
+        onTap: disabled ? null : onTap,
         borderRadius: BorderRadius.circular(12),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  item.word,
-                  style: const TextStyle(fontSize: 16, height: 20 / 16),
-                ),
-                if (selected) ...[
-                  const SizedBox(width: 4),
-                  IconButton(
-                    tooltip: moveLeftLabel,
-                    constraints: const BoxConstraints(
-                      minWidth: 44,
-                      minHeight: 44,
-                    ),
-                    onPressed: onMoveLeft,
-                    icon: const Icon(Icons.chevron_left, size: 16),
-                    padding: EdgeInsets.zero,
-                  ),
-                  IconButton(
-                    tooltip: moveRightLabel,
-                    constraints: const BoxConstraints(
-                      minWidth: 44,
-                      minHeight: 44,
-                    ),
-                    onPressed: onMoveRight,
-                    icon: const Icon(Icons.chevron_right, size: 16),
-                    padding: EdgeInsets.zero,
-                  ),
-                ],
-              ],
+            child: Text(
+              item.word,
+              style: TextStyle(
+                fontSize: 14,
+                height: 20 / 14,
+                fontWeight: FontWeight.w600,
+                color: disabled ? AppTheme.textSecondary : AppTheme.textPrimary,
+              ),
             ),
           ),
         ),
@@ -204,6 +209,21 @@ class _WordTile extends StatelessWidget {
     ),
   );
 }
+
+Widget _draggableWordTile(
+  WordBankItem item, {
+  required VoidCallback onTap,
+  Key? key,
+}) => LongPressDraggable<String>(
+  key: key,
+  data: item.id,
+  feedback: Material(
+    color: Colors.transparent,
+    child: _WordTile(item: item, onTap: null),
+  ),
+  childWhenDragging: _WordTile(item: item, onTap: null, disabled: true),
+  child: _WordTile(item: item, onTap: onTap),
+);
 
 class ListeningPrompt extends StatelessWidget {
   const ListeningPrompt({
@@ -384,18 +404,15 @@ class _ExerciseControlsPreviewState extends State<_ExerciseControlsPreview> {
             label: widget.locale.languageCode == 'de'
                 ? 'Dein Satz'
                 : 'Your sentence',
+            bankLabel: widget.locale.languageCode == 'de'
+                ? 'Wortbank'
+                : 'Word bank',
             emptyMessage: widget.locale.languageCode == 'de'
                 ? 'Tippe auf ein Wort, um deinen Satz zu bilden'
                 : 'Tap a word to build your sentence',
             undoLabel: widget.locale.languageCode == 'de'
                 ? 'Zurücksetzen'
                 : 'Undo',
-            moveLeftLabel: widget.locale.languageCode == 'de'
-                ? 'Nach links'
-                : 'Move left',
-            moveRightLabel: widget.locale.languageCode == 'de'
-                ? 'Nach rechts'
-                : 'Move right',
             onSelectedIdsChanged: (ids) => setState(() => _selected = ids),
           ),
           const SizedBox(height: 20),

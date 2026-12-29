@@ -395,6 +395,126 @@ abstract class AppLocalizations {
   /// **'{count} day streak'**
   String streakLabel(int count);
 
+  /// No description provided for @streakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}-day streak'**
+  String streakTitle(Object count);
+
+  /// No description provided for @streakCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get streakCurrent;
+
+  /// No description provided for @streakDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String streakDuration(num count);
+
+  /// No description provided for @streakStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a streak'**
+  String get streakStart;
+
+  /// No description provided for @streakDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You practised {count} days in a row.'**
+  String streakDescription(Object count);
+
+  /// No description provided for @streakStartDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn today to start your streak.'**
+  String get streakStartDescription;
+
+  /// No description provided for @streakFirstDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first day counts. Come back tomorrow to make it two.'**
+  String get streakFirstDescription;
+
+  /// No description provided for @streakThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get streakThisWeek;
+
+  /// No description provided for @streakDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get streakDone;
+
+  /// No description provided for @streakMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get streakMissed;
+
+  /// No description provided for @streakLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get streakLater;
+
+  /// No description provided for @streakToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get streakToday;
+
+  /// No description provided for @streakLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading activity'**
+  String get streakLoading;
+
+  /// No description provided for @dataWordsLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'Words learned'**
+  String get dataWordsLearned;
+
+  /// No description provided for @lessonFeedbackCorrectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct!'**
+  String get lessonFeedbackCorrectTitle;
+
+  /// No description provided for @lessonFeedbackIncorrectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite'**
+  String get lessonFeedbackIncorrectTitle;
+
+  /// No description provided for @lessonFeedbackAlmostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost'**
+  String get lessonFeedbackAlmostTitle;
+
+  /// No description provided for @lessonVocabGrammarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Useful words and grammar'**
+  String get lessonVocabGrammarTitle;
+
+  /// No description provided for @lessonReadDialogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the dialogue.'**
+  String get lessonReadDialogue;
+
+  /// No description provided for @lessonChooseAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one answer.'**
+  String get lessonChooseAnswer;
+
   /// No description provided for @launchTip.
   ///
   /// In en, this message translates to:
@@ -587,6 +707,12 @@ abstract class AppLocalizations {
   /// **'Your sentence'**
   String get lessonYourSentence;
 
+  /// No description provided for @lessonWordBankLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Word bank'**
+  String get lessonWordBankLabel;
+
   /// No description provided for @lessonWordBankEmpty.
   ///
   /// In en, this message translates to:
@@ -598,18 +724,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear sentence'**
   String get lessonWordBankClear;
-
-  /// No description provided for @lessonMoveLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'Move left'**
-  String get lessonMoveLeft;
-
-  /// No description provided for @lessonMoveRight.
-  ///
-  /// In en, this message translates to:
-  /// **'Move right'**
-  String get lessonMoveRight;
 
   /// No description provided for @lessonReplayAudio.
   ///

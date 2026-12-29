@@ -175,6 +175,79 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String streakTitle(Object count) {
+    return '$count-day streak';
+  }
+
+  @override
+  String get streakCurrent => 'Current streak';
+
+  @override
+  String streakDuration(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streakStart => 'Start a streak';
+
+  @override
+  String streakDescription(Object count) {
+    return 'You practised $count days in a row.';
+  }
+
+  @override
+  String get streakStartDescription => 'Learn today to start your streak.';
+
+  @override
+  String get streakFirstDescription =>
+      'Your first day counts. Come back tomorrow to make it two.';
+
+  @override
+  String get streakThisWeek => 'This week';
+
+  @override
+  String get streakDone => 'Done';
+
+  @override
+  String get streakMissed => 'Missed';
+
+  @override
+  String get streakLater => 'Later';
+
+  @override
+  String get streakToday => 'Today';
+
+  @override
+  String get streakLoading => 'Loading activity';
+
+  @override
+  String get dataWordsLearned => 'Words learned';
+
+  @override
+  String get lessonFeedbackCorrectTitle => 'Correct!';
+
+  @override
+  String get lessonFeedbackIncorrectTitle => 'Not quite';
+
+  @override
+  String get lessonFeedbackAlmostTitle => 'Almost';
+
+  @override
+  String get lessonVocabGrammarTitle => 'Useful words and grammar';
+
+  @override
+  String get lessonReadDialogue => 'Read the dialogue.';
+
+  @override
+  String get lessonChooseAnswer => 'Choose one answer.';
+
+  @override
   String get launchTip => 'Learn the article with every noun.';
 
   @override
@@ -279,16 +352,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lessonYourSentence => 'Your sentence';
 
   @override
+  String get lessonWordBankLabel => 'Word bank';
+
+  @override
   String get lessonWordBankEmpty => 'Tap words to build your answer';
 
   @override
   String get lessonWordBankClear => 'Clear sentence';
-
-  @override
-  String get lessonMoveLeft => 'Move left';
-
-  @override
-  String get lessonMoveRight => 'Move right';
 
   @override
   String get lessonReplayAudio => 'Play audio';
