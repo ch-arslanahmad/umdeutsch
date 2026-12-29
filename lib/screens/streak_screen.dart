@@ -14,11 +14,13 @@ class StreakScreen extends StatefulWidget {
     required this.onDone,
     this.streak,
     this.activityDatesOverride,
+    this.todayOverride,
   });
 
   final VoidCallback onDone;
   final LearnerStreak? streak;
   final Set<String>? activityDatesOverride;
+  final DateTime? todayOverride;
 
   @override
   State<StreakScreen> createState() => _StreakScreenState();
@@ -47,155 +49,158 @@ class _StreakScreenState extends State<StreakScreen> {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final now = widget.todayOverride ?? DateTime.now();
+    final today = DateTime.utc(now.year, now.month, now.day);
     final monday = today.subtract(Duration(days: today.weekday - 1));
+    final sunday = monday.add(const Duration(days: 6));
+    final start = monday.month == sunday.month
+        ? DateFormat('d', locale)
+        : DateFormat('d MMM', locale);
     final weekRange =
-        '${DateFormat('d', locale).format(monday)}–${DateFormat('d MMM', locale).format(monday.add(const Duration(days: 6)))}';
-    final run = _countFrom(today);
+        '${start.format(monday)}–${DateFormat('d MMM', locale).format(sunday)}';
+    final run = LearnerStreak.countForDates(_dates, today);
     final strings = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: AppTheme.surfaceBase,
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-            child: Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight - 88,
-                      ),
-                      child: Column(
-                        children: [
-                          SizedBox(
-                            height: constraints.maxHeight < 720 ? 48 : 216,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
                           ),
-                          SvgPicture.asset(
-                            'assets/illustrations/navigation/streak-fill.svg',
-                            width: 64,
-                            height: 64,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            _loading
-                                ? '…'
-                                : run == 0
-                                ? strings.streakStart
-                                : strings.streakTitle(run),
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.headlineLarge
-                                ?.copyWith(fontSize: 32, height: 40 / 32),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _loading
-                                ? strings.streakLoading
-                                : run == 0
-                                ? strings.streakStartDescription
-                                : run == 1
-                                ? strings.streakFirstDescription
-                                : strings.streakDescription(run),
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: AppTheme.textSecondary),
-                          ),
-                          const SizedBox(height: 44),
-                          Row(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Expanded(
-                                child: Text(
-                                  strings.streakThisWeek,
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(
-                                        fontFamily: 'Manrope',
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                ),
+                              const SizedBox(height: 28),
+                              SvgPicture.asset(
+                                'assets/illustrations/navigation/streak-fill.svg',
+                                width: 64,
+                                height: 64,
                               ),
+                              const SizedBox(height: 12),
                               Text(
-                                weekRange,
-                                style: Theme.of(context).textTheme.bodySmall
+                                _loading
+                                    ? '…'
+                                    : run == 0
+                                    ? strings.streakStart
+                                    : strings.streakTitle(run),
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.headlineLarge
+                                    ?.copyWith(fontSize: 32, height: 40 / 32),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                _loading
+                                    ? strings.streakLoading
+                                    : run == 0
+                                    ? strings.streakStartDescription
+                                    : run == 1
+                                    ? strings.streakFirstDescription
+                                    : run == 3
+                                    ? strings.streakThreeDayDescription
+                                    : strings.streakDescription(run),
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(color: AppTheme.textSecondary),
                               ),
+                              const SizedBox(height: 44),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      strings.streakThisWeek,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(
+                                            fontFamily: 'Manrope',
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
+                                  ),
+                                  Text(
+                                    weekRange,
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: AppTheme.textSecondary,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: List.generate(7, (index) {
+                                  final date = monday.add(
+                                    Duration(days: index),
+                                  );
+                                  final key = LearnerStreak.dateKey(date);
+                                  final isToday = date == today;
+                                  final complete = _dates.contains(key);
+                                  final missed =
+                                      date.isBefore(today) && !complete;
+                                  return Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 1,
+                                      ),
+                                      child: _StreakDay(
+                                        weekday: DateFormat(
+                                          'E',
+                                          locale,
+                                        ).format(date),
+                                        dayNumber: DateFormat(
+                                          'd',
+                                          locale,
+                                        ).format(date),
+                                        status: complete
+                                            ? (isToday
+                                                  ? strings.streakToday
+                                                  : strings.streakDone)
+                                            : missed && _dates.isNotEmpty
+                                            ? strings.streakMissed
+                                            : isToday
+                                            ? strings.streakToday
+                                            : strings.streakLater,
+                                        complete: complete,
+                                        missed: missed && _dates.isNotEmpty,
+                                        today: isToday,
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ),
+                              const SizedBox(height: 28),
                             ],
                           ),
-                          const SizedBox(height: 12),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: List.generate(7, (index) {
-                              final date = monday.add(Duration(days: index));
-                              final key = _dateKey(date);
-                              final isToday = date == today;
-                              final complete = _dates.contains(key);
-                              final missed = date.isBefore(today) && !complete;
-                              return Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 1,
-                                  ),
-                                  child: _StreakDay(
-                                    weekday: DateFormat(
-                                      'E',
-                                      locale,
-                                    ).format(date),
-                                    dayNumber: DateFormat(
-                                      'd',
-                                      locale,
-                                    ).format(date),
-                                    status: complete
-                                        ? (isToday
-                                              ? strings.streakToday
-                                              : strings.streakDone)
-                                        : missed && _dates.isNotEmpty
-                                        ? strings.streakMissed
-                                        : isToday
-                                        ? strings.streakToday
-                                        : strings.streakLater,
-                                    complete: complete,
-                                    missed: missed && _dates.isNotEmpty,
-                                    today: isToday,
-                                  ),
-                                ),
-                              );
-                            }),
-                          ),
-                          const SizedBox(height: 28),
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                AppButton(
-                  buttonText: strings.lessonDone,
-                  onPressed: widget.onDone,
-                ),
-              ],
+                  AppButton(
+                    buttonText: strings.lessonDone,
+                    onPressed: widget.onDone,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
-
-  int _countFrom(DateTime today) {
-    var date = _dates.contains(_dateKey(today))
-        ? today
-        : today.subtract(const Duration(days: 1));
-    var count = 0;
-    while (_dates.contains(_dateKey(date))) {
-      count++;
-      date = date.subtract(const Duration(days: 1));
-    }
-    return count;
-  }
 }
-
-String _dateKey(DateTime value) =>
-    '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
 
 class _StreakDay extends StatelessWidget {
   const _StreakDay({
@@ -215,16 +220,20 @@ class _StreakDay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mark = complete ? const Color(0xFF0E6D4D) : AppTheme.surfaceBase;
-    const errorColor = Color(0xFFB8382F);
+    final colors = Theme.of(context).colorScheme;
+    final mark = complete ? colors.primary : AppTheme.surfaceBase;
+    final errorColor = colors.error;
     final ring = missed
         ? errorColor
         : today
-        ? const Color(0xFF0E6D4D)
+        ? colors.primary
         : AppTheme.borderSubtle;
-    final semanticLabel = '$weekday $dayNumber, $status';
+    final semanticLabel = today && complete
+        ? '$weekday $dayNumber, $status, ${AppLocalizations.of(context)!.streakDone}'
+        : '$weekday $dayNumber, $status';
     return Semantics(
       label: semanticLabel,
+      excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -242,8 +251,8 @@ class _StreakDay extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Container(
-            width: 32,
-            height: 32,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
               color: mark,
               shape: BoxShape.circle,
@@ -255,17 +264,24 @@ class _StreakDay extends StatelessWidget {
             child: complete
                 ? const Icon(Icons.check, size: 18, color: Colors.white)
                 : missed
-                ? const Icon(Icons.close, size: 18, color: errorColor)
+                ? Icon(Icons.close, size: 18, color: errorColor)
                 : null,
           ),
           const SizedBox(height: 4),
-          Text(
-            status,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontSize: 11,
-              color: missed ? errorColor : AppTheme.textSecondary,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              status,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontSize: 11,
+                color: missed
+                    ? errorColor
+                    : complete || today
+                    ? colors.primary
+                    : AppTheme.textSecondary,
+              ),
             ),
           ),
         ],
@@ -275,27 +291,41 @@ class _StreakDay extends StatelessWidget {
 }
 
 @Preview(name: 'Streak · English', group: 'Streak', size: Size(390, 844))
-Widget streakEnglishPreview() => wrapAppPreview(
-  StreakScreen(
-    onDone: _dismiss,
-    activityDatesOverride: _previewActivityDates(),
-  ),
-  locale: const Locale('en'),
-);
+Widget streakEnglishPreview() => _streakPreview('en');
+
+@Preview(
+  name: 'Streak · English compact',
+  group: 'Streak',
+  size: Size(320, 844),
+)
+Widget streakEnglishCompactPreview() => _streakPreview('en');
+
+@Preview(name: 'Streak · Deutsch', group: 'Streak', size: Size(390, 844))
+Widget streakGermanWidePreview() => _streakPreview('de');
 
 @Preview(
   name: 'Streak · Deutsch compact',
   group: 'Streak',
   size: Size(320, 844),
 )
-Widget streakGermanPreview() => wrapAppPreview(
+Widget streakGermanPreview() => _streakPreview('de');
+
+@Preview(name: 'Streak · First visit', group: 'Streak', size: Size(390, 844))
+Widget streakFirstVisitPreview() => _streakPreview('en', days: 0);
+
+@Preview(name: 'Streak · First day', group: 'Streak', size: Size(320, 844))
+Widget streakFirstDayPreview() => _streakPreview('en', days: 1);
+
+Widget _streakPreview(String language, {int days = 3}) => wrapAppPreview(
   StreakScreen(
     onDone: _dismiss,
-    activityDatesOverride: _previewActivityDates(),
+    todayOverride: DateTime(2026, 12, 21 + days),
+    activityDatesOverride: {
+      for (var day = 1; day <= days; day++)
+        LearnerStreak.dateKey(DateTime(2026, 12, 21 + day)),
+    },
   ),
-  locale: const Locale('de'),
+  locale: Locale(language),
 );
-
-Set<String> _previewActivityDates() => {_dateKey(DateTime.now())};
 
 void _dismiss() {}

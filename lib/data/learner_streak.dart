@@ -13,12 +13,17 @@ class LearnerStreak {
 
   Future<int> currentCount({DateTime? now}) async {
     final dates = await activityDates();
-    final today = _date(now ?? DateTime.now());
-    var cursor = dates.contains(today)
-        ? DateTime.parse(today)
-        : DateTime.parse(today).subtract(const Duration(days: 1));
+    return countForDates(dates, now ?? DateTime.now());
+  }
+
+  static int countForDates(Set<String> dates, DateTime now) {
+    // Use the local calendar fields without daylight-saving offsets.
+    final today = DateTime.utc(now.year, now.month, now.day);
+    var cursor = dates.contains(dateKey(today))
+        ? today
+        : today.subtract(const Duration(days: 1));
     var count = 0;
-    while (dates.contains(_date(cursor))) {
+    while (dates.contains(dateKey(cursor))) {
       count++;
       cursor = cursor.subtract(const Duration(days: 1));
     }
@@ -27,10 +32,10 @@ class LearnerStreak {
 
   Future<void> recordQualifyingActivity({DateTime? now}) async {
     final dates = await activityDates();
-    dates.add(_date(now ?? DateTime.now()));
+    dates.add(dateKey(now ?? DateTime.now()));
     await _preferences.setStringList(_activityKey, dates.toList()..sort());
   }
 
-  static String _date(DateTime value) =>
+  static String dateKey(DateTime value) =>
       '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
 }
