@@ -13,6 +13,7 @@ class LessonVocabulary {
   final String german;
   final String english;
   final String? article;
+  String get displayWord => article == null ? german : '$article $german';
   final LessonText? example;
 }
 

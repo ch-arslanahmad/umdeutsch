@@ -8,6 +8,7 @@ import 'package:umdeutsch/preview_app.dart';
 class VocabularyRow extends StatelessWidget {
   const VocabularyRow({
     super.key,
+    this.onStop,
     required this.word,
     required this.meaning,
     this.onAudio,
@@ -18,6 +19,8 @@ class VocabularyRow extends StatelessWidget {
   final String meaning;
   final Future<void> Function()? onAudio;
   final String audioLabel;
+
+  final Future<void> Function()? onStop;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -47,7 +50,7 @@ class VocabularyRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        PronunciationButton(label: audioLabel, onPlay: onAudio),
+        PronunciationButton(label: audioLabel, onStop: onStop, onPlay: onAudio),
       ],
     ),
   );

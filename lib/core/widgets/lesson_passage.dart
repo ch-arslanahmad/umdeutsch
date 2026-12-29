@@ -8,6 +8,7 @@ import 'package:umdeutsch/preview_app.dart';
 class LessonPassage extends StatelessWidget {
   const LessonPassage({
     super.key,
+    this.onStop,
     required this.child,
     this.title,
     this.onAudio,
@@ -17,6 +18,8 @@ class LessonPassage extends StatelessWidget {
   final String? title;
   final Future<void> Function()? onAudio;
   final String audioLabel;
+  final Future<void> Function()? onStop;
+
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
@@ -39,7 +42,11 @@ class LessonPassage extends StatelessWidget {
                 ),
               ),
               if (onAudio != null)
-                PronunciationButton(label: audioLabel, onPlay: onAudio),
+                PronunciationButton(
+                  label: audioLabel,
+                  onStop: onStop,
+                  onPlay: onAudio,
+                ),
             ],
           ),
           const SizedBox(height: 8),
