@@ -1,3 +1,4 @@
+import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
@@ -38,18 +39,13 @@ class FormInput extends StatelessWidget {
       children: [
         Text(
           labelText,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            fontFamily: 'Atkinson Hyperlegible Next',
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            height: 20 / 14,
-          ),
+          style: AppTheme.labelStyle.copyWith(color: AppTheme.textPrimary),
         ),
         const SizedBox(height: 4),
         Container(
           // Own the border here so the bottom edge can be thicker than the sides.
           decoration: BoxDecoration(
-            color: const Color(0xFFF1F3ED),
+            color: AppTheme.surfaceSunken,
             borderRadius: BorderRadius.circular(12),
             border: Border(
               top: BorderSide(color: borderColor),
@@ -64,10 +60,10 @@ class FormInput extends StatelessWidget {
           child: TextField(
             controller: controller,
             style: const TextStyle(
-              fontFamily: 'Atkinson Hyperlegible Next',
+              fontFamily: AppTheme.bodyFont,
               fontSize: 16,
               height: 24 / 16,
-              color: Color(0xFF142D37),
+              color: AppTheme.textPrimary,
             ),
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.done,
@@ -76,10 +72,10 @@ class FormInput extends StatelessWidget {
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: const TextStyle(
-                fontFamily: 'Atkinson Hyperlegible Next',
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 16,
                 height: 24 / 16,
-                color: Color(0xFF526A62),
+                color: AppTheme.textMuted,
               ),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(
@@ -93,10 +89,10 @@ class FormInput extends StatelessWidget {
         Text(
           helperText,
           style: const TextStyle(
-            fontFamily: 'Atkinson Hyperlegible Next',
+            fontFamily: AppTheme.bodyFont,
             fontSize: 14,
             height: 20 / 14,
-            color: Color(0xFF526A62),
+            color: AppTheme.textMuted,
           ),
         ),
       ],
