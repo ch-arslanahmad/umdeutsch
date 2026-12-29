@@ -551,6 +551,15 @@ class _LessonScreenState extends State<LessonScreen> {
               child: AnswerOption(
                 label: choice,
                 selected: _selected == choice,
+                result: !_feedbackVisible
+                    ? AnswerOptionResult.none
+                    : q.acceptedAnswers.any(
+                        (answer) => _matches(choice, answer),
+                      )
+                    ? AnswerOptionResult.correct
+                    : _selected == choice
+                    ? AnswerOptionResult.incorrect
+                    : AnswerOptionResult.none,
                 enabled: !_feedbackVisible,
                 onTap: () {
                   setState(() => _selected = choice);
