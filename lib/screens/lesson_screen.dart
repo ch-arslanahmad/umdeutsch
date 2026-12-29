@@ -24,6 +24,7 @@ import 'package:umdeutsch/lesson/lesson_catalog.dart';
 import 'package:umdeutsch/lesson/lesson_question.dart';
 import 'package:umdeutsch/lesson/lesson_repository.dart';
 import 'package:umdeutsch/lesson/lesson_session.dart';
+import 'package:umdeutsch/lesson/practice_catalog.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
 import 'package:umdeutsch/preview_app.dart';
 
@@ -37,7 +38,9 @@ class LessonScreen extends StatefulWidget {
     this.title,
     this.goal,
     this.preview = false,
-  });
+    this.practiceQuestions,
+    this.internetConnection,
+  }) : assert(practiceQuestions == null || repository != null || preview);
 
   final String lessonId;
   final VoidCallback onClose;
@@ -47,16 +50,24 @@ class LessonScreen extends StatefulWidget {
   final String? goal;
   final bool preview;
 
+  /// Supply a curated scored round to reuse the same player in Practice mode.
+  final List<LessonQuestion>? practiceQuestions;
+  final InternetConnection? internetConnection;
+
   @override
   State<LessonScreen> createState() => _LessonScreenState();
 }
 
 class _LessonScreenState extends State<LessonScreen> {
-  late final _repository =
-      widget.repository ?? SharedPreferencesLessonRepository();
+  bool get _isPractice => widget.practiceQuestions != null;
+  late final LessonRepository _repository =
+      widget.repository ??
+      (_isPractice && !widget.preview
+          ? throw StateError('Practice needs its own repository')
+          : SharedPreferencesLessonRepository());
   final _answerController = TextEditingController();
   final _audioService = LessonAudioService();
-  final _connection = InternetConnection();
+  late final _connection = widget.internetConnection ?? InternetConnection();
   StreamSubscription<InternetStatus>? _subscription;
   LessonSession? _session;
   LessonContent? _content;
@@ -108,13 +119,16 @@ class _LessonScreenState extends State<LessonScreen> {
         if (mounted) setState(() => _offline = true);
         return;
       }
-      final content = LessonCatalog.find(widget.lessonId);
-      if (content == null || content.questions.isEmpty) {
-        throw StateError('Missing lesson');
+      final content = _isPractice ? null : LessonCatalog.find(widget.lessonId);
+      final questions = widget.practiceQuestions ?? content?.questions;
+      if (questions == null ||
+          questions.isEmpty ||
+          (_isPractice && questions.any((q) => !q.scored))) {
+        throw StateError('Missing learning content');
       }
       final saved = widget.preview
           ? null
-          : await _repository.loadSession(widget.lessonId, content.questions);
+          : await _repository.loadSession(widget.lessonId, questions);
       if (!mounted) return;
       _content = content;
       final session =
@@ -123,7 +137,7 @@ class _LessonScreenState extends State<LessonScreen> {
             lessonId: widget.lessonId,
             sessionId:
                 '${widget.lessonId}-${DateTime.now().microsecondsSinceEpoch}',
-            questions: content.questions,
+            questions: questions,
           );
       _restore(session);
       if (session.phase == LessonSessionPhase.complete) {
@@ -341,7 +355,7 @@ class _LessonScreenState extends State<LessonScreen> {
     _audioToken++;
     _isAudioPlaying = false;
     _audioPending = false;
-    unawaited(_audioService.stop());
+    if (!widget.preview) unawaited(_audioService.stop());
   }
 
   void _enterQuestion() {
@@ -353,11 +367,30 @@ class _LessonScreenState extends State<LessonScreen> {
         q?.type != LessonQuestionType.listening) {
       return;
     }
+    if (widget.preview) {
+      _listeningReady = true;
+      return;
+    }
     unawaited(_playAudio(q!));
   }
 
   Future<void> _playAudio(LessonQuestion question) async {
     if (_feedbackVisible || _offline || _exiting) return;
+    // Preview the interactive design without requiring a platform TTS channel.
+    if (widget.preview) {
+      final token = ++_audioToken;
+      setState(() {
+        _isAudioPlaying = !_isAudioPlaying;
+        _listeningReady = true;
+      });
+      if (_isAudioPlaying) {
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        if (mounted && token == _audioToken) {
+          setState(() => _isAudioPlaying = false);
+        }
+      }
+      return;
+    }
     if (_audioPending) {
       setState(_cancelAudio);
       return;
@@ -407,6 +440,10 @@ class _LessonScreenState extends State<LessonScreen> {
   Future<void> _finishIfComplete(LessonSession session) async {
     if (session.result != null) return;
     try {
+      if (widget.preview) {
+        setState(() => _session = session.complete(xp: 0));
+        return;
+      }
       final score = session.complete(xp: 0).result!;
       final receipt = await _repository.completeLesson(score);
       if (mounted) {
@@ -425,7 +462,7 @@ class _LessonScreenState extends State<LessonScreen> {
     final result = _session!.result!;
     setState(() => _busy = true);
     try {
-      await _repository.acknowledge(result);
+      if (!widget.preview) await _repository.acknowledge(result);
       if (mounted) widget.onComplete(result);
     } catch (_) {
       if (mounted) {
@@ -456,11 +493,11 @@ class _LessonScreenState extends State<LessonScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l10n.lessonLeaveTitle,
+                _isPractice ? l10n.practiceLeaveTitle : l10n.lessonLeaveTitle,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 12),
-              Text(l10n.lessonLeaveBody),
+              Text(_isPractice ? l10n.practiceLeaveBody : l10n.lessonLeaveBody),
               const SizedBox(height: 20),
               AppButton(
                 buttonText: l10n.lessonKeep,
@@ -468,7 +505,7 @@ class _LessonScreenState extends State<LessonScreen> {
               ),
               const SizedBox(height: 12),
               AppButton(
-                buttonText: l10n.lessonLeave,
+                buttonText: _isPractice ? l10n.practiceLeave : l10n.lessonLeave,
                 variant: AppButtonVariant.secondary,
                 onPressed: () => Navigator.pop(context, true),
               ),
@@ -479,7 +516,7 @@ class _LessonScreenState extends State<LessonScreen> {
     );
     if (!mounted) return;
     if (leave == true) {
-      if (_session == null || await _save(_session!)) {
+      if (_isPractice || _session == null || await _save(_session!)) {
         if (mounted) widget.onClose();
         return;
       }
@@ -516,18 +553,16 @@ class _LessonScreenState extends State<LessonScreen> {
             ? l10n.homeOfflineTitle
             : _saveFailed
             ? l10n.lessonSaveError
+            : _isPractice
+            ? l10n.practiceLoadError
             : l10n.lessonLoadError,
         description: _offline
             ? l10n.homeOfflineDescription
             : _saveFailed
-            ? l10n.lessonSaveRetry
-            : l10n.lessonLoadRetry,
+            ? (_isPractice ? l10n.practiceSaveRetry : l10n.lessonSaveRetry)
+            : (_isPractice ? l10n.practiceLoadRetry : l10n.lessonLoadRetry),
         icon: _offline
-            ? const IconData(
-                0xe4f2,
-                fontFamily: 'PhosphorRegular',
-                fontPackage: 'umdeutsch',
-              )
+            ? const IconData(0xe4f2, fontFamily: 'PhosphorRegular')
             : Icons.error_outline,
         iconColor: _offline ? AppTheme.feedbackWarningEdge : null,
         isCritical: !_offline,
@@ -545,7 +580,9 @@ class _LessonScreenState extends State<LessonScreen> {
             children: [
               LessonHeader(
                 progress: 0,
-                count: l10n.lessonLearn,
+                count: _isPractice ? l10n.navigationPractice : l10n.lessonLearn,
+                closeLabel: _isPractice ? l10n.practiceClose : null,
+                progressLabel: _isPractice ? l10n.practiceProgress : null,
                 onClose: () => _confirmExit(l10n),
               ),
               Expanded(
@@ -553,7 +590,7 @@ class _LessonScreenState extends State<LessonScreen> {
                   padding: const EdgeInsets.all(20),
                   children: [
                     Text(
-                      l10n.lessonLoading,
+                      _isPractice ? l10n.practiceLoading : l10n.lessonLoading,
                       style: Theme.of(context).textTheme.headlineLarge,
                     ),
                     const SizedBox(height: 16),
@@ -604,6 +641,9 @@ class _LessonScreenState extends State<LessonScreen> {
         body: result_ui.LessonResult(
           firstTryScore: result.percentage,
           xpEarned: result.xp,
+          reviewedCount: _isPractice ? result.eligibleScoredCount : null,
+          reviewedLabel: _isPractice ? l10n.practiceReviewedLabel : null,
+          reviewedDetail: _isPractice ? l10n.practiceReviewedDetail : null,
           scoreLabel: l10n.lessonFirstTryScore,
           scoreDetail: l10n.lessonResultScoreDetail(
             result.firstTryCorrectCount,
@@ -612,12 +652,18 @@ class _LessonScreenState extends State<LessonScreen> {
           xpLabel: l10n.lessonXpEarnedLabel,
           xpDetail: l10n.lessonResultXpDetail,
           continueLabel: l10n.lessonContinue,
-          heading: l10n.lessonCompleteTitle,
+          heading: _isPractice
+              ? l10n.practiceCompleteTitle
+              : l10n.lessonCompleteTitle,
           message: [
             if (result.firstTryCorrectCount < result.eligibleScoredCount)
-              l10n.lessonRepaired
+              _isPractice ? l10n.practiceRepairedMessage : l10n.lessonRepaired
             else if (result.eligibleScoredCount > 0)
-              l10n.lessonResultMessage,
+              _isPractice
+                  ? l10n.practiceCompletedMessage
+                  : l10n.lessonResultMessage
+            else if (_isPractice)
+              l10n.practiceNoScoreMessage,
             if (result.skippedCount > 0)
               l10n.lessonSkipped(result.skippedCount),
           ].join(' '),
@@ -629,11 +675,13 @@ class _LessonScreenState extends State<LessonScreen> {
     final correction = session.phase == LessonSessionPhase.corrections;
     final total = correction
         ? session.correctionTotal
-        : session.questions.length + 1;
+        : session.questions.length + (_isPractice ? 0 : 1);
     final position = correction
         ? total - session.correctionQueue.length
         : session.position +
-              (q.type == LessonQuestionType.teaching && !_showTeachingDetails
+              (_isPractice ||
+                      (q.type == LessonQuestionType.teaching &&
+                          !_showTeachingDetails)
                   ? 1
                   : 2);
     final retry = _isAlmost || q.guided && !_isCorrect;
@@ -645,6 +693,8 @@ class _LessonScreenState extends State<LessonScreen> {
               progress: total == 0 ? 0 : position / total,
               correction: correction,
               count: '$position / $total',
+              closeLabel: _isPractice ? l10n.practiceClose : null,
+              progressLabel: _isPractice ? l10n.practiceProgress : null,
               onClose: () => _confirmExit(l10n),
             ),
             Expanded(
@@ -684,7 +734,7 @@ class _LessonScreenState extends State<LessonScreen> {
                         message: _feedbackMessage(q, l10n),
                         actionLabel: retry
                             ? l10n.lessonTryAgain
-                            : q.variant == ChoiceVariant.article
+                            : q.guided && q.variant == ChoiceVariant.article
                             ? l10n.lessonAssess
                             : l10n.lessonContinue,
                         onAction: _next,
@@ -747,7 +797,7 @@ class _LessonScreenState extends State<LessonScreen> {
           ),
           const SizedBox(height: 8),
         ],
-        if (q.allowLookup && language == 'de')
+        if (q.allowLookup && language == 'de' && !_isPractice)
           _lookupLine(q.prompt.de)
         else
           Text(
@@ -782,13 +832,13 @@ class _LessonScreenState extends State<LessonScreen> {
                 ? _lookupLine(q.source!)
                 : Text(
                     q.source!,
-                    style: q.type == LessonQuestionType.written
+                    style: q.type == LessonQuestionType.written && !_isPractice
                         ? theme.textTheme.headlineSmall
                         : theme.textTheme.bodyMedium,
                   ),
           ),
           const SizedBox(height: 16),
-        ] else if (q.type == LessonQuestionType.choice) ...[
+        ] else if (q.type == LessonQuestionType.choice && _content != null) ...[
           LessonPassage(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -808,7 +858,9 @@ class _LessonScreenState extends State<LessonScreen> {
         ],
         if (listening) ...[
           ListeningPrompt(
-            prompt: l10n.lessonListeningOrder,
+            prompt: _isPractice
+                ? l10n.practiceListenPrompt
+                : l10n.lessonListeningOrder,
             label: _isAudioPlaying
                 ? l10n.lessonStopAudio
                 : l10n.lessonReplayAudio,
@@ -1061,11 +1113,8 @@ class _LessonScreenState extends State<LessonScreen> {
               tooltip: gloss,
               onTap: () async {
                 _cancelAudio();
-                await showModalBottomSheet<void>(
+                await showWordTranslationSheet(
                   context: context,
-                  useSafeArea: true,
-                  isScrollControlled: true,
-                  showDragHandle: true,
                   builder: (sheetContext) {
                     _lookupContext = sheetContext;
                     final canonical =
@@ -1112,6 +1161,106 @@ Widget lessonScreenGermanPreview() => wrapAppPreview(
     onComplete: _ignoreResult,
   ),
   locale: const Locale('de'),
+);
+
+@Preview(
+  name: 'Practice player · mixed · EN · 390dp',
+  group: 'Practice',
+  size: Size(390, 844),
+)
+Widget practiceMixedPlayerPreview() => _practicePlayerPreview(
+  PracticeActivity.mixed,
+  const {'hello', 'introduce-yourself', 'cafe'},
+  const Locale('en'),
+);
+
+@Preview(
+  name: 'Practice player · German reading · DE · 320dp',
+  group: 'Practice',
+  size: Size(320, 844),
+)
+Widget practiceReadGermanPlayerPreview() => _practicePlayerPreview(
+  PracticeActivity.readGerman,
+  const {'hello'},
+  const Locale('de'),
+);
+
+@Preview(
+  name: 'Practice player · English reading · EN · 390dp',
+  group: 'Practice',
+  size: Size(390, 844),
+)
+Widget practiceReadEnglishPlayerPreview() => _practicePlayerPreview(
+  PracticeActivity.readEnglish,
+  const {'hello', 'introduce-yourself', 'cafe'},
+  const Locale('en'),
+);
+
+@Preview(
+  name: 'Practice player · written · DE · 320dp',
+  group: 'Practice',
+  size: Size(320, 844),
+)
+Widget practiceWritingPlayerPreview() => _practicePlayerPreview(
+  PracticeActivity.writeGerman,
+  const {'hello', 'introduce-yourself', 'cafe'},
+  const Locale('de'),
+);
+
+@Preview(
+  name: 'Practice player · vocabulary · DE · 320dp',
+  group: 'Practice',
+  size: Size(320, 844),
+)
+Widget practiceVocabularyPlayerPreview() => _practicePlayerPreview(
+  PracticeActivity.vocabulary,
+  const {'hello', 'introduce-yourself', 'cafe', 'shopping'},
+  const Locale('de'),
+);
+
+@Preview(
+  name: 'Practice player · missed listening · EN · 390dp',
+  group: 'Practice',
+  size: Size(390, 844),
+)
+Widget practiceListeningPlayerPreview() => _practicePlayerPreview(
+  PracticeActivity.missed,
+  const {'hello'},
+  const Locale('en'),
+  missed: const {'hello-listening'},
+);
+
+@Preview(
+  name: 'Practice player · word bank · EN · 390dp',
+  group: 'Practice',
+  size: Size(390, 844),
+)
+Widget practiceWordBankPlayerPreview() => _practicePlayerPreview(
+  PracticeActivity.missed,
+  const {'hello'},
+  const Locale('en'),
+  missed: const {'hello-bank'},
+);
+
+Widget _practicePlayerPreview(
+  PracticeActivity activity,
+  Set<String> completed,
+  Locale locale, {
+  Set<String> missed = const {},
+}) => wrapAppPreview(
+  LessonScreen(
+    lessonId: 'practice-${activity.name}',
+    practiceQuestions: PracticeCatalog.questionsFor(
+      activity,
+      completed,
+      missed,
+      today: DateTime.utc(1970, 1, 1),
+    ),
+    preview: true,
+    onClose: _noop,
+    onComplete: _ignoreResult,
+  ),
+  locale: locale,
 );
 
 void _noop() {}

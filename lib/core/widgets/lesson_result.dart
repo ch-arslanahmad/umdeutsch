@@ -11,6 +11,9 @@ class LessonResult extends StatelessWidget {
     super.key,
     required this.firstTryScore,
     required this.xpEarned,
+    this.reviewedCount,
+    this.reviewedLabel,
+    this.reviewedDetail,
     required this.scoreLabel,
     required this.scoreDetail,
     required this.xpLabel,
@@ -23,6 +26,11 @@ class LessonResult extends StatelessWidget {
 
   final int? firstTryScore;
   final int xpEarned;
+
+  /// Practice uses the reward tile for reviewed questions, never XP.
+  final int? reviewedCount;
+  final String? reviewedLabel;
+  final String? reviewedDetail;
   final String scoreLabel;
   final String scoreDetail;
   final String xpLabel;
@@ -89,10 +97,15 @@ class LessonResult extends StatelessWidget {
                         children: [
                           Expanded(
                             child: _ResultMetric(
-                              value: '+$xpEarned',
-                              label: xpLabel,
-                              detail: xpDetail,
-                              backgroundColor: xpEarned > 0 && xpEarned < 10
+                              value: reviewedCount != null
+                                  ? '$reviewedCount'
+                                  : '+$xpEarned',
+                              label: reviewedLabel ?? xpLabel,
+                              detail: reviewedDetail ?? xpDetail,
+                              backgroundColor:
+                                  reviewedCount == null &&
+                                      xpEarned > 0 &&
+                                      xpEarned < 10
                                   ? AppTheme.feedbackWarning
                                   : AppTheme.accentReward,
                               textColor: AppTheme.textPrimary,
@@ -106,7 +119,7 @@ class LessonResult extends StatelessWidget {
                                 value: '$firstTryScore%',
                                 label: scoreLabel,
                                 detail: scoreDetail,
-                                backgroundColor: const Color(0xFFF1F3ED),
+                                backgroundColor: AppTheme.surfaceSunken,
                                 textColor: AppTheme.textPrimary,
                                 labelColor: AppTheme.textSecondary,
                               ),
@@ -218,6 +231,84 @@ Widget lessonResultGermanPreview() => wrapAppPreview(
     ),
   ),
   locale: const Locale('de'),
+);
+
+@Preview(
+  name: 'Practice result · EN · 390dp',
+  group: 'Practice',
+  size: Size(390, 844),
+)
+Widget practiceResultEnglishPreview() => wrapAppPreview(
+  const Scaffold(
+    body: LessonResult(
+      firstTryScore: 75,
+      xpEarned: 0,
+      reviewedCount: 4,
+      reviewedLabel: 'Reviewed',
+      reviewedDetail: 'Questions',
+      scoreLabel: 'First try',
+      scoreDetail: '3 / 4 correct',
+      xpLabel: '',
+      xpDetail: '',
+      continueLabel: 'Continue',
+      heading: 'Practice complete',
+      message: 'All mistakes corrected.',
+      onContinue: _noop,
+    ),
+  ),
+  locale: const Locale('en'),
+);
+
+@Preview(
+  name: 'Practice result · DE · 320dp',
+  group: 'Practice',
+  size: Size(320, 844),
+)
+Widget practiceResultGermanPreview() => wrapAppPreview(
+  const Scaffold(
+    body: LessonResult(
+      firstTryScore: 75,
+      xpEarned: 0,
+      reviewedCount: 4,
+      reviewedLabel: 'Bearbeitet',
+      reviewedDetail: 'Aufgaben',
+      scoreLabel: 'Erster Versuch',
+      scoreDetail: '3 / 4 richtig',
+      xpLabel: '',
+      xpDetail: '',
+      continueLabel: 'Weiter',
+      heading: 'Übung abgeschlossen',
+      message: 'Alle Fehler korrigiert.',
+      onContinue: _noop,
+    ),
+  ),
+  locale: const Locale('de'),
+);
+
+@Preview(
+  name: 'Practice result · all skipped · EN',
+  group: 'Practice',
+  size: Size(320, 844),
+)
+Widget practiceResultSkippedPreview() => wrapAppPreview(
+  const Scaffold(
+    body: LessonResult(
+      firstTryScore: null,
+      xpEarned: 0,
+      reviewedCount: 0,
+      reviewedLabel: 'Reviewed',
+      reviewedDetail: 'Questions',
+      scoreLabel: 'First try',
+      scoreDetail: '',
+      xpLabel: '',
+      xpDetail: '',
+      continueLabel: 'Continue',
+      heading: 'Practice complete',
+      message: 'No questions were scored. One listening task was skipped and not scored.',
+      onContinue: _noop,
+    ),
+  ),
+  locale: const Locale('en'),
 );
 
 void _noop() {}

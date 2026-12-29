@@ -178,18 +178,18 @@ class _AppButtonState extends State<AppButton> {
       ),
       AppButtonVariant.secondary => _AppButtonPalette(
         background: Colors.white,
-        foreground: const Color(0xFF124C42),
+        foreground: AppTheme.actionLink,
         pressedBackground: AppTheme.actionSecondaryPressed,
         edge: Theme.of(context).colorScheme.outline,
-        splash: const Color(0xFF124C42).withValues(alpha: 0.12),
+        splash: AppTheme.actionLink.withValues(alpha: 0.12),
         overlay: AppTheme.actionSecondaryHover,
       ),
       AppButtonVariant.ghost => _AppButtonPalette(
         background: Colors.transparent,
-        foreground: const Color(0xFF124C42),
+        foreground: AppTheme.actionLink,
         pressedBackground: AppTheme.actionSecondaryPressed,
         edge: Colors.transparent,
-        splash: const Color(0xFF124C42).withValues(alpha: 0.12),
+        splash: AppTheme.actionLink.withValues(alpha: 0.12),
         overlay: AppTheme.actionSecondaryHover,
       ),
       AppButtonVariant.critical => _AppButtonPalette(
@@ -202,18 +202,18 @@ class _AppButtonState extends State<AppButton> {
       ),
       AppButtonVariant.warning => _AppButtonPalette(
         background: AppTheme.feedbackWarning,
-        foreground: const Color(0xFF142D37),
+        foreground: AppTheme.textPrimary,
         pressedBackground: AppTheme.feedbackWarning,
         edge: AppTheme.feedbackWarningEdge,
-        splash: const Color(0xFF142D37).withValues(alpha: 0.16),
-        overlay: const Color(0xFF142D37).withValues(alpha: 0.08),
+        splash: AppTheme.textPrimary.withValues(alpha: 0.16),
+        overlay: AppTheme.textPrimary.withValues(alpha: 0.08),
       ),
     };
   }
 
   TextStyle _labelStyle(ThemeData theme, Color foregroundColor) {
     return theme.textTheme.labelLarge!.copyWith(
-      fontFamily: 'Atkinson Hyperlegible Next',
+      fontFamily: AppTheme.bodyFont,
       fontSize: 16,
       fontWeight: FontWeight.w500,
       height: 22 / 16,

@@ -1012,6 +1012,444 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'+{count} XP'**
   String lessonXpEarned(int count);
+
+  /// No description provided for @wordsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search German or English'**
+  String get wordsSearchHint;
+
+  /// No description provided for @wordsRecentlyLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently learned'**
+  String get wordsRecentlyLearned;
+
+  /// No description provided for @wordsMatchCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 match} other{{count} matches}}'**
+  String wordsMatchCount(int count);
+
+  /// No description provided for @wordsLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get wordsLoadMore;
+
+  /// No description provided for @wordsClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get wordsClearSearch;
+
+  /// No description provided for @wordsNoMatchesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching words'**
+  String get wordsNoMatchesTitle;
+
+  /// No description provided for @wordsNoMatchesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different German or English word.'**
+  String get wordsNoMatchesDescription;
+
+  /// No description provided for @wordsFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your words start here'**
+  String get wordsFirstTitle;
+
+  /// No description provided for @wordsFirstDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish your first lesson to see the words you learned.'**
+  String get wordsFirstDescription;
+
+  /// No description provided for @wordsStartLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a lesson'**
+  String get wordsStartLesson;
+
+  /// No description provided for @wordsErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load words'**
+  String get wordsErrorTitle;
+
+  /// No description provided for @wordsErrorDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Try loading your learned words again.'**
+  String get wordsErrorDescription;
+
+  /// No description provided for @wordsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading learned words'**
+  String get wordsLoading;
+
+  /// No description provided for @wordsMasculine.
+  ///
+  /// In en, this message translates to:
+  /// **'noun, masculine'**
+  String get wordsMasculine;
+
+  /// No description provided for @wordsFeminine.
+  ///
+  /// In en, this message translates to:
+  /// **'noun, feminine'**
+  String get wordsFeminine;
+
+  /// No description provided for @wordsNeuter.
+  ///
+  /// In en, this message translates to:
+  /// **'noun, neuter'**
+  String get wordsNeuter;
+
+  /// No description provided for @wordsAudioUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation unavailable'**
+  String get wordsAudioUnavailable;
+
+  /// No description provided for @profileCourseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'German · A1'**
+  String get profileCourseLabel;
+
+  /// No description provided for @profileLessonsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} lessons completed'**
+  String profileLessonsCompleted(int completed, int total);
+
+  /// No description provided for @profileStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak'**
+  String get profileStreak;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsTitleTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Einstellungen'**
+  String get settingsTitleTooltip;
+
+  /// No description provided for @settingsDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get settingsDisplayName;
+
+  /// No description provided for @settingsNameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device.'**
+  String get settingsNameHelp;
+
+  /// No description provided for @settingsSaveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Save name'**
+  String get settingsSaveName;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsLanguageTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprache'**
+  String get settingsLanguageTooltip;
+
+  /// No description provided for @settingsGerman.
+  ///
+  /// In en, this message translates to:
+  /// **'German (Deutsch)'**
+  String get settingsGerman;
+
+  /// No description provided for @settingsLanguageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold a label to see it in German.'**
+  String get settingsLanguageHelp;
+
+  /// No description provided for @settingsSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save your changes. Try again.'**
+  String get settingsSaveError;
+
+  /// No description provided for @settingsImmersionEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'SPRACHE'**
+  String get settingsImmersionEyebrow;
+
+  /// No description provided for @settingsImmersionTitleA.
+  ///
+  /// In en, this message translates to:
+  /// **'Noch ein bisschen Deutsch?'**
+  String get settingsImmersionTitleA;
+
+  /// No description provided for @settingsImmersionBodyA.
+  ///
+  /// In en, this message translates to:
+  /// **'German helps you practise every day. Choose what works for you.'**
+  String get settingsImmersionBodyA;
+
+  /// No description provided for @settingsImmersionTitleB.
+  ///
+  /// In en, this message translates to:
+  /// **'Bitte, bitte! Bleib noch ein bisschen bei Deutsch.'**
+  String get settingsImmersionTitleB;
+
+  /// No description provided for @settingsImmersionBodyB.
+  ///
+  /// In en, this message translates to:
+  /// **'Pretty please? A little more German! Think German, speak German, be a little German.'**
+  String get settingsImmersionBodyB;
+
+  /// No description provided for @settingsKeepGerman.
+  ///
+  /// In en, this message translates to:
+  /// **'Deutsch behalten'**
+  String get settingsKeepGerman;
+
+  /// No description provided for @settingsSwitchEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Zu Englisch wechseln'**
+  String get settingsSwitchEnglish;
+
+  /// No description provided for @settingsRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Empfohlen für die Immersion'**
+  String get settingsRecommended;
+
+  /// No description provided for @settingsReassurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Du kannst die Sprache jederzeit wieder ändern.'**
+  String get settingsReassurance;
+
+  /// No description provided for @practiceQuestionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 question} other{{count} questions}}'**
+  String practiceQuestionCount(int count);
+
+  /// No description provided for @practiceMixedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed practice'**
+  String get practiceMixedTitle;
+
+  /// No description provided for @practiceMixedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Read, write, listen and build a sentence.'**
+  String get practiceMixedDescription;
+
+  /// No description provided for @practiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start practice'**
+  String get practiceStart;
+
+  /// No description provided for @practiceMissedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed questions'**
+  String get practiceMissedTitle;
+
+  /// No description provided for @practiceMissedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to review'**
+  String practiceMissedCount(int count);
+
+  /// No description provided for @practiceCaughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up'**
+  String get practiceCaughtUp;
+
+  /// No description provided for @practiceVocabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vocabulary'**
+  String get practiceVocabTitle;
+
+  /// No description provided for @practiceVocabDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Articles and pictures'**
+  String get practiceVocabDescription;
+
+  /// No description provided for @practiceReadGerman.
+  ///
+  /// In en, this message translates to:
+  /// **'Read in German'**
+  String get practiceReadGerman;
+
+  /// No description provided for @practiceAnswerEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer in English'**
+  String get practiceAnswerEnglish;
+
+  /// No description provided for @practiceReadEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Read in English'**
+  String get practiceReadEnglish;
+
+  /// No description provided for @practiceAnswerGerman.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer in German'**
+  String get practiceAnswerGerman;
+
+  /// No description provided for @practiceWriteGerman.
+  ///
+  /// In en, this message translates to:
+  /// **'Write in German'**
+  String get practiceWriteGerman;
+
+  /// No description provided for @practiceWriteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate a short text'**
+  String get practiceWriteDescription;
+
+  /// No description provided for @practiceFirstUseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to practise?'**
+  String get practiceFirstUseTitle;
+
+  /// No description provided for @practiceFirstUseDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish your first lesson to unlock review.'**
+  String get practiceFirstUseDescription;
+
+  /// No description provided for @practiceGoHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Home'**
+  String get practiceGoHome;
+
+  /// No description provided for @practiceCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice complete'**
+  String get practiceCompleteTitle;
+
+  /// No description provided for @practiceReviewedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get practiceReviewedLabel;
+
+  /// No description provided for @practiceReviewedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get practiceReviewedDetail;
+
+  /// No description provided for @practiceLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave practice?'**
+  String get practiceLeaveTitle;
+
+  /// No description provided for @practiceLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This round won’t count. You can start again anytime.'**
+  String get practiceLeaveBody;
+
+  /// No description provided for @practiceLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave practice'**
+  String get practiceLeave;
+
+  /// No description provided for @practiceLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your practice ready'**
+  String get practiceLoading;
+
+  /// No description provided for @practiceLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load practice'**
+  String get practiceLoadError;
+
+  /// No description provided for @practiceLoadRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try opening practice again.'**
+  String get practiceLoadRetry;
+
+  /// No description provided for @practiceSaveRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again before leaving practice.'**
+  String get practiceSaveRetry;
+
+  /// No description provided for @practiceCompletedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Great work. Keep practising.'**
+  String get practiceCompletedMessage;
+
+  /// No description provided for @practiceRepairedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All mistakes corrected.'**
+  String get practiceRepairedMessage;
+
+  /// No description provided for @practiceNoScoreMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No questions were scored.'**
+  String get practiceNoScoreMessage;
+
+  /// No description provided for @practiceClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close practice'**
+  String get practiceClose;
+
+  /// No description provided for @practiceProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice progress'**
+  String get practiceProgress;
+
+  /// No description provided for @practiceListenPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the audio'**
+  String get practiceListenPrompt;
 }
 
 class _AppLocalizationsDelegate

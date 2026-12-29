@@ -23,7 +23,7 @@ class GrammarBlock extends StatelessWidget {
         Text(
           title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontFamily: 'Manrope',
+            fontFamily: AppTheme.headingFont,
             fontWeight: FontWeight.w700,
             color: AppTheme.textPrimary,
           ),
