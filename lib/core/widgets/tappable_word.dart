@@ -4,39 +4,60 @@ import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:umdeutsch/preview_app.dart';
 
 /// Inline vocabulary lookup with a visible focus and selected treatment.
-class TappableWord extends StatelessWidget {
+class TappableWord extends StatefulWidget {
   const TappableWord({
     super.key,
     required this.label,
-    required this.onTap,
+    this.onTap,
+    this.tooltip,
     this.selected = false,
   });
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final String? tooltip;
   final bool selected;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    child: Material(
-      color: selected ? AppTheme.actionSecondaryHover : Colors.transparent,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        onTap: onTap,
+  State<TappableWord> createState() => _TappableWordState();
+}
+
+class _TappableWordState extends State<TappableWord> {
+  final _tooltipKey = GlobalKey<TooltipState>();
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    key: _tooltipKey,
+    message: widget.tooltip ?? '',
+    triggerMode: TooltipTriggerMode.manual,
+    child: Semantics(
+      button: true,
+      label: widget.label,
+      child: Material(
+        color: widget.selected
+            ? AppTheme.actionSecondaryHover
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            child: Center(
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: const Color(0xFF124C42),
-                  decoration: TextDecoration.underline,
-                  decorationStyle: TextDecorationStyle.dotted,
-                  decorationColor: const Color(0xFF124C42),
+        child: InkWell(
+          onTap: () {
+            if (widget.tooltip != null) {
+              _tooltipKey.currentState?.ensureTooltipVisible();
+            }
+            widget.onTap?.call();
+          },
+          borderRadius: BorderRadius.circular(8),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              child: Center(
+                child: Text(
+                  widget.label,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: const Color(0xFF124C42),
+                    decoration: TextDecoration.underline,
+                    decorationStyle: TextDecorationStyle.dotted,
+                    decorationColor: const Color(0xFF124C42),
+                  ),
                 ),
               ),
             ),
@@ -55,10 +76,8 @@ class TappableWord extends StatelessWidget {
 Widget tappableWordPreview() => wrapAppPreview(
   Scaffold(
     body: Center(
-      child: TappableWord(label: 'Straße', onTap: _previewTap),
+      child: TappableWord(label: 'Straße', tooltip: 'street'),
     ),
   ),
   locale: const Locale('en'),
 );
-
-void _previewTap() {}
