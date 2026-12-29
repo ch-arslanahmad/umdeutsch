@@ -1,3 +1,4 @@
+import 'package:umdeutsch/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
@@ -10,11 +11,13 @@ class LessonHeader extends StatelessWidget {
     super.key,
     required this.progress,
     required this.count,
+    this.correction = false,
     required this.onClose,
   });
 
   final double progress;
   final String count;
+  final bool correction;
   final VoidCallback onClose;
 
   @override
@@ -30,24 +33,32 @@ class LessonHeader extends StatelessWidget {
         children: [
           IconButton(
             onPressed: onClose,
-            tooltip: 'Close lesson',
+            tooltip: AppLocalizations.of(context)!.lessonClose,
             icon: const Icon(Icons.close),
             constraints: const BoxConstraints.tightFor(width: 48, height: 48),
           ),
           const SizedBox(width: 4),
           Expanded(
             child: Semantics(
-              label: 'Lesson progress',
-              value: '${(progress * 100).round()} percent',
-              child: ProgressBar(value: progress),
+              label: AppLocalizations.of(context)!.lessonProgress,
+              value: '${(progress * 100).round()}%',
+              child: ProgressBar(value: progress, correction: correction),
             ),
           ),
           if (count.isNotEmpty) ...[
             const SizedBox(width: 8),
+            if (correction)
+              const Icon(
+                Icons.sync,
+                color: AppTheme.feedbackWarningEdge,
+                size: 18,
+              ),
             Text(
               count,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppTheme.textSecondary,
+                color: correction
+                    ? AppTheme.feedbackWarningEdge
+                    : AppTheme.textSecondary,
                 fontWeight: FontWeight.w600,
               ),
             ),

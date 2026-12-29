@@ -269,7 +269,7 @@ Widget _draggableWordTile(
   child: _WordTile(item: item, onTap: onTap),
 );
 
-class ListeningPrompt extends StatefulWidget {
+class ListeningPrompt extends StatelessWidget {
   const ListeningPrompt({
     super.key,
     required this.prompt,
@@ -288,27 +288,9 @@ class ListeningPrompt extends StatefulWidget {
   final bool isPlaying;
 
   @override
-  State<ListeningPrompt> createState() => _ListeningPromptState();
-}
-
-class _ListeningPromptState extends State<ListeningPrompt> {
-  bool _playing = false;
-
-  Future<void> _play() async {
-    if (_playing) return;
-    setState(() => _playing = true);
-    try {
-      await widget.onTap();
-    } finally {
-      if (mounted) setState(() => _playing = false);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) => Container(
-    height: 202,
     width: double.infinity,
-    padding: const EdgeInsets.all(16),
+    padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: Colors.white,
       border: Border.all(color: AppTheme.borderSubtle),
@@ -316,56 +298,58 @@ class _ListeningPromptState extends State<ListeningPrompt> {
     ),
     child: Column(
       children: [
-        Text(
-          widget.prompt,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontFamily: 'Manrope',
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            height: 24 / 18,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Expanded(
-          child: Row(
-            children: [
-              SvgPicture.asset(
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: SvgPicture.asset(
                 'assets/branding/mascot-full-body-listening.svg',
-                width: 96,
-                height: 112,
+                width: 120,
+                height: 132,
                 fit: BoxFit.contain,
                 excludeFromSemantics: true,
               ),
-              const SizedBox(width: 12),
-              Semantics(
-                button: true,
-                label: widget.label,
-                child: SizedBox(
-                  width: 104,
-                  height: 48,
-                  child: InkWell(
-                    onTap: _play,
-                    borderRadius: BorderRadius.circular(12),
+            ),
+            const SizedBox(width: 8),
+            Semantics(
+              button: true,
+              label: label,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onTap,
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: 116,
+                    height: 48,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        _SpeechWaveform(
-                          isPlaying: widget.isPlaying || _playing,
-                        ),
+                        _SpeechWaveform(isPlaying: isPlaying),
                         const SizedBox(width: 4),
-                        Text(
-                          widget.tapLabel,
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(fontSize: 12, height: 18 / 12),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              tapLabel,
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(fontSize: 12),
+                            ),
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          prompt,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleMedium,
         ),
       ],
     ),
@@ -389,14 +373,22 @@ class _SpeechWaveformState extends State<_SpeechWaveform>
   );
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAnimation();
+  }
+
+  @override
   void didUpdateWidget(covariant _SpeechWaveform oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isPlaying != oldWidget.isPlaying) {
-      if (widget.isPlaying && !MediaQuery.disableAnimationsOf(context)) {
-        _animation.repeat(reverse: true);
-      } else {
-        _animation.stop();
-      }
+    _syncAnimation();
+  }
+
+  void _syncAnimation() {
+    if (widget.isPlaying && !MediaQuery.disableAnimationsOf(context)) {
+      if (!_animation.isAnimating) _animation.repeat(reverse: true);
+    } else {
+      _animation.stop();
     }
   }
 
@@ -408,7 +400,7 @@ class _SpeechWaveformState extends State<_SpeechWaveform>
 
   @override
   Widget build(BuildContext context) {
-    const heights = <double>[6, 12, 18, 10, 22, 14, 8, 16, 5];
+    const heights = <double>[6, 12, 18, 10, 24, 30, 14, 8, 20, 12, 6];
     return AnimatedBuilder(
       animation: _animation,
       builder: (context, child) => Row(
@@ -416,11 +408,11 @@ class _SpeechWaveformState extends State<_SpeechWaveform>
         children: [
           for (var i = 0; i < heights.length; i++)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 1.5),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                width: 3,
-                height: widget.isPlaying
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Container(
+                width: 4,
+                height:
+                    widget.isPlaying && !MediaQuery.disableAnimationsOf(context)
                     ? heights[i] *
                           (i.isEven
                               ? 0.65 + 0.35 * _animation.value
@@ -429,7 +421,7 @@ class _SpeechWaveformState extends State<_SpeechWaveform>
                 decoration: BoxDecoration(
                   color: widget.isPlaying
                       ? AppTheme.progressGradientStart
-                      : const Color(0xFF71887E),
+                      : Theme.of(context).colorScheme.outline,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
