@@ -50,7 +50,13 @@ class LessonResult extends StatelessWidget {
                       child: Column(
                         children: [
                           SvgPicture.asset(
-                            'assets/branding/mascot-full-body-happy.svg',
+                            firstTryScore == null
+                                ? 'assets/branding/mascot-full-body.svg'
+                                : firstTryScore == 100
+                                ? 'assets/branding/mascot-full-body-happy.svg'
+                                : firstTryScore! >= 50
+                                ? 'assets/branding/mascot-full-body-worried.svg'
+                                : 'assets/branding/mascot-full-body-sad.svg',
                             height: 120,
                             fit: BoxFit.contain,
                           ),
@@ -194,7 +200,7 @@ Widget lessonResultEnglishPreview() => wrapAppPreview(
 @Preview(name: 'Lesson result · Deutsch', group: 'Lesson', size: Size(320, 844))
 Widget lessonResultGermanPreview() => wrapAppPreview(
   const LessonResult(
-    firstTryScore: 90,
+    firstTryScore: 80,
     xpEarned: 10,
     scoreLabel: 'Erster Versuch',
     scoreDetail: '4 / 5 richtig',
