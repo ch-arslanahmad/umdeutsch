@@ -185,5 +185,109 @@
   "lessonResultScoreDetail": "{correct} / {total} richtig",
   "@lessonResultScoreDetail": {"placeholders": {"correct": {"type": "int"}, "total": {"type": "int"}}},
   "lessonXpEarned": "+{count} XP",
-  "@lessonXpEarned": {"placeholders": {"count": {"type": "int"}}}
+  "@lessonXpEarned": {"placeholders": {"count": {"type": "int"}}},
+  "wordsSearchHint": "Deutsch oder Englisch suchen",
+  "wordsRecentlyLearned": "Zuletzt gelernt",
+  "wordsMatchCount": "{count, plural, one{1 Treffer} other{{count} Treffer}}",
+  "wordsLoadMore": "Mehr laden",
+  "wordsClearSearch": "Suche löschen",
+  "wordsNoMatchesTitle": "Keine passenden Wörter",
+  "wordsNoMatchesDescription": "Versuche ein anderes deutsches oder englisches Wort.",
+  "wordsFirstTitle": "Hier beginnt dein Wortschatz",
+  "wordsFirstDescription": "Schließe deine erste Lektion ab, um deine gelernten Wörter zu sehen.",
+  "wordsStartLesson": "Eine Lektion starten",
+  "wordsErrorTitle": "Wörter konnten nicht geladen werden",
+  "wordsErrorDescription": "Versuche, deine gelernten Wörter erneut zu laden.",
+  "wordsLoading": "Gelernte Wörter werden geladen",
+  "wordsMasculine": "Nomen, maskulin",
+  "wordsFeminine": "Nomen, feminin",
+  "wordsNeuter": "Nomen, neutral",
+  "wordsAudioUnavailable": "Aussprache nicht verfügbar",
+  "@wordsMatchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCourseLabel": "Deutsch · A1",
+  "profileLessonsCompleted": "{completed} von {total} Lektionen abgeschlossen",
+  "profileStreak": "Serie",
+  "settingsTitle": "Einstellungen",
+  "settingsTitleTooltip": "Settings",
+  "settingsDisplayName": "Name",
+  "settingsNameHelp": "Nur auf diesem Gerät gespeichert.",
+  "settingsSaveName": "Namen speichern",
+  "settingsLanguage": "Sprache",
+  "settingsLanguageTooltip": "Language",
+  "settingsGerman": "Deutsch",
+  "settingsLanguageHelp": "Halte eine Beschriftung gedrückt, um sie auf Englisch zu sehen.",
+  "settingsSaveError": "Deine Änderungen konnten nicht gespeichert werden. Versuche es erneut.",
+  "settingsImmersionEyebrow": "SPRACHE",
+  "settingsImmersionTitleA": "Noch ein bisschen Deutsch?",
+  "settingsImmersionBodyA": "German helps you practise every day. Choose what works for you.",
+  "settingsImmersionTitleB": "Bitte, bitte! Bleib noch ein bisschen bei Deutsch.",
+  "settingsImmersionBodyB": "Pretty please? A little more German! Think German, speak German, be a little German.",
+  "settingsKeepGerman": "Deutsch behalten",
+  "settingsSwitchEnglish": "Zu Englisch wechseln",
+  "settingsRecommended": "Empfohlen für die Immersion",
+  "settingsReassurance": "Du kannst die Sprache jederzeit wieder ändern.",
+  "@profileLessonsCompleted": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceQuestionCount": "{count, plural, =1{1 Aufgabe} other{{count} Aufgaben}}",
+  "@practiceQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceMixedTitle": "Gemischte Übungen",
+  "practiceMixedDescription": "Lesen, schreiben, hören und Sätze bilden.",
+  "practiceStart": "Übung starten",
+  "practiceMissedTitle": "Fehler üben",
+  "practiceMissedCount": "{count, plural, =1{1 Aufgabe} other{{count} Aufgaben}}",
+  "@practiceMissedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceCaughtUp": "Alles aufgeholt",
+  "practiceVocabTitle": "Wortschatz",
+  "practiceVocabDescription": "Artikel und Bilder",
+  "practiceReadGerman": "Deutsch lesen",
+  "practiceAnswerEnglish": "Auf Englisch antworten",
+  "practiceReadEnglish": "Englisch lesen",
+  "practiceAnswerGerman": "Auf Deutsch antworten",
+  "practiceWriteGerman": "Deutsch schreiben",
+  "practiceWriteDescription": "Einen kurzen Text übersetzen",
+  "practiceFirstUseTitle": "Bereit zum Üben?",
+  "practiceFirstUseDescription": "Schließe deine erste Lektion ab, um die Übungen freizuschalten.",
+  "practiceGoHome": "Zur Startseite",
+  "practiceCompleteTitle": "Übung abgeschlossen",
+  "practiceReviewedLabel": "Bearbeitet",
+  "practiceReviewedDetail": "Aufgaben",
+  "practiceLeaveTitle": "Übung verlassen?",
+  "practiceLeaveBody": "Diese Runde wird nicht gewertet. Du kannst jederzeit neu starten.",
+  "practiceLeave": "Übung verlassen",
+  "practiceLoading": "Deine Übung wird vorbereitet",
+  "practiceLoadError": "Übung konnte nicht geladen werden",
+  "practiceLoadRetry": "Öffne die Übung erneut.",
+  "practiceSaveRetry": "Versuche es erneut, bevor du die Übung verlässt.",
+  "practiceCompletedMessage": "Gut gemacht. Übe weiter.",
+  "practiceRepairedMessage": "Alle Fehler korrigiert.",
+  "practiceNoScoreMessage": "Keine Aufgaben wurden gewertet.",
+  "practiceClose": "Übung schließen",
+  "practiceProgress": "Übungsfortschritt",
+  "practiceListenPrompt": "Höre dir das Audio an"
 }
