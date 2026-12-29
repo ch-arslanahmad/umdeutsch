@@ -31,6 +31,8 @@ class _AnswerOptionState extends State<AnswerOption> {
   @override
   Widget build(BuildContext context) {
     final checked = widget.result != AnswerOptionResult.none;
+    final active = widget.enabled && widget.onTap != null && !checked;
+    final pressed = active && _pressed;
     final color = switch (widget.result) {
       AnswerOptionResult.correct => const Color(0xFF187443),
       AnswerOptionResult.incorrect => const Color(0xFFB8382F),
@@ -49,20 +51,16 @@ class _AnswerOptionState extends State<AnswerOption> {
     return Semantics(
       button: true,
       selected: widget.selected,
-      enabled: widget.enabled,
+      enabled: active,
       child: Material(
         color: edge,
         borderRadius: BorderRadius.circular(12),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: widget.enabled ? widget.onTap : null,
-          onTapDown: widget.enabled
-              ? (_) => setState(() => _pressed = true)
-              : null,
-          onTapUp: widget.enabled
-              ? (_) => setState(() => _pressed = false)
-              : null,
-          onTapCancel: () => setState(() => _pressed = false),
+          onTap: active ? widget.onTap : null,
+          onHighlightChanged: (value) => setState(() => _pressed = value),
+          borderRadius: BorderRadius.circular(12),
+          focusColor: AppTheme.actionPressed.withValues(alpha: .2),
           splashColor: AppTheme.actionOverlay.withValues(alpha: .35),
           overlayColor: WidgetStateProperty.resolveWith(
             (states) =>
@@ -72,7 +70,11 @@ class _AnswerOptionState extends State<AnswerOption> {
                 : null,
           ),
           child: Padding(
-            padding: EdgeInsets.only(bottom: _pressed ? 1 : 4),
+            // Keep the full hit target and surrounding answers stationary.
+            padding: EdgeInsets.only(
+              top: pressed ? 3 : 0,
+              bottom: pressed ? 1 : 4,
+            ),
             child: Ink(
               decoration: BoxDecoration(
                 color: color,
@@ -144,19 +146,37 @@ class _AnswerOptionState extends State<AnswerOption> {
 }
 
 @Preview(
-  name: 'Answer option · selected',
+  name: 'Answer option · selection',
   group: 'Lesson',
-  size: Size(360, 100),
+  size: Size(360, 176),
 )
-Widget answerOptionPreview() => wrapAppPreview(
-  Scaffold(
-    body: Padding(
-      padding: const EdgeInsets.all(16),
-      child: AnswerOption(label: 'Guten Morgen', onTap: () {}, selected: true),
+Widget answerOptionPreview() {
+  var selected = 0;
+  return wrapAppPreview(
+    Scaffold(
+      body: StatefulBuilder(
+        builder: (context, setState) => Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            spacing: 8,
+            children: [
+              for (final (index, label) in [
+                'Guten Morgen',
+                'Guten Abend',
+              ].indexed)
+                AnswerOption(
+                  label: label,
+                  selected: selected == index,
+                  onTap: () => setState(() => selected = index),
+                ),
+            ],
+          ),
+        ),
+      ),
     ),
-  ),
-  locale: const Locale('en'),
-);
+    locale: const Locale('en'),
+  );
+}
 
 @Preview(name: 'Answer option · correct', group: 'Lesson', size: Size(360, 100))
 Widget answerOptionCorrectPreview() => wrapAppPreview(
