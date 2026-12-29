@@ -1,7 +1,7 @@
 part of 'home_screen.dart';
 
 const _checkIcon = IconData(0xe182, fontFamily: 'PhosphorRegular');
-const _lockIcon = IconData(0xe308, fontFamily: 'PhosphorRegular');
+const _lockIcon = IconData(0xe2fa, fontFamily: 'PhosphorRegular');
 const _playIcon = IconData(0xe3d0, fontFamily: 'PhosphorRegular');
 const _replayIcon = IconData(0xe038, fontFamily: 'PhosphorRegular');
 
