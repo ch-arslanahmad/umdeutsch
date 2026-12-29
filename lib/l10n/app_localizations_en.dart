@@ -330,6 +330,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Listen and choose the greeting you hear.';
 
   @override
+  String get lessonListeningOrder => 'Listen to the order';
+
+  @override
+  String get lessonTapLabel => 'Tap';
+
+  @override
   String get lessonWordBankPrompt =>
       'Build the formal question: “How are you?”';
 
@@ -389,12 +395,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lessonXpEarnedLabel => 'XP earned';
-
-  @override
-  String get lessonTapToListen => 'Tap to listen';
-
-  @override
-  String get lessonAudioPlayed => 'Audio played · tap to replay';
 
   @override
   String get lessonCompleteTitle => 'Lesson complete!';
