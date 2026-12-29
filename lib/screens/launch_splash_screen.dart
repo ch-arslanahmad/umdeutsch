@@ -1,3 +1,4 @@
+import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -7,7 +8,7 @@ import 'package:umdeutsch/preview_app.dart';
 class LaunchSplashScreen extends StatelessWidget {
   const LaunchSplashScreen({super.key});
 
-  static const _sunshine = Color(0xFFFFE27B);
+  static const _sunshine = AppTheme.brandSunshine;
 
   @override
   Widget build(BuildContext context) {
@@ -39,10 +40,10 @@ class LaunchSplashScreen extends StatelessWidget {
                 Text(
                   tip,
                   style: const TextStyle(
-                    fontFamily: 'Atkinson Hyperlegible Next',
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 14,
                     height: 20 / 14,
-                    color: Color(0xFF124C42),
+                    color: AppTheme.actionLink,
                   ),
                   textAlign: TextAlign.center,
                 ),

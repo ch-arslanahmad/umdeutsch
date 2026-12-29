@@ -1,25 +1,9 @@
 part of 'home_screen.dart';
 
-const _checkIcon = IconData(
-  0xe182,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'umdeutsch',
-);
-const _lockIcon = IconData(
-  0xe2fa,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'umdeutsch',
-);
-const _playIcon = IconData(
-  0xe3d0,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'umdeutsch',
-);
-const _replayIcon = IconData(
-  0xe038,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'umdeutsch',
-);
+const _checkIcon = IconData(0xe182, fontFamily: 'PhosphorRegular');
+const _lockIcon = IconData(0xe2fa, fontFamily: 'PhosphorRegular');
+const _playIcon = IconData(0xe3d0, fontFamily: 'PhosphorRegular');
+const _replayIcon = IconData(0xe038, fontFamily: 'PhosphorRegular');
 
 class _HomeRoadmap extends StatelessWidget {
   const _HomeRoadmap({
@@ -257,11 +241,8 @@ class _CurrentLessonCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             title,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontFamily: 'Manrope',
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              height: 28 / 22,
+            style: AppTheme.sectionHeadingStyle.copyWith(
+              color: AppTheme.textPrimary,
             ),
           ),
           const SizedBox(height: 4),
@@ -317,7 +298,7 @@ class _FinishedOrLockedLesson extends StatelessWidget {
                 Text(
                   title,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontFamily: 'Manrope',
+                    fontFamily: AppTheme.headingFont,
                     fontWeight: FontWeight.w700,
                     color: isCompleted
                         ? AppTheme.textPrimary
@@ -379,11 +360,8 @@ class _CourseCompleteMessage extends StatelessWidget {
         children: [
           Text(
             strings.homeCourseCompleteTitle,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontFamily: 'Manrope',
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              height: 24 / 18,
+            style: AppTheme.cardHeadingStyle.copyWith(
+              color: AppTheme.textPrimary,
             ),
           ),
           const SizedBox(height: 4),
