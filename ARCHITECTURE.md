@@ -18,7 +18,7 @@ Keep the learning engine independent of Flutter widgets, audio and persistence s
 | Preferences repository | Display name, welcome completion, locale, one-time immersion flag and next switch-back confirmation variant | Across launches |
 | Audio service | Current utterance, readiness, playback status and cancellation | One active playback at a time |
 
-Use local widget state for ephemeral presentation. Expose observable learner and session state to dependent screens without coupling their domain rules to a specific state library. Persistence is a separate responsibility. The setup includes `shared_preferences` for lightweight local preferences; learner-progress storage remains a separate implementation decision.
+Use local widget state for ephemeral presentation. Expose observable learner and session state to dependent screens without coupling their domain rules to a specific state library. Persistence is a separate responsibility. LearnerProgress serializes shared_preferences writes to one versioned JSON record containing sessions, completed lessons, XP awards, learned vocabulary, activity dates, locale and pending notices. This keeps completion and its awards consistent across retries and restarts. LearnerPreferences and LearnerStreak use that same record; display name and welcome completion remain lightweight preferences.
 
 ## Launch and navigation
 

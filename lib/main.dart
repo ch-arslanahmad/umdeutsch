@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:umdeutsch/core/widgets/page_recovery_view.dart';
 import 'package:umdeutsch/data/learner_preferences.dart';
-import 'package:umdeutsch/data/learner_progress.dart';
+import 'package:umdeutsch/core/widgets/app_button.dart';
 import 'package:umdeutsch/data/learner_streak.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
 import 'package:umdeutsch/lesson/lesson_question.dart';
@@ -31,37 +31,68 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  final LessonRepository _lessonRepository =
-      SharedPreferencesLessonRepository();
-  final LearnerProgress _learnerProgress = LearnerProgress();
-  final LearnerStreak _learnerStreak = LearnerStreak();
+  late final _progress = widget.preferences.progress;
+  late final _lessonRepository = SharedPreferencesLessonRepository(
+    progress: _progress,
+  );
+  late final _learnerStreak = LearnerStreak(progress: _progress);
+  bool _navigating = false;
   late Future<_LaunchDestination> _launchDestination = _resolveInitialScreen();
 
   Future<_LaunchDestination> _resolveInitialScreen() async {
-    final localeCode = await widget.preferences.getLocale();
-    final hasCompletedWelcome = await widget.preferences.hasCompletedWelcome();
-    if (!hasCompletedWelcome) return const _LaunchDestination.welcome();
-
-    final courseState = await _restoreCourseState();
-    final completedLessonIds = await _lessonRepository.completedLessonIds();
-    final resumeLessonId = courseState.lessons
-        .where((lesson) => !completedLessonIds.contains(lesson.id))
-        .map((lesson) => lesson.id)
-        .firstOrNull;
-
-    final displayName = await widget.preferences.getDisplayName();
-    final streakCount = await _learnerStreak.currentCount();
-    final experiencePoints = await _lessonRepository.totalXp();
-    final learnedWordCount =
-        (await _learnerProgress.getLearnedVocabularyIds()).length;
+    if (!await widget.preferences.hasCompletedWelcome()) {
+      return const _LaunchDestination.welcome();
+    }
+    final record = await _progress.read();
+    const initial = HomeCourseState.zeroProgress();
+    final current = initial.lessons
+        .where((l) => !record.completed.contains(l.id))
+        .firstOrNull
+        ?.id;
+    final course = HomeCourseState(
+      lessons: [
+        for (final lesson in initial.lessons)
+          HomeLessonState(
+            id: lesson.id,
+            status: record.completed.contains(lesson.id)
+                ? HomeLessonStatus.completed
+                : lesson.id == current
+                ? HomeLessonStatus.current
+                : HomeLessonStatus.locked,
+          ),
+      ],
+    );
+    // A damaged draft belongs to lesson recovery, not the launch screen.
+    var hasProgress = false;
+    if (current != null) {
+      try {
+        hasProgress =
+            (await _lessonRepository.loadSession(
+              current,
+              LessonCatalog.find(current)!.questions,
+            ))?.hasProgress ==
+            true;
+      } catch (_) {
+        hasProgress = record.sessions.containsKey(current);
+      }
+    }
+    final unfinishedResult = record.sessions.entries
+        .where(
+          (entry) => entry.value is Map && entry.value['phase'] == 'complete',
+        )
+        .firstOrNull
+        ?.key;
     return _LaunchDestination.home(
-      displayName ?? '',
-      localeCode,
-      courseState,
-      resumeLessonId,
-      streakCount,
-      experiencePoints,
-      learnedWordCount,
+      await widget.preferences.getDisplayName() ?? '',
+      record.locale,
+      course,
+      hasProgress ? current : null,
+      LearnerStreak.countForDates(record.dates, DateTime.now()),
+      record.totalXp,
+      record.vocabulary.length,
+      record.receipt?['lesson'] ?? unfinishedResult,
+      record.celebration,
+      record.notice,
     );
   }
 
@@ -72,54 +103,122 @@ class _MyAppState extends State<MyApp> {
     });
   }
 
-  // restore the course state from the learner's progress stored in SharedPreferences
-  Future<HomeCourseState> _restoreCourseState() async {
-    final completed = await _learnerProgress.getCompletedLessonsIds();
-    const initial = HomeCourseState.zeroProgress();
-    final lessonIds = initial.lessons.map((l) => l.id).toList();
-    final current = _learnerProgress.getCurrentLessonId(lessonIds, completed);
-
-    return HomeCourseState(
-      lessons: lessonIds.map((id) {
-        final status = completed.contains(id)
-            ? HomeLessonStatus.completed
-            : id == current
-            ? HomeLessonStatus.current
-            : HomeLessonStatus.locked;
-        return HomeLessonState(id: id, status: status);
-      }).toList(),
-    );
+  Future<void> _openLesson(BuildContext context, String lessonId) async {
+    if (_navigating) return;
+    _navigating = true;
+    try {
+      await Navigator.of(context).push<LessonResult?>(
+        lessonRoute(
+          lessonId: lessonId,
+          repository: _lessonRepository,
+          onClose: () => Navigator.of(context).pop(),
+          onComplete: (result) => Navigator.of(context).pop(result),
+        ),
+      );
+    } finally {
+      _navigating = false;
+      if (mounted) _retryLaunch();
+    }
   }
 
-  Future<void> _openLesson(BuildContext context, String lessonId) async {
-    final result = await Navigator.of(context).push<LessonResult?>(
-      lessonRoute(
-        lessonId: lessonId,
-        onClose: () => Navigator.of(context).pop(),
-        onComplete: (result) => Navigator.of(context).pop(result),
-        onActivityQualified: _learnerStreak.recordQualifyingActivity,
-      ),
-    );
-    if (result == null) {
-      if (!mounted) return;
-      setState(() => _launchDestination = _resolveInitialScreen());
+  Future<void> _continuePending(
+    BuildContext context,
+    _LaunchDestination destination,
+  ) async {
+    if (!context.mounted || _navigating || !ModalRoute.of(context)!.isCurrent) {
       return;
     }
-
-    await _lessonRepository.completeLesson(result);
-    await _learnerProgress.markLessonCompleted(result.lessonId);
-    if (result.eligibleScoredCount > 0) {
-      await _learnerStreak.recordQualifyingActivity();
-      final vocabulary =
-          LessonCatalog.find(result.lessonId)?.vocabulary ?? const [];
-      await _learnerProgress.markVocabularyLearned(
-        vocabulary.map((word) => word.id),
-      );
+    if (destination.resultLesson case final id?) {
+      await _openLesson(context, id);
+      return;
     }
-    if (!mounted) return;
-    setState(() {
-      _launchDestination = _resolveInitialScreen();
-    });
+    _navigating = true;
+    try {
+      if (destination.celebration case final date?) {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (context) => StreakScreen(
+              streak: _learnerStreak,
+              todayOverride: DateTime.parse(date),
+              onDone: () => Navigator.pop(context),
+            ),
+          ),
+        );
+        await _progress.update((record) {
+          if (record.celebration == date) record.celebration = null;
+        });
+      } else if (destination.notice) {
+        final strings = AppLocalizations.of(context)!;
+        final acknowledged = await showModalBottomSheet<bool>(
+          context: context,
+          useSafeArea: true,
+          isScrollControlled: true,
+          isDismissible: false,
+          enableDrag: false,
+          showDragHandle: true,
+          builder: (context) => PopScope(
+            canPop: false,
+            child: SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      strings.lessonImmersionCount,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                    Text(
+                      strings.lessonImmersionTitle,
+                      style: Theme.of(context).textTheme.headlineLarge,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      strings.lessonImmersionBody,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppTheme.actionSecondaryHover,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(strings.lessonImmersionPath),
+                          const SizedBox(height: 8),
+                          Text(
+                            strings.lessonImmersionSteps,
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    AppButton(
+                      buttonText: strings.lessonImmersionContinue,
+                      onPressed: () => Navigator.pop(context, true),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        if (acknowledged == true) {
+          await _progress.update((record) => record.notice = false);
+        }
+      }
+      if (mounted) _retryLaunch();
+    } catch (error, stack) {
+      if (mounted) {
+        setState(() => _launchDestination = Future.error(error, stack));
+      }
+    } finally {
+      _navigating = false;
+    }
   }
 
   @override
@@ -138,7 +237,8 @@ class _MyAppState extends State<MyApp> {
             builder: (context) {
               // function on how to build the UI based on the snapshot of the Future
               // snapshot gives the current state of the Future, which can be loading, done, or error
-              if (snapshot.connectionState != ConnectionState.done) {
+              if (snapshot.connectionState != ConnectionState.done &&
+                  !snapshot.hasData) {
                 return const LaunchSplashScreen();
               }
 
@@ -164,6 +264,14 @@ class _MyAppState extends State<MyApp> {
 
               final destination = snapshot.data!; // throw an error if null
               if (destination.displayName case final displayName?) {
+                if (snapshot.connectionState == ConnectionState.done &&
+                    (destination.resultLesson != null ||
+                        destination.celebration != null ||
+                        destination.notice)) {
+                  WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => _continuePending(context, destination),
+                  );
+                }
                 return HomeScreen(
                   displayName: displayName,
                   courseState: destination.courseState,
@@ -186,7 +294,10 @@ class _MyAppState extends State<MyApp> {
                 );
               }
               return WelcomeScreen(
-                onComplete: widget.preferences.completeWelcome,
+                onComplete: (name) async {
+                  await widget.preferences.completeWelcome(name);
+                  if (mounted) _retryLaunch();
+                },
               );
             },
           ),
@@ -211,7 +322,10 @@ class _LaunchDestination {
       resumeLessonId = null,
       streakCount = 0,
       experiencePoints = 0,
-      learnedWordCount = 0;
+      learnedWordCount = 0,
+      resultLesson = null,
+      celebration = null,
+      notice = false;
 
   const _LaunchDestination.home(
     this.displayName,
@@ -221,8 +335,13 @@ class _LaunchDestination {
     this.streakCount,
     this.experiencePoints,
     this.learnedWordCount,
+    this.resultLesson,
+    this.celebration,
+    this.notice,
   );
 
+  final String? resultLesson, celebration;
+  final bool notice;
   final int streakCount;
   final int experiencePoints;
   final int learnedWordCount;
