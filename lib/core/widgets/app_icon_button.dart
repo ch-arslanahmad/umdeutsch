@@ -39,7 +39,7 @@ class AppIconButton extends StatefulWidget {
     required this.onPressed,
     this.variant = AppIconButtonVariant.tactile, // default value
     this.pressedIcon,
-    this.playingChild,
+    this.playingIcon,
     this.isPlaying = false,
     this.iconSize = 24,
     this.isCircular = false,
@@ -50,7 +50,7 @@ class AppIconButton extends StatefulWidget {
 
   final IconData icon;
   final IconData? pressedIcon;
-  final Widget? playingChild;
+  final IconData? playingIcon;
   final bool isPlaying;
   final double iconSize;
   final String tooltip;
@@ -84,9 +84,14 @@ class _AppIconButtonState extends State<AppIconButton> {
     final foregroundColor = isActive
         ? (isTactile ? theme.colorScheme.onPrimary : theme.colorScheme.primary)
         : theme.colorScheme.onSurfaceVariant;
-    final iconChild = widget.isPlaying && widget.playingChild != null
-        ? widget.playingChild!
-        : Icon(icon, size: widget.iconSize, color: foregroundColor);
+    final displayedIcon = widget.isPlaying && widget.playingIcon != null
+        ? widget.playingIcon!
+        : icon;
+    final iconChild = Icon(
+      displayedIcon,
+      size: widget.iconSize,
+      color: foregroundColor,
+    );
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     final backgroundColor = isTactile
