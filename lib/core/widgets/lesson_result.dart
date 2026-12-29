@@ -180,36 +180,40 @@ class _ResultMetric extends StatelessWidget {
   );
 }
 
-@Preview(name: 'Lesson result · English', group: 'Lesson', size: Size(390, 844))
+@Preview(name: 'Lesson result · English', group: 'Lesson', size: Size(390, 640))
 Widget lessonResultEnglishPreview() => wrapAppPreview(
-  const LessonResult(
-    firstTryScore: 100,
-    xpEarned: 20,
-    scoreLabel: 'First-try score',
-    scoreDetail: '4 / 4 correct',
-    xpLabel: 'XP earned',
-    xpDetail: 'This lesson',
-    continueLabel: 'Continue',
-    heading: 'Lesson complete',
-    message: 'All answers correct.',
-    onContinue: _noop,
+  const Scaffold(
+    body: LessonResult(
+      firstTryScore: 100,
+      xpEarned: 20,
+      scoreLabel: 'First-try score',
+      scoreDetail: '4 / 4 correct',
+      xpLabel: 'XP earned',
+      xpDetail: 'This lesson',
+      continueLabel: 'Continue',
+      heading: 'Lesson complete',
+      message: 'All answers correct.',
+      onContinue: _noop,
+    ),
   ),
   locale: const Locale('en'),
 );
 
-@Preview(name: 'Lesson result · Deutsch', group: 'Lesson', size: Size(320, 844))
+@Preview(name: 'Lesson result · Deutsch', group: 'Lesson', size: Size(320, 640))
 Widget lessonResultGermanPreview() => wrapAppPreview(
-  const LessonResult(
-    firstTryScore: 80,
-    xpEarned: 10,
-    scoreLabel: 'Erster Versuch',
-    scoreDetail: '4 / 5 richtig',
-    xpLabel: 'XP erhalten',
-    xpDetail: 'Diese Lektion',
-    continueLabel: 'Weiter',
-    heading: 'Lektion abgeschlossen!',
-    message: 'Gut gemacht. Lerne weiter Deutsch.',
-    onContinue: _noop,
+  const Scaffold(
+    body: LessonResult(
+      firstTryScore: 80,
+      xpEarned: 10,
+      scoreLabel: 'Erster Versuch',
+      scoreDetail: '4 / 5 richtig',
+      xpLabel: 'XP erhalten',
+      xpDetail: 'Diese Lektion',
+      continueLabel: 'Weiter',
+      heading: 'Lektion abgeschlossen!',
+      message: 'Gut gemacht. Lerne weiter Deutsch.',
+      onContinue: _noop,
+    ),
   ),
   locale: const Locale('de'),
 );
