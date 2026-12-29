@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:umdeutsch/core/widgets/app_icon_button.dart';
-import 'package:umdeutsch/core/widgets/audio_waveform_icon.dart';
 import 'package:umdeutsch/preview_app.dart';
 
 const _speakerLow = IconData(
   0xe44c,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'umdeutsch',
+);
+const _speakerHigh = IconData(
+  0xe44a,
   fontFamily: 'PhosphorRegular',
   fontPackage: 'umdeutsch',
 );
@@ -80,10 +84,7 @@ class _VocabularyRowState extends State<VocabularyRow> {
           isCircular: true,
           iconSize: 28,
           isPlaying: _isPlaying,
-          playingChild: const AudioWaveformIcon(
-            color: Colors.white,
-            compact: true,
-          ),
+          playingIcon: _speakerHigh,
         ),
       ],
     ),
