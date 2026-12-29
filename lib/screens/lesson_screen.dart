@@ -180,7 +180,11 @@ class _LessonScreenState extends State<LessonScreen> {
       return;
     }
     final correct = _correct;
-    final almost = !correct && _almost(q, _answer);
+    final isAlmostRetry =
+        session.progress[q.id]?.firstAttempt?.outcome ==
+            LessonAttemptOutcome.almost &&
+        session.progress[q.id]!.attempts.length == 1;
+    final almost = !correct && !isAlmostRetry && _almost(q, _answer);
     setState(() {
       _feedbackVisible = true;
       _isCorrect = correct;
@@ -189,12 +193,17 @@ class _LessonScreenState extends State<LessonScreen> {
     if (session.phase == LessonSessionPhase.corrections) {
       return;
     }
-    final outcome = correct
-        ? LessonAttemptOutcome.correct
-        : almost
-        ? LessonAttemptOutcome.almost
-        : LessonAttemptOutcome.incorrect;
-    final updated = session.recordFirstAttempt(q.id, outcome, answer: _answer);
+    final updated = isAlmostRetry
+        ? session.resolveAlmost(q.id, resolved: correct, answer: _answer)
+        : session.recordFirstAttempt(
+            q.id,
+            correct
+                ? LessonAttemptOutcome.correct
+                : almost
+                ? LessonAttemptOutcome.almost
+                : LessonAttemptOutcome.incorrect,
+            answer: _answer,
+          );
     setState(() => _session = updated);
     await _save(updated);
   }
@@ -227,6 +236,18 @@ class _LessonScreenState extends State<LessonScreen> {
     });
     await _save(updated);
     await _finishIfComplete(updated);
+  }
+
+  void _retryAlmost() {
+    final session = _session;
+    final question = session?.currentQuestion;
+    if (session == null || question == null) return;
+    final draft = session.draftFor(question.id);
+    setState(() {
+      _feedbackVisible = false;
+      _isAlmost = false;
+      _restoreDraft(draft, question);
+    });
   }
 
   void _resetAnswer() {
@@ -420,12 +441,7 @@ class _LessonScreenState extends State<LessonScreen> {
                         ? l10n.lessonContinue
                         : l10n.lessonCheck,
                     onPressed: _feedbackVisible
-                        ? (_isAlmost
-                              ? () => setState(() {
-                                  _feedbackVisible = false;
-                                  _resetAnswer();
-                                })
-                              : _next)
+                        ? (_isAlmost ? _retryAlmost : _next)
                         : q.type == LessonQuestionType.teaching
                         ? _next
                         : (_answer.isEmpty ? null : _submit),
