@@ -941,11 +941,11 @@ class _LessonScreenState extends State<LessonScreen> {
           const SizedBox(height: 20),
           for (final item in vocabulary)
             VocabularyRow(
-              word:
-                  '${item.article == null ? '' : '${item.article} '}${item.german}',
+              word: item.displayWord,
+              onStop: _audioService.stop,
               meaning: item.english,
               onAudio: () async {
-                await _audioService.speak(item.german);
+                await _audioService.speak(item.displayWord);
               },
               audioLabel: l10n.lessonReplayAudio,
             ),
@@ -1072,6 +1072,7 @@ class _LessonScreenState extends State<LessonScreen> {
                         word.replaceAll(RegExp(r'[^\p{L}]', unicode: true), '');
                     return TranslationSheet(
                       word: canonical,
+                      onStop: _audioService.stop,
                       meaning: gloss,
                       onPlay: () async {
                         if (!_offline) await _audioService.speak(canonical);
