@@ -283,7 +283,8 @@ class ListeningPrompt extends StatelessWidget {
                         const SizedBox(width: 4),
                         Text(
                           tapLabel,
-                          style: Theme.of(context).textTheme.labelLarge,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(fontSize: 12, height: 18 / 12),
                         ),
                       ],
                     ),
@@ -326,9 +327,9 @@ class _SpeechWaveform extends StatelessWidget {
       children: [
         for (final height in const <double>[6, 12, 18, 10, 22, 14, 8, 16, 5])
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 1.5),
             child: Container(
-              width: 4,
+              width: 3,
               height: height,
               decoration: BoxDecoration(
                 color: color,
