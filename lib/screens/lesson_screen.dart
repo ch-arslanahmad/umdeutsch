@@ -61,7 +61,6 @@ class _LessonScreenState extends State<LessonScreen> {
   bool _isAudioPlaying = false;
   bool _completionSent = false;
   bool _showTeachingDetails = false;
-  final Set<String> _revealedWordIds = {};
   late final LessonAudioService _audioService = LessonAudioService();
 
   @override
@@ -750,72 +749,14 @@ class _LessonScreenState extends State<LessonScreen> {
               );
             }
             final item = vocabulary;
-            return Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TappableWord(
-                  label: word,
-                  selected: _revealedWordIds.contains(item.id),
-                  onTap: () {
-                    if (!_revealedWordIds.add(item.id)) {
-                      _showWordDetails(item, language);
-                    } else {
-                      setState(() {});
-                    }
-                  },
-                ),
-                if (_revealedWordIds.contains(item.id))
-                  Padding(
-                    padding: const EdgeInsets.only(left: 2),
-                    child: Text(
-                      language == 'de' ? item.german : item.english,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: AppTheme.textSecondary),
-                    ),
-                  ),
-              ],
+            return TappableWord(
+              label: word,
+              tooltip: language == 'de' ? item.german : item.english,
             );
           },
         ),
       ],
     ];
-  }
-
-  Future<void> _showWordDetails(LessonVocabulary item, String language) async {
-    final l10n = AppLocalizations.of(context)!;
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${item.article == null ? '' : '${item.article} '}${item.german}',
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                language == 'de' ? item.german : item.english,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerRight,
-                child: IconButton.filled(
-                  onPressed: () => _audioService.speak(item.german),
-                  tooltip: l10n.lessonReplayAudio,
-                  icon: const Icon(Icons.volume_up_outlined),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 
