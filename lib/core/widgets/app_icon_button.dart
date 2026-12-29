@@ -39,6 +39,8 @@ class AppIconButton extends StatefulWidget {
     required this.onPressed,
     this.variant = AppIconButtonVariant.tactile, // default value
     this.pressedIcon,
+    this.playingChild,
+    this.isPlaying = false,
     this.iconSize = 24,
     this.isCircular = false,
     this.outlined = false,
@@ -48,6 +50,8 @@ class AppIconButton extends StatefulWidget {
 
   final IconData icon;
   final IconData? pressedIcon;
+  final Widget? playingChild;
+  final bool isPlaying;
   final double iconSize;
   final String tooltip;
   final VoidCallback? onPressed;
@@ -80,6 +84,9 @@ class _AppIconButtonState extends State<AppIconButton> {
     final foregroundColor = isActive
         ? (isTactile ? theme.colorScheme.onPrimary : theme.colorScheme.primary)
         : theme.colorScheme.onSurfaceVariant;
+    final iconChild = widget.isPlaying && widget.playingChild != null
+        ? widget.playingChild!
+        : Icon(icon, size: widget.iconSize, color: foregroundColor);
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     final backgroundColor = isTactile
@@ -163,19 +170,22 @@ class _AppIconButtonState extends State<AppIconButton> {
                             switchInCurve: Curves.easeOut,
                             switchOutCurve: Curves.easeIn,
                             transitionBuilder: (child, animation) {
-                              return ScaleTransition(
-                                scale: Tween<double>(
-                                  begin: 0.8,
-                                  end: 1,
-                                ).animate(animation),
-                                child: child,
+                              return FadeTransition(
+                                opacity: animation,
+                                child: ScaleTransition(
+                                  scale: Tween<double>(
+                                    begin: 0.85,
+                                    end: 1,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
                               );
                             },
-                            child: Icon(
-                              icon,
-                              key: ValueKey(icon.codePoint),
-                              size: widget.iconSize,
-                              color: foregroundColor,
+                            child: KeyedSubtree(
+                              key: ValueKey(
+                                widget.isPlaying ? 'playing' : icon.codePoint,
+                              ),
+                              child: iconChild,
                             ),
                           ),
                   ),
