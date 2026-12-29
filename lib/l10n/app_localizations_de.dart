@@ -179,6 +179,74 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String streakTitle(Object count) {
+    return '$count Tage in Folge';
+  }
+
+  @override
+  String get streakCurrent => 'Aktuelle Serie';
+
+  @override
+  String streakDuration(num count) {
+    return '$count Tage';
+  }
+
+  @override
+  String get streakStart => 'Starte deine Serie';
+
+  @override
+  String streakDescription(Object count) {
+    return 'Du hast an $count Tagen hintereinander geübt.';
+  }
+
+  @override
+  String get streakStartDescription =>
+      'Lerne heute, um deine Serie zu beginnen.';
+
+  @override
+  String get streakFirstDescription =>
+      'Dein erster Tag zählt. Komm morgen wieder, dann sind es zwei.';
+
+  @override
+  String get streakThisWeek => 'Diese Woche';
+
+  @override
+  String get streakDone => 'Erledigt';
+
+  @override
+  String get streakMissed => 'Verpasst';
+
+  @override
+  String get streakLater => 'Später';
+
+  @override
+  String get streakToday => 'Heute';
+
+  @override
+  String get streakLoading => 'Aktivität wird geladen';
+
+  @override
+  String get dataWordsLearned => 'Gelernte Wörter';
+
+  @override
+  String get lessonFeedbackCorrectTitle => 'Richtig!';
+
+  @override
+  String get lessonFeedbackIncorrectTitle => 'Noch nicht ganz';
+
+  @override
+  String get lessonFeedbackAlmostTitle => 'Fast';
+
+  @override
+  String get lessonVocabGrammarTitle => 'Nützliche Wörter und Grammatik';
+
+  @override
+  String get lessonReadDialogue => 'Lies den Dialog.';
+
+  @override
+  String get lessonChooseAnswer => 'Wähle eine Antwort.';
+
+  @override
   String get launchTip => 'Lerne den Artikel mit jedem Nomen.';
 
   @override
@@ -283,17 +351,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lessonYourSentence => 'Dein Satz';
 
   @override
+  String get lessonWordBankLabel => 'Wortbank';
+
+  @override
   String get lessonWordBankEmpty =>
       'Tippe auf Wörter, um deine Antwort zu bilden';
 
   @override
   String get lessonWordBankClear => 'Satz leeren';
-
-  @override
-  String get lessonMoveLeft => 'Nach links verschieben';
-
-  @override
-  String get lessonMoveRight => 'Nach rechts verschieben';
 
   @override
   String get lessonReplayAudio => 'Audio abspielen';
