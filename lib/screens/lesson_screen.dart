@@ -973,6 +973,7 @@ class _LessonScreenState extends State<LessonScreen> {
         if (content != null && content.dialogue.isNotEmpty)
           LessonPassage(
             title: content.id == 'cafe' ? 'Im Café' : l10n.lessonDialogue,
+            onStop: _audioService.stop,
             onAudio: () => _audioService.speak(
               content.dialogue.map((line) => line.text.de).join(' '),
             ),
