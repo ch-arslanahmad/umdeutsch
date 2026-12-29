@@ -429,17 +429,19 @@ class _LessonScreenState extends State<LessonScreen> {
             Expanded(
               child: complete && result != null
                   ? result_ui.LessonResult(
-                      firstTryScore: result.percentage ?? 0,
+                      firstTryScore: result.percentage,
                       xpEarned: result.xp,
                       scoreLabel: l10n.lessonFirstTryScore,
+                      scoreDetail: l10n.lessonResultScoreDetail(
+                        result.firstTryCorrectCount,
+                        result.eligibleScoredCount,
+                      ),
                       xpLabel: l10n.lessonXpEarnedLabel,
+                      xpDetail: l10n.lessonResultXpDetail,
                       continueLabel: l10n.lessonDone,
                       heading: l10n.lessonCompleteTitle,
                       message: l10n.lessonResultMessage,
                       onContinue: _completeResult,
-                      wasCorrected: session.progress.values.any(
-                        (item) => item.attempts.length > 1,
-                      ),
                     )
                   : SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
