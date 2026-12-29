@@ -555,8 +555,10 @@ Widget listeningPromptEnglishPreview() => wrapAppPreview(
   group: 'Components',
   size: Size(320, 242),
 )
-Widget listeningPromptGermanPreview() =>
-    wrapAppPreview(_listeningPreview(german: true), locale: const Locale('de'));
+Widget listeningPromptGermanPreview() => wrapAppPreview(
+  Scaffold(body: _listeningPreview(german: true)),
+  locale: const Locale('de'),
+);
 
 Widget _listeningPreview({required bool german}) => Padding(
   padding: const EdgeInsets.all(20),
