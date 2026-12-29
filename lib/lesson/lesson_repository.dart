@@ -250,6 +250,7 @@ class SharedPreferencesLessonRepository implements LessonRepository {
   @override
   Future<void> acknowledge(LessonResult result) => _store.update((record) {
     if (record.receipt?['session'] != result.sessionId) return;
+    record.missedQuestionIds.addAll(result.missedQuestionIds);
     record.sessions.remove(result.lessonId);
     record.receipt = null;
     record.celebration = record.pendingDate;

@@ -79,6 +79,7 @@ class LessonResult {
     required this.firstTryCorrectCount,
     required this.skippedCount,
     required this.xp,
+    required this.missedQuestionIds,
   });
 
   final String lessonId;
@@ -87,6 +88,7 @@ class LessonResult {
   final int firstTryCorrectCount;
   final int skippedCount;
   final int xp;
+  final Set<String> missedQuestionIds;
 
   double? get accuracy => eligibleScoredCount == 0
       ? null

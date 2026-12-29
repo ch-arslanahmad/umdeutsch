@@ -70,6 +70,9 @@ class LearnerRecord {
       awards = Map<String, int>.from(json['awards']),
       legacyXp = json['legacyXp'] ?? 0,
       vocabulary = Set<String>.from(json['vocabulary']),
+      missedQuestionIds = Set<String>.from(
+        json['missedQuestionIds'] ?? const [],
+      ),
       dates = Set<String>.from(json['dates']),
       sessions = Map<String, dynamic>.from(json['sessions']),
       locale = json['locale'],
@@ -79,6 +82,7 @@ class LearnerRecord {
       celebration = json['celebration'],
       receipt = json['receipt'];
 
+  final Set<String> missedQuestionIds;
   final Set<String> completed, vocabulary, dates;
   final Map<String, int> awards;
   final Map<String, dynamic> sessions;
@@ -95,6 +99,7 @@ class LearnerRecord {
     'awards': awards,
     'legacyXp': legacyXp,
     'vocabulary': vocabulary.toList(),
+    'missedQuestionIds': missedQuestionIds.toList(),
     'dates': dates.toList(),
     'sessions': sessions,
     'locale': locale,

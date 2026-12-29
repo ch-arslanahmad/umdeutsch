@@ -220,7 +220,8 @@ class LessonSession {
   LessonSession complete({required int xp}) {
     if (phase == LessonSessionPhase.complete && result != null) return this;
     if (phase != LessonSessionPhase.complete) return this;
-    final scored = <LessonQuestionAttempt>[];
+    final missed = <String>{};
+    var correct = 0;
     var skipped = 0;
     for (final q in questions) {
       final p = progress[q.id];
@@ -228,20 +229,23 @@ class LessonSession {
       if (p.attempts.any((a) => a.outcome == LessonAttemptOutcome.skipped)) {
         skipped++;
       } else {
-        scored.add(p.firstAttempt!);
+        if (p.firstAttempt!.outcome == LessonAttemptOutcome.correct) {
+          correct++;
+        } else {
+          missed.add(q.id);
+        }
       }
     }
-    final correct = scored
-        .where((a) => a.outcome == LessonAttemptOutcome.correct)
-        .length;
+    final scored = correct + missed.length;
     return _copy(
       result: LessonResult(
         lessonId: lessonId,
         sessionId: sessionId,
-        eligibleScoredCount: scored.length,
+        eligibleScoredCount: scored,
+        missedQuestionIds: Set.unmodifiable(missed),
         firstTryCorrectCount: correct,
         skippedCount: skipped,
-        xp: scored.isEmpty ? 0 : xp,
+        xp: scored == 0 ? 0 : xp,
       ),
     );
   }
