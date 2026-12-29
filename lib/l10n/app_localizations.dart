@@ -809,6 +809,18 @@ abstract class AppLocalizations {
   /// **'Great work. Keep building your German.'**
   String get lessonResultMessage;
 
+  /// No description provided for @lessonResultXpDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'This lesson'**
+  String get lessonResultXpDetail;
+
+  /// No description provided for @lessonResultScoreDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} / {total} correct'**
+  String lessonResultScoreDetail(int correct, int total);
+
   /// No description provided for @lessonXpEarned.
   ///
   /// In en, this message translates to:

@@ -403,6 +403,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lessonResultMessage => 'Gut gemacht. Lerne weiter Deutsch.';
 
   @override
+  String get lessonResultXpDetail => 'Diese Lektion';
+
+  @override
+  String lessonResultScoreDetail(int correct, int total) {
+    return '$correct / $total richtig';
+  }
+
+  @override
   String lessonXpEarned(int count) {
     return '+$count XP';
   }
