@@ -330,6 +330,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lessonListeningPrompt => 'Höre zu und wähle die Begrüßung aus.';
 
   @override
+  String get lessonListeningOrder => 'Höre dir die Reihenfolge an';
+
+  @override
+  String get lessonTapLabel => 'Tippen';
+
+  @override
   String get lessonWordBankPrompt => 'Bilde die formelle Frage: „How are you?“';
 
   @override
@@ -389,12 +395,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lessonXpEarnedLabel => 'XP erhalten';
-
-  @override
-  String get lessonTapToListen => 'Zum Anhören tippen';
-
-  @override
-  String get lessonAudioPlayed => 'Audio abgespielt · zum Wiederholen tippen';
 
   @override
   String get lessonCompleteTitle => 'Lektion abgeschlossen!';
