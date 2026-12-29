@@ -545,6 +545,186 @@ abstract class AppLocalizations {
   /// **'Learner'**
   String get genericLearner;
 
+  /// No description provided for @lessonLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this lesson?'**
+  String get lessonLeaveTitle;
+
+  /// No description provided for @lessonLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is saved. You can pick up where you left off.'**
+  String get lessonLeaveBody;
+
+  /// No description provided for @lessonKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep learning'**
+  String get lessonKeep;
+
+  /// No description provided for @lessonLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave lesson'**
+  String get lessonLeave;
+
+  /// No description provided for @lessonLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your lesson ready'**
+  String get lessonLoading;
+
+  /// No description provided for @lessonLearn.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get lessonLearn;
+
+  /// No description provided for @lessonLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load the lesson'**
+  String get lessonLoadError;
+
+  /// No description provided for @lessonLoadRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try opening the lesson again.'**
+  String get lessonLoadRetry;
+
+  /// No description provided for @lessonSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save your progress'**
+  String get lessonSaveError;
+
+  /// No description provided for @lessonSaveRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again before leaving this lesson.'**
+  String get lessonSaveRetry;
+
+  /// No description provided for @lessonSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One listening task was skipped and not scored.} other{{count} listening tasks were skipped and not scored.}}'**
+  String lessonSkipped(num count);
+
+  /// No description provided for @lessonRepaired.
+  ///
+  /// In en, this message translates to:
+  /// **'All missed answers corrected. Keep practising to build confidence.'**
+  String get lessonRepaired;
+
+  /// No description provided for @lessonProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson progress'**
+  String get lessonProgress;
+
+  /// No description provided for @lessonFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix mistakes'**
+  String get lessonFix;
+
+  /// No description provided for @lessonAssess.
+  ///
+  /// In en, this message translates to:
+  /// **'Start assessment'**
+  String get lessonAssess;
+
+  /// No description provided for @lessonDialogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Dialogue'**
+  String get lessonDialogue;
+
+  /// No description provided for @lessonWordMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Word meaning'**
+  String get lessonWordMeaning;
+
+  /// No description provided for @lessonEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get lessonEnglish;
+
+  /// No description provided for @lessonArticle.
+  ///
+  /// In en, this message translates to:
+  /// **'Article'**
+  String get lessonArticle;
+
+  /// No description provided for @lessonNoun.
+  ///
+  /// In en, this message translates to:
+  /// **'Word'**
+  String get lessonNoun;
+
+  /// No description provided for @lessonChooseBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the article and the word.'**
+  String get lessonChooseBoth;
+
+  /// No description provided for @lessonArticleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the article before {noun}.'**
+  String lessonArticleHint(Object noun);
+
+  /// No description provided for @lessonSpellingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling. One letter may be missing or different.'**
+  String get lessonSpellingHint;
+
+  /// No description provided for @lessonStopAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop audio'**
+  String get lessonStopAudio;
+
+  /// No description provided for @lessonImmersionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'3 LEKTIONEN ABGESCHLOSSEN'**
+  String get lessonImmersionCount;
+
+  /// No description provided for @lessonImmersionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jetzt auf Deutsch!'**
+  String get lessonImmersionTitle;
+
+  /// No description provided for @lessonImmersionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your app is now in German so you can practise as you go.'**
+  String get lessonImmersionBody;
+
+  /// No description provided for @lessonImmersionPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Change back anytime: tap the mascot, then follow the language path.'**
+  String get lessonImmersionPath;
+
+  /// No description provided for @lessonImmersionSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Profil › Einstellungen › Sprache'**
+  String get lessonImmersionSteps;
+
+  /// No description provided for @lessonImmersionContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Weiter auf Deutsch'**
+  String get lessonImmersionContinue;
+
   /// No description provided for @lessonClose.
   ///
   /// In en, this message translates to:

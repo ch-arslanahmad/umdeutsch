@@ -272,6 +272,112 @@ class AppLocalizationsDe extends AppLocalizations {
   String get genericLearner => 'Lernende';
 
   @override
+  String get lessonLeaveTitle => 'Lektion verlassen?';
+
+  @override
+  String get lessonLeaveBody =>
+      'Dein Fortschritt wird gespeichert. Du kannst hier weitermachen.';
+
+  @override
+  String get lessonKeep => 'Weiterlernen';
+
+  @override
+  String get lessonLeave => 'Lektion verlassen';
+
+  @override
+  String get lessonLoading => 'Deine Lektion wird vorbereitet';
+
+  @override
+  String get lessonLearn => 'Lernen';
+
+  @override
+  String get lessonLoadError => 'Lektion konnte nicht geladen werden';
+
+  @override
+  String get lessonLoadRetry => 'Öffne die Lektion erneut.';
+
+  @override
+  String get lessonSaveError => 'Fortschritt konnte nicht gespeichert werden';
+
+  @override
+  String get lessonSaveRetry =>
+      'Versuche es erneut, bevor du die Lektion verlässt.';
+
+  @override
+  String lessonSkipped(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Höraufgaben wurden übersprungen und nicht gewertet.',
+      one: 'Eine Höraufgabe wurde übersprungen und nicht gewertet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lessonRepaired =>
+      'Alle Fehler korrigiert. Übe weiter, um sicherer zu werden.';
+
+  @override
+  String get lessonProgress => 'Lektionsfortschritt';
+
+  @override
+  String get lessonFix => 'Fehler korrigieren';
+
+  @override
+  String get lessonAssess => 'Aufgaben starten';
+
+  @override
+  String get lessonDialogue => 'Dialog';
+
+  @override
+  String get lessonWordMeaning => 'Wortbedeutung';
+
+  @override
+  String get lessonEnglish => 'Englisch';
+
+  @override
+  String get lessonArticle => 'Artikel';
+
+  @override
+  String get lessonNoun => 'Wort';
+
+  @override
+  String get lessonChooseBoth => 'Wähle den Artikel und das Wort.';
+
+  @override
+  String lessonArticleHint(Object noun) {
+    return 'Prüfe den Artikel vor „$noun“.';
+  }
+
+  @override
+  String get lessonSpellingHint =>
+      'Prüfe die Schreibweise. Ein Buchstabe fehlt oder ist anders.';
+
+  @override
+  String get lessonStopAudio => 'Wiedergabe stoppen';
+
+  @override
+  String get lessonImmersionCount => '3 LEKTIONEN ABGESCHLOSSEN';
+
+  @override
+  String get lessonImmersionTitle => 'Jetzt auf Deutsch!';
+
+  @override
+  String get lessonImmersionBody =>
+      'Your app is now in German so you can practise as you go.';
+
+  @override
+  String get lessonImmersionPath =>
+      'Change back anytime: tap the mascot, then follow the language path.';
+
+  @override
+  String get lessonImmersionSteps => 'Profil › Einstellungen › Sprache';
+
+  @override
+  String get lessonImmersionContinue => 'Weiter auf Deutsch';
+
+  @override
   String get lessonClose => 'Lektion schließen';
 
   @override

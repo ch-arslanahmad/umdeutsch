@@ -92,7 +92,9 @@ class LessonResult extends StatelessWidget {
                               value: '+$xpEarned',
                               label: xpLabel,
                               detail: xpDetail,
-                              backgroundColor: AppTheme.accentReward,
+                              backgroundColor: xpEarned > 0 && xpEarned < 10
+                                  ? AppTheme.feedbackWarning
+                                  : AppTheme.accentReward,
                               textColor: AppTheme.textPrimary,
                               labelColor: AppTheme.textPrimary,
                             ),
