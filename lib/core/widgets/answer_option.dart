@@ -34,8 +34,8 @@ class _AnswerOptionState extends State<AnswerOption> {
     final active = widget.enabled && widget.onTap != null && !checked;
     final pressed = active && _pressed;
     final color = switch (widget.result) {
-      AnswerOptionResult.correct => const Color(0xFF187443),
-      AnswerOptionResult.incorrect => const Color(0xFFB8382F),
+      AnswerOptionResult.correct => AppTheme.feedbackSuccess,
+      AnswerOptionResult.incorrect => AppTheme.feedbackError,
       AnswerOptionResult.none =>
         widget.selected ? AppTheme.accentReward : Colors.white,
     };

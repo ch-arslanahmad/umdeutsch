@@ -25,12 +25,12 @@ class ExerciseFeedback extends StatelessWidget {
   Widget build(BuildContext context) {
     final (tint, foreground) = switch (state) {
       ExerciseFeedbackState.correct => (
-        const Color(0xFF187443),
-        const Color(0xFF187443),
+        AppTheme.feedbackSuccess,
+        AppTheme.feedbackSuccess,
       ),
       ExerciseFeedbackState.incorrect => (
-        const Color(0xFFB8382F),
-        const Color(0xFFB8382F),
+        AppTheme.feedbackError,
+        AppTheme.feedbackError,
       ),
       ExerciseFeedbackState.almost => (
         AppTheme.feedbackWarning,
@@ -51,13 +51,7 @@ class ExerciseFeedback extends StatelessWidget {
         children: [
           Text(
             heading ?? _feedbackHeading(state),
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontFamily: 'Manrope',
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              height: 24 / 20,
-              color: foreground,
-            ),
+            style: AppTheme.feedbackHeadingStyle.copyWith(color: foreground),
           ),
           const SizedBox(height: 8),
           Text(
