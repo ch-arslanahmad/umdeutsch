@@ -111,6 +111,10 @@ class HomeScreen extends StatefulWidget {
     this.onResumeLessonSelected,
     this.onPracticeSelected,
     this.onDestinationSelected,
+    this.onStreakPressed,
+    this.streakCount = 0,
+    this.experiencePoints = 0,
+    this.learnedWordCount = 0,
     this.initialConnection,
     this.internetConnection,
     super.key,
@@ -125,6 +129,10 @@ class HomeScreen extends StatefulWidget {
   final ValueChanged<String>? onResumeLessonSelected;
   final VoidCallback? onPracticeSelected;
   final ValueChanged<MainDestination>? onDestinationSelected;
+  final VoidCallback? onStreakPressed;
+  final int streakCount;
+  final int experiencePoints;
+  final int learnedWordCount;
   final HomeConnectionState? initialConnection;
   final InternetConnection? internetConnection;
 
@@ -252,6 +260,10 @@ class _HomeScreenState extends State<HomeScreen> {
         onResumeLessonSelected: widget.onResumeLessonSelected,
         onPracticeSelected: widget.onPracticeSelected,
         onDestinationSelected: widget.onDestinationSelected,
+        onStreakPressed: widget.onStreakPressed,
+        streakCount: widget.streakCount,
+        experiencePoints: widget.experiencePoints,
+        learnedWordCount: widget.learnedWordCount,
       ),
     };
   }
