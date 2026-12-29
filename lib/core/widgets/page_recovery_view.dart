@@ -4,11 +4,7 @@ import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:umdeutsch/core/widgets/app_button.dart';
 import 'package:umdeutsch/preview_app.dart';
 
-const _wifiSlashIcon = IconData(
-  0xe4f2,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
-);
+const _wifiSlashIcon = IconData(0xe4f2, fontFamily: 'PhosphorRegular');
 
 class PageRecoveryView extends StatelessWidget {
   const PageRecoveryView({

@@ -5,33 +5,11 @@ import 'package:umdeutsch/preview_app.dart';
 
 enum AppIconButtonVariant { tactile, flat }
 
-// Use the package's speaker glyph directly because its IconData subclass is
-// incompatible with Flutter versions where IconData is final.
-const _speakerLowIcon = IconData(
-  0xe44c,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
-);
-const _speakerHighIcon = IconData(
-  0xe44a,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
-);
-const _speakerXIcon = IconData(
-  0xe45c,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
-);
-const _arrowLeftIcon = IconData(
-  0xe058,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
-);
-const _dotsThreeIcon = IconData(
-  0xe1fe,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
-);
+const _speakerLowIcon = IconData(0xe44c, fontFamily: 'PhosphorRegular');
+const _speakerHighIcon = IconData(0xe44a, fontFamily: 'PhosphorRegular');
+const _speakerXIcon = IconData(0xe45c, fontFamily: 'PhosphorRegular');
+const _arrowLeftIcon = IconData(0xe058, fontFamily: 'PhosphorRegular');
+const _dotsThreeIcon = IconData(0xe1fe, fontFamily: 'PhosphorRegular');
 
 class AppIconButton extends StatefulWidget {
   const AppIconButton({
