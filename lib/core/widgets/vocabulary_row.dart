@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:umdeutsch/core/widgets/app_icon_button.dart';
+import 'package:umdeutsch/core/widgets/audio_waveform_icon.dart';
 import 'package:umdeutsch/preview_app.dart';
 
 const _speakerLow = IconData(
@@ -11,7 +12,7 @@ const _speakerLow = IconData(
 );
 
 /// Vocabulary term and definition in a white row.
-class VocabularyRow extends StatelessWidget {
+class VocabularyRow extends StatefulWidget {
   const VocabularyRow({
     super.key,
     required this.word,
@@ -19,10 +20,31 @@ class VocabularyRow extends StatelessWidget {
     this.onAudio,
     this.audioLabel = 'Play pronunciation',
   });
+
   final String word;
   final String meaning;
-  final VoidCallback? onAudio;
+  final Future<void> Function()? onAudio;
   final String audioLabel;
+
+  @override
+  State<VocabularyRow> createState() => _VocabularyRowState();
+}
+
+class _VocabularyRowState extends State<VocabularyRow> {
+  bool _isPlaying = false;
+
+  Future<void> _playAudio() async {
+    final play = widget.onAudio;
+    if (play == null || _isPlaying) return;
+
+    setState(() => _isPlaying = true);
+    try {
+      await play();
+    } finally {
+      if (mounted) setState(() => _isPlaying = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
@@ -40,10 +62,10 @@ class VocabularyRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(word, style: Theme.of(context).textTheme.titleMedium),
+              Text(widget.word, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 2),
               Text(
-                meaning,
+                widget.meaning,
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: AppTheme.textSecondary),
               ),
@@ -53,9 +75,15 @@ class VocabularyRow extends StatelessWidget {
         const SizedBox(width: 8),
         AppIconButton(
           icon: _speakerLow,
-          tooltip: audioLabel,
-          onPressed: onAudio,
+          tooltip: widget.audioLabel,
+          onPressed: widget.onAudio == null ? null : _playAudio,
           isCircular: true,
+          iconSize: 28,
+          isPlaying: _isPlaying,
+          playingChild: const AudioWaveformIcon(
+            color: Colors.white,
+            compact: true,
+          ),
         ),
       ],
     ),
@@ -77,4 +105,6 @@ Widget vocabularyRowPreview() => wrapAppPreview(
   locale: const Locale('en'),
 );
 
-void _previewVocabularyAudio() {}
+Future<void> _previewVocabularyAudio() async {
+  await Future<void>.delayed(const Duration(milliseconds: 800));
+}

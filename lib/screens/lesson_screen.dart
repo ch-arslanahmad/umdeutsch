@@ -634,7 +634,9 @@ class _LessonScreenState extends State<LessonScreen> {
               word:
                   '${item.article == null ? '' : '${item.article} '}${item.german}',
               meaning: language == 'de' ? item.german : item.english,
-              onAudio: () => _audioService.speak(item.german),
+              onAudio: () async {
+                await _audioService.speak(item.german);
+              },
               audioLabel: l10n.lessonReplayAudio,
             ),
           const SizedBox(height: 16),
