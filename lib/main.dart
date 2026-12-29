@@ -3,12 +3,15 @@ import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:umdeutsch/core/widgets/page_recovery_view.dart';
 import 'package:umdeutsch/data/learner_preferences.dart';
 import 'package:umdeutsch/data/learner_progress.dart';
+import 'package:umdeutsch/data/learner_streak.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
 import 'package:umdeutsch/lesson/lesson_question.dart';
+import 'package:umdeutsch/lesson/lesson_catalog.dart';
 import 'package:umdeutsch/lesson/lesson_repository.dart';
 import 'package:umdeutsch/navigation/lesson_navigation.dart';
 import 'package:umdeutsch/screens/home_screen.dart';
 import 'package:umdeutsch/screens/launch_splash_screen.dart';
+import 'package:umdeutsch/screens/streak_screen.dart';
 import 'package:umdeutsch/screens/welcome_screen.dart';
 
 // runApp runs MyApp which creates learner preferences (localStorage-like storage called SharedPreferences)
@@ -30,6 +33,8 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   final LessonRepository _lessonRepository =
       SharedPreferencesLessonRepository();
+  final LearnerProgress _learnerProgress = LearnerProgress();
+  final LearnerStreak _learnerStreak = LearnerStreak();
   late Future<_LaunchDestination> _launchDestination = _resolveInitialScreen();
 
   Future<_LaunchDestination> _resolveInitialScreen() async {
@@ -45,11 +50,18 @@ class _MyAppState extends State<MyApp> {
         .firstOrNull;
 
     final displayName = await widget.preferences.getDisplayName();
+    final streakCount = await _learnerStreak.currentCount();
+    final experiencePoints = await _lessonRepository.totalXp();
+    final learnedWordCount =
+        (await _learnerProgress.getLearnedVocabularyIds()).length;
     return _LaunchDestination.home(
       displayName ?? '',
       localeCode,
       courseState,
       resumeLessonId,
+      streakCount,
+      experiencePoints,
+      learnedWordCount,
     );
   }
 
@@ -62,11 +74,10 @@ class _MyAppState extends State<MyApp> {
 
   // restore the course state from the learner's progress stored in SharedPreferences
   Future<HomeCourseState> _restoreCourseState() async {
-    final progress = LearnerProgress();
-    final completed = await progress.getCompletedLessonsIds();
+    final completed = await _learnerProgress.getCompletedLessonsIds();
     const initial = HomeCourseState.zeroProgress();
     final lessonIds = initial.lessons.map((l) => l.id).toList();
-    final current = progress.getCurrentLessonId(lessonIds, completed);
+    final current = _learnerProgress.getCurrentLessonId(lessonIds, completed);
 
     return HomeCourseState(
       lessons: lessonIds.map((id) {
@@ -86,11 +97,25 @@ class _MyAppState extends State<MyApp> {
         lessonId: lessonId,
         onClose: () => Navigator.of(context).pop(),
         onComplete: (result) => Navigator.of(context).pop(result),
+        onActivityQualified: _learnerStreak.recordQualifyingActivity,
       ),
     );
-    if (result == null) return;
+    if (result == null) {
+      if (!mounted) return;
+      setState(() => _launchDestination = _resolveInitialScreen());
+      return;
+    }
 
     await _lessonRepository.completeLesson(result);
+    await _learnerProgress.markLessonCompleted(result.lessonId);
+    if (result.eligibleScoredCount > 0) {
+      await _learnerStreak.recordQualifyingActivity();
+      final vocabulary =
+          LessonCatalog.find(result.lessonId)?.vocabulary ?? const [];
+      await _learnerProgress.markVocabularyLearned(
+        vocabulary.map((word) => word.id),
+      );
+    }
     if (!mounted) return;
     setState(() {
       _launchDestination = _resolveInitialScreen();
@@ -147,6 +172,17 @@ class _MyAppState extends State<MyApp> {
                       _openLesson(context, lessonId),
                   onResumeLessonSelected: (lessonId) =>
                       _openLesson(context, lessonId),
+                  streakCount: destination.streakCount,
+                  experiencePoints: destination.experiencePoints,
+                  learnedWordCount: destination.learnedWordCount,
+                  onStreakPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => StreakScreen(
+                        streak: _learnerStreak,
+                        onDone: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                  ),
                 );
               }
               return WelcomeScreen(
@@ -172,12 +208,22 @@ class _LaunchDestination {
     : localeCode = 'en',
       displayName = null,
       courseState = const HomeCourseState.zeroProgress(),
-      resumeLessonId = null;
+      resumeLessonId = null,
+      streakCount = 0,
+      experiencePoints = 0,
+      learnedWordCount = 0;
 
   const _LaunchDestination.home(
     this.displayName,
     this.localeCode,
     this.courseState,
     this.resumeLessonId,
+    this.streakCount,
+    this.experiencePoints,
+    this.learnedWordCount,
   );
+
+  final int streakCount;
+  final int experiencePoints;
+  final int learnedWordCount;
 }

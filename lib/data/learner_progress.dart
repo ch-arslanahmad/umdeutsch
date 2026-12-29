@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class LearnerProgress {
   final _preferences = SharedPreferencesAsync();
   static const _completedLessonIds = 'learner.completedLessonIds';
+  static const _learnedVocabularyIds = 'learner.learnedVocabularyIds';
 
   // Returns the first lesson id that has not been completed yet
   // null if all lessons are completed.
@@ -28,5 +29,14 @@ class LearnerProgress {
     if (ids.add(lessonId)) {
       await saveCompletedLessonIds(ids);
     }
+  }
+
+  Future<Set<String>> getLearnedVocabularyIds() async =>
+      (await _preferences.getStringList(_learnedVocabularyIds) ?? []).toSet();
+
+  Future<void> markVocabularyLearned(Iterable<String> ids) async {
+    final learned = await getLearnedVocabularyIds();
+    learned.addAll(ids);
+    await _preferences.setStringList(_learnedVocabularyIds, learned.toList());
   }
 }

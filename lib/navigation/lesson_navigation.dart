@@ -7,10 +7,12 @@ Route<LessonResult?> lessonRoute({
   required String lessonId,
   required VoidCallback onClose,
   required ValueChanged<LessonResult> onComplete,
+  Future<void> Function()? onActivityQualified,
 }) => AppPageRoute<LessonResult?>(
   builder: (_) => LessonScreen(
     lessonId: lessonId,
     onClose: onClose,
     onComplete: onComplete,
+    onActivityQualified: onActivityQualified,
   ),
 );
