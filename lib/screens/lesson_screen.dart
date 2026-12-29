@@ -52,6 +52,7 @@ class _LessonScreenState extends State<LessonScreen> {
   bool _isAlmost = false;
   bool _isCorrect = false;
   bool _listeningReady = false;
+  bool _isAudioPlaying = false;
   bool _completionSent = false;
   bool _showTeachingDetails = false;
   final Set<String> _revealedWordIds = {};
@@ -352,8 +353,10 @@ class _LessonScreenState extends State<LessonScreen> {
       await _skipListening();
       return;
     }
+    setState(() => _isAudioPlaying = true);
     final played = await _audioService.speak(text);
     if (!mounted) return;
+    setState(() => _isAudioPlaying = false);
     if (!played) {
       await _skipListening();
       return;
@@ -578,10 +581,10 @@ class _LessonScreenState extends State<LessonScreen> {
         if (q.type == LessonQuestionType.listening) ...[
           const SizedBox(height: 12),
           ListeningPrompt(
-            prompt: _listeningReady
-                ? l10n.lessonTapToListen
-                : l10n.lessonAudioPlayed,
+            prompt: l10n.lessonListeningOrder,
             label: l10n.lessonReplayAudio,
+            tapLabel: l10n.lessonTapLabel,
+            isPlaying: _isAudioPlaying,
             onTap: () => _playAudio(q),
           ),
           TextButton(

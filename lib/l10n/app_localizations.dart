@@ -665,6 +665,18 @@ abstract class AppLocalizations {
   /// **'Listen and choose the greeting you hear.'**
   String get lessonListeningPrompt;
 
+  /// No description provided for @lessonListeningOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the order'**
+  String get lessonListeningOrder;
+
+  /// No description provided for @lessonTapLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap'**
+  String get lessonTapLabel;
+
   /// No description provided for @lessonWordBankPrompt.
   ///
   /// In en, this message translates to:
@@ -784,18 +796,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'XP earned'**
   String get lessonXpEarnedLabel;
-
-  /// No description provided for @lessonTapToListen.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to listen'**
-  String get lessonTapToListen;
-
-  /// No description provided for @lessonAudioPlayed.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio played · tap to replay'**
-  String get lessonAudioPlayed;
 
   /// No description provided for @lessonCompleteTitle.
   ///

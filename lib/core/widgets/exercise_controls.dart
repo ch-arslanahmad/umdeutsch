@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:umdeutsch/preview_app.dart';
@@ -231,81 +232,117 @@ class ListeningPrompt extends StatelessWidget {
     required this.prompt,
     required this.onTap,
     required this.label,
+    required this.tapLabel,
+    this.isPlaying = false,
   });
 
   final String prompt;
   final VoidCallback onTap;
+
+  /// Accessible action name for replaying the listening sample.
   final String label;
+  final String tapLabel;
+  final bool isPlaying;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white,
-    shape: RoundedRectangleBorder(
+  Widget build(BuildContext context) => Container(
+    height: 202,
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      border: Border.all(color: AppTheme.borderSubtle),
       borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: AppTheme.borderSubtle),
     ),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: const BoxDecoration(
-                color: AppTheme.actionHover,
-                shape: BoxShape.circle,
+    child: Column(
+      children: [
+        Expanded(
+          child: Row(
+            children: [
+              SvgPicture.asset(
+                'assets/branding/mascot-full-body-listening.svg',
+                width: 96,
+                height: 112,
+                fit: BoxFit.contain,
+                excludeFromSemantics: true,
               ),
-              child: const Icon(Icons.volume_up, color: Colors.white),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(prompt, style: Theme.of(context).textTheme.bodyMedium),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      for (final height in const <double>[
-                        10,
-                        18,
-                        13,
-                        24,
-                        15,
-                        20,
-                        11,
-                        24,
-                        15,
-                        19,
-                        10,
-                      ])
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: Container(
-                              height: height,
-                              decoration: BoxDecoration(
-                                color: AppTheme.progressGradientStart,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  label: label,
+                  child: InkWell(
+                    onTap: onTap,
+                    borderRadius: BorderRadius.circular(12),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: 104,
+                        minHeight: 48,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _SpeechWaveform(isPlaying: isPlaying),
+                          const SizedBox(width: 4),
+                          Text(
+                            tapLabel,
+                            style: Theme.of(context).textTheme.labelLarge,
                           ),
-                        ),
-                    ],
+                        ],
+                      ),
+                    ),
                   ),
-                ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Text(label, style: Theme.of(context).textTheme.labelLarge),
-          ],
+            ],
+          ),
         ),
-      ),
+        const SizedBox(height: 8),
+        Text(
+          prompt,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontFamily: 'Manrope',
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            height: 24 / 18,
+          ),
+        ),
+      ],
     ),
   );
+}
+
+class _SpeechWaveform extends StatelessWidget {
+  const _SpeechWaveform({required this.isPlaying});
+
+  final bool isPlaying;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isPlaying
+        ? AppTheme.progressGradientStart
+        : const Color(0xFF71887E);
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        for (final height in const <double>[6, 12, 18, 10, 22, 14, 8, 16, 5])
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Container(
+              width: 4,
+              height: height,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 class LabeledTextAnswerField extends StatelessWidget {
@@ -418,9 +455,11 @@ class _ExerciseControlsPreviewState extends State<_ExerciseControlsPreview> {
           const SizedBox(height: 20),
           ListeningPrompt(
             prompt: widget.locale.languageCode == 'de'
-                ? 'Hören und wiederholen'
-                : 'Listen and repeat',
+                ? 'Höre dir die Reihenfolge an'
+                : 'Listen to the order',
             label: widget.locale.languageCode == 'de' ? 'Anhören' : 'Listen',
+            tapLabel: widget.locale.languageCode == 'de' ? 'Tippen' : 'Tap',
+            isPlaying: false,
             onTap: () {},
           ),
           const SizedBox(height: 20),
