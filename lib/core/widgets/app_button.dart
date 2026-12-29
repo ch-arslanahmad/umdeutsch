@@ -14,6 +14,7 @@ class AppButton extends StatefulWidget {
     this.isLoading = false,
     this.variant = AppButtonVariant.primary,
     this.leadingIcon,
+    this.edgeDepth = 4,
   });
 
   final String buttonText;
@@ -21,6 +22,7 @@ class AppButton extends StatefulWidget {
   final bool isLoading;
   final AppButtonVariant variant;
   final IconData? leadingIcon;
+  final double edgeDepth;
 
   @override
   State<AppButton> createState() => _AppButtonState();
@@ -86,7 +88,7 @@ class _AppButtonState extends State<AppButton> {
             children: [
               if (hasTactileEdge)
                 Positioned.fill(
-                  bottom: 4,
+                  bottom: widget.edgeDepth,
                   child: Ink(
                     decoration: BoxDecoration(
                       color: backgroundColor,
@@ -111,7 +113,7 @@ class _AppButtonState extends State<AppButton> {
                 ),
               Padding(
                 padding: EdgeInsets.only(
-                  top: hasTactileEdge && _isPressed ? 2 : 0,
+                  top: hasTactileEdge && _isPressed ? widget.edgeDepth / 2 : 0,
                   left: 12,
                   right: 12,
                 ),
