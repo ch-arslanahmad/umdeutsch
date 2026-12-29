@@ -5,32 +5,30 @@ import 'package:umdeutsch/preview_app.dart';
 
 enum AppIconButtonVariant { tactile, flat }
 
-// Use the package's speaker glyph directly because its IconData subclass is
-// incompatible with Flutter versions where IconData is final.
 const _speakerLowIcon = IconData(
   0xe44c,
   fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
+  fontPackage: 'umdeutsch',
 );
 const _speakerHighIcon = IconData(
   0xe44a,
   fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
+  fontPackage: 'umdeutsch',
 );
 const _speakerXIcon = IconData(
   0xe45c,
   fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
+  fontPackage: 'umdeutsch',
 );
 const _arrowLeftIcon = IconData(
   0xe058,
   fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
+  fontPackage: 'umdeutsch',
 );
 const _dotsThreeIcon = IconData(
   0xe1fe,
   fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
+  fontPackage: 'umdeutsch',
 );
 
 class AppIconButton extends StatefulWidget {
@@ -41,6 +39,8 @@ class AppIconButton extends StatefulWidget {
     required this.onPressed,
     this.variant = AppIconButtonVariant.tactile, // default value
     this.pressedIcon,
+    this.playingIcon,
+    this.isPlaying = false,
     this.iconSize = 24,
     this.isCircular = false,
     this.outlined = false,
@@ -50,6 +50,8 @@ class AppIconButton extends StatefulWidget {
 
   final IconData icon;
   final IconData? pressedIcon;
+  final IconData? playingIcon;
+  final bool isPlaying;
   final double iconSize;
   final String tooltip;
   final VoidCallback? onPressed;
@@ -82,6 +84,14 @@ class _AppIconButtonState extends State<AppIconButton> {
     final foregroundColor = isActive
         ? (isTactile ? theme.colorScheme.onPrimary : theme.colorScheme.primary)
         : theme.colorScheme.onSurfaceVariant;
+    final displayedIcon = widget.isPlaying && widget.playingIcon != null
+        ? widget.playingIcon!
+        : icon;
+    final iconChild = Icon(
+      displayedIcon,
+      size: widget.iconSize,
+      color: foregroundColor,
+    );
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     final backgroundColor = isTactile
@@ -165,19 +175,22 @@ class _AppIconButtonState extends State<AppIconButton> {
                             switchInCurve: Curves.easeOut,
                             switchOutCurve: Curves.easeIn,
                             transitionBuilder: (child, animation) {
-                              return ScaleTransition(
-                                scale: Tween<double>(
-                                  begin: 0.8,
-                                  end: 1,
-                                ).animate(animation),
-                                child: child,
+                              return FadeTransition(
+                                opacity: animation,
+                                child: ScaleTransition(
+                                  scale: Tween<double>(
+                                    begin: 0.85,
+                                    end: 1,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
                               );
                             },
-                            child: Icon(
-                              icon,
-                              key: ValueKey(icon.codePoint),
-                              size: widget.iconSize,
-                              color: foregroundColor,
+                            child: KeyedSubtree(
+                              key: ValueKey(
+                                widget.isPlaying ? 'playing' : icon.codePoint,
+                              ),
+                              child: iconChild,
                             ),
                           ),
                   ),

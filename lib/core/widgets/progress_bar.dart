@@ -4,9 +4,10 @@ import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:umdeutsch/preview_app.dart';
 
 class ProgressBar extends StatelessWidget {
-  const ProgressBar({required this.value, super.key});
+  const ProgressBar({required this.value, this.correction = false, super.key});
 
   final double value;
+  final bool correction;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +28,9 @@ class ProgressBar extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [AppTheme.progressGradientStart, primary],
+                colors: correction
+                    ? [AppTheme.feedbackWarning, AppTheme.feedbackWarningEdge]
+                    : [AppTheme.progressGradientStart, primary],
               ),
               borderRadius: BorderRadius.circular(7),
             ),

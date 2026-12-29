@@ -4,9 +4,7 @@ import 'package:umdeutsch/core/widgets/animated_mascot.dart';
 import 'package:umdeutsch/core/widgets/app_button.dart';
 import 'package:umdeutsch/core/widgets/form_input.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
-import 'package:umdeutsch/navigation/app_page_route.dart';
 import 'package:umdeutsch/preview_app.dart';
-import 'package:umdeutsch/screens/home_screen.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({required this.onComplete, super.key});
@@ -38,25 +36,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     setState(() => _isSaving = true);
     try {
       await widget.onComplete(_displayName);
-
-      // mounted means that the widget is currently shown on the screen.
-      // for an async task like login, a request to a server, or a database operation,
-      //the widget may be removed from the widget tree by going back by the user or other methods before the task is completed.
-      // so we need to check if the widget is still mounted before navigating to the next screen.
-
-      if (!mounted) return; // Check if the widget is still mounted before navigating to the next screen.
     } finally {
-      // if mounted, set the state to false to indicate that the saving process is complete.
-      //     // Resets the loading spinner if an error occurs and the user is still on screen
-
-      if (mounted) {
-        setState(() => _isSaving = false);
-      }
+      if (mounted) setState(() => _isSaving = false);
     }
-
-    Navigator.of(context).pushReplacement<void, void>(
-      AppPageRoute<void>(builder: (_) => HomeScreen(displayName: _displayName)),
-    );
   }
 
   @override
