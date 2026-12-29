@@ -36,76 +36,81 @@ class LessonResult extends StatelessWidget {
   Widget build(BuildContext context) => ColoredBox(
     color: AppTheme.surfaceBase,
     child: SafeArea(
-      child: LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: IntrinsicHeight(
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 24),
-                    child: Column(
-                      children: [
-                        SvgPicture.asset(
-                          'assets/branding/mascot-full-body-happy.svg',
-                          height: 120,
-                          fit: BoxFit.contain,
-                        ),
-                        const SizedBox(height: 12),
-                        Column(
-                          children: [
-                            Text(
-                              heading,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.headlineLarge,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              message,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(color: AppTheme.textSecondary),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: _ResultMetric(
-                            value: '+$xpEarned',
-                            label: xpLabel,
-                            detail: xpDetail,
-                            backgroundColor: AppTheme.accentReward,
-                            textColor: AppTheme.textPrimary,
-                            labelColor: AppTheme.textPrimary,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 24),
+                      child: Column(
+                        children: [
+                          SvgPicture.asset(
+                            'assets/branding/mascot-full-body-happy.svg',
+                            height: 120,
+                            fit: BoxFit.contain,
                           ),
-                        ),
-                        if (firstTryScore != null) ...[
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _ResultMetric(
-                              value: '$firstTryScore%',
-                              label: scoreLabel,
-                              detail: scoreDetail,
-                              backgroundColor: const Color(0xFFF1F3ED),
-                              textColor: AppTheme.textPrimary,
-                              labelColor: AppTheme.textSecondary,
-                            ),
+                          const SizedBox(height: 12),
+                          Column(
+                            children: [
+                              Text(
+                                heading,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineLarge,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                message,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(color: AppTheme.textSecondary),
+                              ),
+                            ],
                           ),
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  AppButton(buttonText: continueLabel, onPressed: onContinue),
-                ],
+                    const SizedBox(height: 12),
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: _ResultMetric(
+                              value: '+$xpEarned',
+                              label: xpLabel,
+                              detail: xpDetail,
+                              backgroundColor: AppTheme.accentReward,
+                              textColor: AppTheme.textPrimary,
+                              labelColor: AppTheme.textPrimary,
+                            ),
+                          ),
+                          if (firstTryScore != null) ...[
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _ResultMetric(
+                                value: '$firstTryScore%',
+                                label: scoreLabel,
+                                detail: scoreDetail,
+                                backgroundColor: const Color(0xFFF1F3ED),
+                                textColor: AppTheme.textPrimary,
+                                labelColor: AppTheme.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                    AppButton(buttonText: continueLabel, onPressed: onContinue),
+                  ],
+                ),
               ),
             ),
           ),
@@ -169,7 +174,7 @@ class _ResultMetric extends StatelessWidget {
   );
 }
 
-@Preview(name: 'Lesson result · English', group: 'Lesson', size: Size(344, 480))
+@Preview(name: 'Lesson result · English', group: 'Lesson', size: Size(390, 844))
 Widget lessonResultEnglishPreview() => wrapAppPreview(
   const LessonResult(
     firstTryScore: 100,
@@ -186,7 +191,7 @@ Widget lessonResultEnglishPreview() => wrapAppPreview(
   locale: const Locale('en'),
 );
 
-@Preview(name: 'Lesson result · Deutsch', group: 'Lesson', size: Size(320, 480))
+@Preview(name: 'Lesson result · Deutsch', group: 'Lesson', size: Size(320, 844))
 Widget lessonResultGermanPreview() => wrapAppPreview(
   const LessonResult(
     firstTryScore: 90,
