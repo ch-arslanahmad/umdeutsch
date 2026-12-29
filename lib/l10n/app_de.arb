@@ -150,6 +150,9 @@
   "lessonXpEarnedLabel": "XP erhalten",
   "lessonCompleteTitle": "Lektion abgeschlossen!",
   "lessonResultMessage": "Gut gemacht. Lerne weiter Deutsch.",
+  "lessonResultXpDetail": "Diese Lektion",
+  "lessonResultScoreDetail": "{correct} / {total} richtig",
+  "@lessonResultScoreDetail": {"placeholders": {"correct": {"type": "int"}, "total": {"type": "int"}}},
   "lessonXpEarned": "+{count} XP",
   "@lessonXpEarned": {"placeholders": {"count": {"type": "int"}}}
 }
