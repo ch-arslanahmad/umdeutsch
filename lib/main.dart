@@ -126,7 +126,11 @@ class _MyAppState extends State<MyApp> {
                 return PageRecoveryView(
                   title: strings.homeLocalDataTitle,
                   description: strings.homeLocalDataDescription,
-                  icon: const IconData(0xe4e2, fontFamily: 'PhosphorRegular'),
+                  icon: const IconData(
+                    0xe4e2,
+                    fontFamily: 'PhosphorRegular',
+                    fontPackage: 'umdeutsch',
+                  ),
                   retryLabel: strings.homeRetry,
                   onRetry: _retryLaunch,
                   isCritical: true,
