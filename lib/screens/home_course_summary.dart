@@ -72,11 +72,8 @@ class _HomeCourseSummary extends StatelessWidget {
         const SizedBox(height: 16),
         Text(
           strings.homeLearningPath,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontFamily: 'Manrope',
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-            height: 28 / 22,
+          style: AppTheme.sectionHeadingStyle.copyWith(
+            color: AppTheme.textPrimary,
           ),
         ),
         const SizedBox(height: 12),

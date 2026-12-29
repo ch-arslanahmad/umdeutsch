@@ -22,16 +22,8 @@ enum HomeConnectionState { checking, connected, disconnected }
 
 enum HomeLessonStatus { completed, current, locked }
 
-const _wifiSlashIcon = IconData(
-  0xe4f2,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'umdeutsch',
-);
-const _warningCircleIcon = IconData(
-  0xe4e2,
-  fontFamily: 'PhosphorRegular',
-  fontPackage: 'umdeutsch',
-);
+const _wifiSlashIcon = IconData(0xe4f2, fontFamily: 'PhosphorRegular');
+const _warningCircleIcon = IconData(0xe4e2, fontFamily: 'PhosphorRegular');
 
 class HomeLessonState {
   const HomeLessonState({required this.id, required this.status});

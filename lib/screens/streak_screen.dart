@@ -123,7 +123,7 @@ class _StreakScreenState extends State<StreakScreen> {
                                           .textTheme
                                           .titleMedium
                                           ?.copyWith(
-                                            fontFamily: 'Manrope',
+                                            fontFamily: AppTheme.headingFont,
                                             fontWeight: FontWeight.w700,
                                           ),
                                     ),
