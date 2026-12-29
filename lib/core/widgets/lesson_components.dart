@@ -598,14 +598,20 @@ Widget lessonPassagePreview() => wrapAppPreview(
 
 @Preview(name: 'Vocabulary row', group: 'Lesson', size: Size(360, 100))
 Widget vocabularyRowPreview() => wrapAppPreview(
-  const Scaffold(
+  Scaffold(
     body: Padding(
       padding: EdgeInsets.all(16),
-      child: VocabularyRow(word: 'der Morgen', meaning: 'morning'),
+      child: VocabularyRow(
+        word: 'der Morgen',
+        meaning: 'morning',
+        onAudio: _previewVocabularyAudio,
+      ),
     ),
   ),
   locale: const Locale('en'),
 );
+
+void _previewVocabularyAudio() {}
 
 @Preview(name: 'Grammar block', group: 'Lesson', size: Size(360, 160))
 Widget grammarBlockPreview() => wrapAppPreview(
