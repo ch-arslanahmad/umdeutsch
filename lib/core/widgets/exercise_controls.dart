@@ -328,7 +328,9 @@ class _SpeechWaveform extends StatelessWidget {
         for (final height in const <double>[6, 12, 18, 10, 22, 14, 8, 16, 5])
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 1.5),
-            child: Container(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeInOut,
               width: 3,
               height: height,
               decoration: BoxDecoration(
