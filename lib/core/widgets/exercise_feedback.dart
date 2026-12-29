@@ -37,53 +37,39 @@ class ExerciseFeedback extends StatelessWidget {
         AppTheme.feedbackWarningEdge,
       ),
     };
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(tint.withValues(alpha: 0.12), Colors.white),
+        border: Border.all(color: AppTheme.borderSubtle),
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: Color.alphaBlend(
-                tint.withValues(alpha: 0.12),
-                Colors.white,
-              ),
-              border: Border.all(color: AppTheme.borderSubtle),
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(12),
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    heading ?? _feedbackHeading(state),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontFamily: 'Manrope',
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      height: 24 / 20,
-                      color: foreground,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    message,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 14,
-                      height: 20 / 14,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
+          Text(
+            heading ?? _feedbackHeading(state),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontFamily: 'Manrope',
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              height: 24 / 20,
+              color: foreground,
             ),
           ),
-          if (actionLabel != null && onAction != null)
+          const SizedBox(height: 8),
+          Text(
+            message,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontSize: 14,
+              height: 20 / 14,
+              color: AppTheme.textPrimary,
+            ),
+          ),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: 16),
             SizedBox(
               height: 48,
               child: AppButton(
@@ -97,6 +83,7 @@ class ExerciseFeedback extends StatelessWidget {
                 edgeDepth: state == ExerciseFeedbackState.correct ? 4 : 2,
               ),
             ),
+          ],
         ],
       ),
     );
@@ -112,7 +99,7 @@ class ExerciseFeedback extends StatelessWidget {
 @Preview(
   name: 'Exercise feedback · correct',
   group: 'Lesson',
-  size: Size(360, 180),
+  size: Size(360, 200),
 )
 Widget exerciseFeedbackCorrectPreview() => wrapAppPreview(
   const Scaffold(
@@ -132,7 +119,7 @@ Widget exerciseFeedbackCorrectPreview() => wrapAppPreview(
 @Preview(
   name: 'Exercise feedback · incorrect',
   group: 'Lesson',
-  size: Size(360, 180),
+  size: Size(360, 200),
 )
 Widget exerciseFeedbackIncorrectPreview() => wrapAppPreview(
   const Scaffold(
@@ -152,7 +139,7 @@ Widget exerciseFeedbackIncorrectPreview() => wrapAppPreview(
 @Preview(
   name: 'Exercise feedback · almost',
   group: 'Lesson',
-  size: Size(360, 180),
+  size: Size(360, 200),
 )
 Widget exerciseFeedbackAlmostPreview() => wrapAppPreview(
   const Scaffold(
