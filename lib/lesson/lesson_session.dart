@@ -73,7 +73,10 @@ class LessonSession {
       ),
     };
     final queue = [...correctionQueue];
-    if (outcome == LessonAttemptOutcome.incorrect) queue.add(questionId);
+    if (outcome == LessonAttemptOutcome.incorrect ||
+        outcome == LessonAttemptOutcome.almost) {
+      if (!queue.contains(questionId)) queue.add(questionId);
+    }
     return _copy(progress: updated, correctionQueue: queue);
   }
 
@@ -114,8 +117,18 @@ class LessonSession {
       ),
     };
     final queue = [...correctionQueue];
-    if (!resolved && !queue.contains(questionId)) queue.add(questionId);
-    return _copy(progress: updated, correctionQueue: queue);
+    if (resolved) {
+      queue.remove(questionId);
+    } else if (!queue.contains(questionId)) {
+      queue.add(questionId);
+    }
+    return _copy(
+      progress: updated,
+      correctionQueue: queue,
+      phase: phase == LessonSessionPhase.corrections && queue.isEmpty
+          ? LessonSessionPhase.complete
+          : phase,
+    );
   }
 
   LessonSession resolveCorrection(
@@ -146,9 +159,6 @@ class LessonSession {
     final queue = [...correctionQueue];
     if (correct || !listeningEligible) {
       queue.removeAt(0);
-    } else {
-      queue.removeAt(0);
-      queue.add(questionId);
     }
     final updated = {
       ...progress,
@@ -198,7 +208,10 @@ class LessonSession {
     final skipped = first
         .where((attempt) => attempt.outcome == LessonAttemptOutcome.skipped)
         .length;
-    final resolvedXp = scored.isEmpty ? 0 : xp;
+    final accuracy = scored.isEmpty ? 0.0 : correct / scored.length;
+    final resolvedXp = scored.isEmpty
+        ? 0
+        : (20 * accuracy).round().clamp(5, 20).toInt();
     return _copy(
       result: LessonResult(
         lessonId: lessonId,
