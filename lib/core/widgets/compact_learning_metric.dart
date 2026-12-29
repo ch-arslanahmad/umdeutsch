@@ -20,26 +20,32 @@ class CompactLearningMetric extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     constraints: const BoxConstraints(minHeight: 112),
-    padding: const EdgeInsets.all(16),
+    // Container adds its one-pixel border to padding; retain 16dp total.
+    padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(
       color: Colors.white,
       border: Border.all(color: AppTheme.borderSubtle),
       borderRadius: BorderRadius.circular(12),
     ),
     child: Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             iconAsset == null
-                ? Icon(icon, size: 22, color: AppTheme.textSecondary)
+                ? Icon(icon, size: 24, color: AppTheme.textSecondary)
                 : SvgPicture.asset(iconAsset!, width: 24, height: 24),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 label,
-                style: Theme.of(context).textTheme.labelLarge
-                    ?.copyWith(color: AppTheme.textSecondary),
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: AppTheme.textSecondary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  height: 20 / 14,
+                ),
               ),
             ),
           ],
@@ -47,12 +53,7 @@ class CompactLearningMetric extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           value,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontFamily: 'Manrope',
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-            height: 28 / 22,
-          ),
+          style: AppTheme.displayStyle.copyWith(color: AppTheme.textPrimary),
         ),
       ],
     ),
@@ -62,11 +63,11 @@ class CompactLearningMetric extends StatelessWidget {
 @Preview(
   name: 'Compact learning metric',
   group: 'Data display',
-  size: Size(190, 150),
+  size: Size(190, 182),
 )
 Widget compactLearningMetricPreview() => wrapAppPreview(
   const Scaffold(
-    body: Padding(
+    body: SingleChildScrollView(
       padding: EdgeInsets.all(16),
       child: CompactLearningMetric(
         icon: Icons.local_fire_department,
@@ -77,4 +78,40 @@ Widget compactLearningMetricPreview() => wrapAppPreview(
     ),
   ),
   locale: const Locale('en'),
+);
+
+@Preview(
+  name: 'Profile activity metrics · DE · 320dp',
+  group: 'Data display',
+  size: Size(320, 176),
+)
+Widget profileActivityMetricsGermanPreview() => wrapAppPreview(
+  const Scaffold(
+    body: SingleChildScrollView(
+      padding: EdgeInsets.all(20),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Expanded(
+            child: CompactLearningMetric(
+              icon: Icons.local_fire_department,
+              label: 'Serie',
+              value: '3 Tage',
+              iconAsset: 'assets/illustrations/navigation/streak-fill.svg',
+            ),
+          ),
+          Expanded(
+            child: CompactLearningMetric(
+              icon: Icons.edit,
+              label: 'Wörter',
+              value: '24',
+              iconAsset: 'assets/illustrations/openmoji/pen-1f58a.svg',
+            ),
+          ),
+        ],
+      ),
+    ),
+  ),
+  locale: const Locale('de'),
 );
