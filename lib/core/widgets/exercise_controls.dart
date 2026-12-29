@@ -266,30 +266,26 @@ class ListeningPrompt extends StatelessWidget {
                 fit: BoxFit.contain,
                 excludeFromSemantics: true,
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  label: label,
+              const SizedBox(width: 12),
+              Semantics(
+                button: true,
+                label: label,
+                child: SizedBox(
+                  width: 104,
+                  height: 48,
                   child: InkWell(
                     onTap: onTap,
                     borderRadius: BorderRadius.circular(12),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minWidth: 104,
-                        minHeight: 48,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _SpeechWaveform(isPlaying: isPlaying),
-                          const SizedBox(width: 4),
-                          Text(
-                            tapLabel,
-                            style: Theme.of(context).textTheme.labelLarge,
-                          ),
-                        ],
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _SpeechWaveform(isPlaying: isPlaying),
+                        const SizedBox(width: 4),
+                        Text(
+                          tapLabel,
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                      ],
                     ),
                   ),
                 ),
