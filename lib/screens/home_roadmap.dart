@@ -3,22 +3,22 @@ part of 'home_screen.dart';
 const _checkIcon = IconData(
   0xe182,
   fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
+  fontPackage: 'umdeutsch',
 );
 const _lockIcon = IconData(
-  0xe308,
+  0xe2fa,
   fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
+  fontPackage: 'umdeutsch',
 );
 const _playIcon = IconData(
   0xe3d0,
   fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
+  fontPackage: 'umdeutsch',
 );
 const _replayIcon = IconData(
   0xe038,
   fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
+  fontPackage: 'umdeutsch',
 );
 
 class _HomeRoadmap extends StatelessWidget {

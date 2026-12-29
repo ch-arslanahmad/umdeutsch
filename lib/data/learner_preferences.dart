@@ -1,3 +1,5 @@
+import 'learner_progress.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LearnerPreferences {
@@ -6,7 +8,7 @@ class LearnerPreferences {
 
   static const _displayNameKey = 'learner.displayName';
   static const _welcomeCompletedKey = 'learner.welcomeCompleted';
-  static const _localeKey = 'learner.locale';
+  late final progress = LearnerProgress(preferences: _preferences);
 
   final SharedPreferencesAsync _preferences;
 
@@ -33,7 +35,7 @@ class LearnerPreferences {
   }
 
   Future<String> getLocale() async {
-    return await _preferences.getString(_localeKey) ?? 'en';
+    return (await progress.read()).locale;
   }
 
   Future<void> setLocale(String locale) async {
@@ -44,6 +46,6 @@ class LearnerPreferences {
         'Must be either "en" or "de"',
       );
     }
-    await _preferences.setString(_localeKey, locale);
+    await progress.update((record) => record.locale = locale);
   }
 }
