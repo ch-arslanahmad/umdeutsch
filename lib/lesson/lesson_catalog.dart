@@ -56,6 +56,10 @@ class LessonCatalog {
 
   /// Contextual glosses for the words used in the teaching dialogues.
   static const dictionaryForms = {
+    'person': 'die Person',
+    'gast': 'der Gast',
+    'bestellung': 'die Bestellung',
+    'artikel': 'der Artikel',
     'tag': 'der Tag',
     'kaffee': 'der Kaffee',
     'wasser': 'das Wasser',
@@ -68,6 +72,26 @@ class LessonCatalog {
   };
 
   static const dialogueGlosses = <String, String>{
+    'verabschiedet': 'says goodbye',
+    'sich': 'oneself',
+    'neue': 'new',
+    'person': 'person',
+    'was': 'what',
+    'bestellt': 'orders',
+    'gast': 'guest',
+    'wohin': 'where to',
+    'soll': 'should',
+    'zuerst': 'first',
+    'ergänze': 'complete',
+    'bestellung': 'order',
+    'wähle': 'choose',
+    'den': 'the',
+    'richtigen': 'correct',
+    'artikel': 'article',
+    'das': 'that',
+    'auf': 'in',
+    'deutsch': 'German',
+    'entschuldigung': 'excuse me',
     'hallo': 'hello',
     'ben': 'Ben',
     'guten': 'good',
@@ -182,6 +206,7 @@ class LessonCatalog {
         ),
         LessonQuestion(
           id: 'hello-reading',
+          allowLookup: true,
           type: LessonQuestionType.choice,
           prompt: const LessonText(
             en: 'How does Mia say goodbye?',
@@ -295,6 +320,7 @@ class LessonCatalog {
         ),
         LessonQuestion(
           id: 'intro-reading',
+          allowLookup: true,
           type: LessonQuestionType.choice,
           prompt: const LessonText(
             en: 'What is the new person’s name?',
@@ -412,6 +438,7 @@ class LessonCatalog {
         LessonQuestion(
           id: 'cafe-article',
           guided: true,
+          allowLookup: true,
           type: LessonQuestionType.choice,
           variant: ChoiceVariant.article,
           prompt: const LessonText(
@@ -432,6 +459,7 @@ class LessonCatalog {
         ),
         LessonQuestion(
           id: 'cafe-reading',
+          allowLookup: true,
           type: LessonQuestionType.choice,
           prompt: const LessonText(
             en: 'What does the guest order?',
@@ -567,6 +595,7 @@ class LessonCatalog {
         LessonQuestion(
           id: 'shopping-article',
           guided: true,
+          allowLookup: true,
           type: LessonQuestionType.choice,
           variant: ChoiceVariant.pictureArticle,
           image: 'assets/illustrations/openmoji/red-apple-1f34e.svg',
@@ -581,6 +610,7 @@ class LessonCatalog {
         LessonQuestion(
           id: 'shopping-picture',
           guided: true,
+          allowLookup: true,
           type: LessonQuestionType.choice,
           variant: ChoiceVariant.pictureNoun,
           image: 'assets/illustrations/openmoji/red-apple-1f34e.svg',
@@ -595,6 +625,7 @@ class LessonCatalog {
         ),
         LessonQuestion(
           id: 'shopping-reading',
+          allowLookup: true,
           type: LessonQuestionType.choice,
           prompt: const LessonText(
             en: 'How much is the scarf?',
@@ -710,6 +741,7 @@ class LessonCatalog {
         ),
         LessonQuestion(
           id: 'way-reading',
+          allowLookup: true,
           type: LessonQuestionType.choice,
           prompt: const LessonText(
             en: 'Where should Lina go first?',

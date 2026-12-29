@@ -747,10 +747,13 @@ class _LessonScreenState extends State<LessonScreen> {
           ),
           const SizedBox(height: 8),
         ],
-        Text(
-          q.prompt.forLanguage(language),
-          style: theme.textTheme.headlineLarge,
-        ),
+        if (q.allowLookup && language == 'de')
+          _lookupLine(q.prompt.de)
+        else
+          Text(
+            q.prompt.forLanguage(language),
+            style: theme.textTheme.headlineLarge,
+          ),
         if (q.hint != null || both) ...[
           const SizedBox(height: 8),
           Text(
@@ -775,12 +778,14 @@ class _LessonScreenState extends State<LessonScreen> {
           const SizedBox(height: 24),
         ] else if (q.source != null) ...[
           LessonPassage(
-            child: Text(
-              q.source!,
-              style: q.type == LessonQuestionType.written
-                  ? theme.textTheme.headlineSmall
-                  : theme.textTheme.bodyMedium,
-            ),
+            child: q.allowLookup
+                ? _lookupLine(q.source!)
+                : Text(
+                    q.source!,
+                    style: q.type == LessonQuestionType.written
+                        ? theme.textTheme.headlineSmall
+                        : theme.textTheme.bodyMedium,
+                  ),
           ),
           const SizedBox(height: 16),
         ] else if (q.type == LessonQuestionType.choice) ...[
@@ -789,7 +794,13 @@ class _LessonScreenState extends State<LessonScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final line in _content!.dialogue)
-                  Text('— ${line.text.de}', style: theme.textTheme.bodyMedium),
+                  if (q.allowLookup)
+                    _lookupLine('— ${line.text.de}')
+                  else
+                    Text(
+                      '— ${line.text.de}',
+                      style: theme.textTheme.bodyMedium,
+                    ),
               ],
             ),
           ),
@@ -1017,6 +1028,11 @@ class _LessonScreenState extends State<LessonScreen> {
     }
     return '${l10n.lessonCorrectAnswer}: ${question.acceptedAnswers.first}';
   }
+
+  Widget _lookupLine(String line) => Wrap(
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: _dialogueWords(line),
+  );
 
   List<Widget> _dialogueWords(String line) {
     final words = line.split(RegExp(r'\s+'));
