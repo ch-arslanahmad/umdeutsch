@@ -6,7 +6,11 @@ import 'package:umdeutsch/core/widgets/app_icon_button.dart';
 import 'package:umdeutsch/core/widgets/progress_bar.dart';
 import 'package:umdeutsch/preview_app.dart';
 
-const _speakerLow = IconData(0xe44c, fontFamily: 'PhosphorRegular');
+const _speakerLow = IconData(
+  0xe44c,
+  fontFamily: 'PhosphorRegular',
+  fontPackage: 'umdeutsch',
+);
 
 /// Shared lesson navigation and progress summary.
 class LessonHeader extends StatelessWidget {
