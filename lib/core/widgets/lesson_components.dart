@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:umdeutsch/core/widgets/progress_bar.dart';
 import 'package:umdeutsch/preview_app.dart';
 
 /// Shared lesson navigation and progress summary.
+const _closeIcon = IconData(0xe4f6, fontFamily: 'PhosphorRegular');
+const _correctIcon = IconData(0xe184, fontFamily: 'PhosphorRegular');
+const _incorrectIcon = IconData(0xe4f8, fontFamily: 'PhosphorRegular');
+const _almostIcon = IconData(0xe4e2, fontFamily: 'PhosphorRegular');
+
 class LessonHeader extends StatelessWidget {
   const LessonHeader({
     super.key,
@@ -28,7 +32,7 @@ class LessonHeader extends StatelessWidget {
           IconButton(
             onPressed: onClose,
             tooltip: 'Close lesson',
-            icon: const Icon(PhosphorIconsRegular.x),
+            icon: const Icon(_closeIcon),
           ),
           const SizedBox(width: 8),
           Expanded(child: ProgressBar(value: progress)),
@@ -176,18 +180,12 @@ class ExerciseFeedback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (color, icon) = switch (state) {
-      ExerciseFeedbackState.correct => (
-        const Color(0xFF187443),
-        PhosphorIconsRegular.checkCircle,
-      ),
+      ExerciseFeedbackState.correct => (const Color(0xFF187443), _correctIcon),
       ExerciseFeedbackState.incorrect => (
         const Color(0xFFB8382F),
-        PhosphorIconsRegular.xCircle,
+        _incorrectIcon,
       ),
-      ExerciseFeedbackState.almost => (
-        AppTheme.feedbackWarning,
-        PhosphorIconsRegular.warningCircle,
-      ),
+      ExerciseFeedbackState.almost => (AppTheme.feedbackWarning, _almostIcon),
     };
     return Container(
       width: double.infinity,
