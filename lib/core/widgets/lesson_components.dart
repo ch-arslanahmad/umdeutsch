@@ -5,11 +5,6 @@ import 'package:umdeutsch/core/widgets/progress_bar.dart';
 import 'package:umdeutsch/preview_app.dart';
 
 /// Shared lesson navigation and progress summary.
-const _closeIcon = IconData(0xe4f6, fontFamily: 'PhosphorRegular');
-const _correctIcon = IconData(0xe184, fontFamily: 'PhosphorRegular');
-const _incorrectIcon = IconData(0xe4f8, fontFamily: 'PhosphorRegular');
-const _almostIcon = IconData(0xe4e2, fontFamily: 'PhosphorRegular');
-
 class LessonHeader extends StatelessWidget {
   const LessonHeader({
     super.key,
@@ -32,7 +27,7 @@ class LessonHeader extends StatelessWidget {
           IconButton(
             onPressed: onClose,
             tooltip: 'Close lesson',
-            icon: const Icon(_closeIcon),
+            icon: const Icon(Icons.close),
           ),
           const SizedBox(width: 8),
           Expanded(child: ProgressBar(value: progress)),
@@ -180,12 +175,18 @@ class ExerciseFeedback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (color, icon) = switch (state) {
-      ExerciseFeedbackState.correct => (const Color(0xFF187443), _correctIcon),
+      ExerciseFeedbackState.correct => (
+        const Color(0xFF187443),
+        Icons.check_circle_outline,
+      ),
       ExerciseFeedbackState.incorrect => (
         const Color(0xFFB8382F),
-        _incorrectIcon,
+        Icons.cancel_outlined,
       ),
-      ExerciseFeedbackState.almost => (AppTheme.feedbackWarning, _almostIcon),
+      ExerciseFeedbackState.almost => (
+        AppTheme.feedbackWarning,
+        Icons.warning_amber_rounded,
+      ),
     };
     return Container(
       width: double.infinity,

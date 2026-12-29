@@ -4,9 +4,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:umdeutsch/core/widgets/app_button.dart';
 import 'package:umdeutsch/preview_app.dart';
 
-const _scoreIcon = IconData(0xe47c, fontFamily: 'PhosphorRegular');
-const _xpIcon = IconData(0xe2de, fontFamily: 'PhosphorRegular');
-
 /// Summary shown after the first pass through a lesson.
 class LessonResult extends StatelessWidget {
   const LessonResult({
@@ -80,7 +77,7 @@ class LessonResult extends StatelessWidget {
                         children: [
                           Expanded(
                             child: _ResultMetric(
-                              icon: _scoreIcon,
+                              icon: Icons.track_changes,
                               value: '$firstTryScore%',
                               label: scoreLabel,
                               backgroundColor: const Color(0xFFF1F3ED),
@@ -89,7 +86,7 @@ class LessonResult extends StatelessWidget {
                           const SizedBox(width: 12),
                           Expanded(
                             child: _ResultMetric(
-                              icon: _xpIcon,
+                              icon: Icons.bolt,
                               value: '+$xpEarned',
                               label: xpLabel,
                               backgroundColor: xpEarned < lowXpThreshold
