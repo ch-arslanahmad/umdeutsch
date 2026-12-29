@@ -249,18 +249,18 @@ class LessonCatalog {
     ),
     LessonContent(
       id: 'cafe',
-      title: const LessonText(de: 'Im Café bestellen', en: 'Order at a café'),
+      title: const LessonText(de: 'Im Café bestellen', en: 'At a café'),
       goal: const LessonText(
         de: 'Bestelle ein Getränk und bedanke dich.',
         en: 'Order a drink and say thank you.',
       ),
       teaching: const LessonText(
         de: 'Bestelle höflich mit „Ich möchte bitte …“. Getränke stehen oft mit einem unbestimmten Artikel: einen Kaffee, einen Tee.',
-        en: 'Order politely with “Ich möchte bitte …”. Drinks often use an indefinite article: einen Kaffee, einen Tee.',
+        en: 'A guest asks for coffee. The server offers water too.',
       ),
       article: const LessonText(
-        de: 'Nora geht in ein Café. Sie sagt: „Guten Tag. Ich möchte bitte einen Tee.“ Der Kellner fragt: „Noch etwas?“ Nora antwortet: „Nein, danke.“',
-        en: 'Nora goes into a café. She says, “Good day. I would like a tea, please.” The server asks, “Anything else?” Nora replies, “No, thank you.”',
+        de: 'Nora geht in ein Café. Sie sagt: „Ich möchte einen Kaffee, bitte.“ Der Kellner fragt: „Und ein Wasser?“ Nora antwortet: „Ja, bitte.“',
+        en: 'Nora goes into a café. She says, “I would like a coffee, please.” The server asks, “And some water?” Nora replies, “Yes, please.”',
       ),
       grammar: const LessonText(
         de: 'Bei „möchte“ steht die Sache, die du bestellst, danach: Ich möchte einen Tee. „Bitte“ macht die Bitte höflich.',
@@ -270,17 +270,17 @@ class LessonCatalog {
         LessonDialogueLine(
           speaker: 'Nora',
           text: LessonText(
-            de: 'Ich möchte bitte einen Tee.',
-            en: 'I would like a tea, please.',
+            de: 'Ich möchte einen Kaffee, bitte.',
+            en: 'I would like a coffee, please.',
           ),
         ),
         LessonDialogueLine(
           speaker: 'Kellner',
-          text: LessonText(de: 'Noch etwas?', en: 'Anything else?'),
+          text: LessonText(de: 'Und ein Wasser?', en: 'And some water?'),
         ),
         LessonDialogueLine(
           speaker: 'Nora',
-          text: LessonText(de: 'Nein, danke.', en: 'No, thank you.'),
+          text: LessonText(de: 'Ja, bitte.', en: 'Yes, please.'),
         ),
       ],
       vocabulary: const [
@@ -312,7 +312,8 @@ class LessonCatalog {
         LessonQuestion(
           id: 'cafe-teach',
           type: LessonQuestionType.teaching,
-          prompt: 'Order a coffee politely: “I would like a coffee, please.”',
+          prompt:
+              'Bestelle ein Getränk auf Deutsch. / Order a drink in German.',
           acceptedAnswers: [
             'Ich möchte bitte einen Kaffee.',
             'Ich möchte einen Kaffee, bitte.',
@@ -321,9 +322,10 @@ class LessonCatalog {
         LessonQuestion(
           id: 'cafe-reading',
           type: LessonQuestionType.choice,
-          prompt: 'Was bestellt Nora?',
-          choices: ['Einen Tee', 'Ein Wasser', 'Einen Kaffee'],
-          acceptedAnswers: ['Einen Tee'],
+          prompt: 'Was bestellt der Gast? / What did the guest order?',
+          choices: ['Kaffee und Wasser', 'Nur Kaffee', 'Tee und Wasser'],
+          acceptedAnswers: ['Kaffee und Wasser'],
+          explanation: 'Nora bestellt Kaffee, und der Kellner bietet Wasser an. / Nora asks for coffee, and the waiter offers water.',
         ),
         LessonQuestion(
           id: 'cafe-written',
