@@ -20,9 +20,20 @@ class GrammarBlock extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontFamily: 'Manrope',
+            fontWeight: FontWeight.w700,
+            color: AppTheme.textPrimary,
+          ),
+        ),
         const SizedBox(height: 8),
-        child,
+        DefaultTextStyle.merge(
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: AppTheme.textSecondary, height: 1.5),
+          child: child,
+        ),
       ],
     ),
   );
