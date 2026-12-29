@@ -18,7 +18,6 @@ class _HomeCourseSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
-    final progress = courseState.completedLessons / courseState.lessons.length;
     final hasCurrent = courseState.lessons.any(
       (lesson) => lesson.status == HomeLessonStatus.current,
     );
@@ -58,7 +57,11 @@ class _HomeCourseSummary extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        ProgressBar(value: progress),
+        ProgressBar(
+          value: courseState.lessons.isEmpty
+              ? 0
+              : courseState.completedLessons / courseState.lessons.length,
+        ),
         if (!hasCurrent) ...[
           const SizedBox(height: 12),
           _CourseCompleteMessage(

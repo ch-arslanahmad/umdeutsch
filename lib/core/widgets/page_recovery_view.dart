@@ -7,7 +7,7 @@ import 'package:umdeutsch/preview_app.dart';
 const _wifiSlashIcon = IconData(
   0xe4f2,
   fontFamily: 'PhosphorRegular',
-  fontPackage: 'phosphor_flutter',
+  fontPackage: 'umdeutsch',
 );
 
 class PageRecoveryView extends StatelessWidget {
