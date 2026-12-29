@@ -12,12 +12,16 @@ class LessonHeader extends StatelessWidget {
     required this.progress,
     required this.count,
     this.correction = false,
+    this.closeLabel,
+    this.progressLabel,
     required this.onClose,
   });
 
   final double progress;
   final String count;
   final bool correction;
+  final String? closeLabel;
+  final String? progressLabel;
   final VoidCallback onClose;
 
   @override
@@ -33,14 +37,15 @@ class LessonHeader extends StatelessWidget {
         children: [
           IconButton(
             onPressed: onClose,
-            tooltip: AppLocalizations.of(context)!.lessonClose,
+            tooltip: closeLabel ?? AppLocalizations.of(context)!.lessonClose,
             icon: const Icon(Icons.close),
             constraints: const BoxConstraints.tightFor(width: 48, height: 48),
           ),
           const SizedBox(width: 4),
           Expanded(
             child: Semantics(
-              label: AppLocalizations.of(context)!.lessonProgress,
+              label:
+                  progressLabel ?? AppLocalizations.of(context)!.lessonProgress,
               value: '${(progress * 100).round()}%',
               child: ProgressBar(value: progress, correction: correction),
             ),

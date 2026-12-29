@@ -2,7 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:umdeutsch/core/widgets/page_recovery_view.dart';
 import 'package:umdeutsch/data/learner_preferences.dart';
-import 'package:umdeutsch/core/widgets/app_button.dart';
+import 'package:umdeutsch/core/widgets/main_bottom_navigation.dart';
+import 'package:umdeutsch/core/widgets/page_connection_gate.dart';
+import 'package:umdeutsch/core/widgets/profile_immersion_dialog.dart';
+import 'package:umdeutsch/navigation/app_page_route.dart';
+import 'package:umdeutsch/lesson/practice_catalog.dart';
+import 'package:umdeutsch/lesson/practice_repository.dart';
+import 'package:umdeutsch/screens/lesson_screen.dart';
+import 'package:umdeutsch/screens/practice_screen.dart';
+import 'package:umdeutsch/screens/profile_screen.dart';
+import 'package:umdeutsch/screens/settings_screen.dart';
+import 'package:umdeutsch/screens/words_screen.dart';
 import 'package:umdeutsch/data/learner_streak.dart';
 import 'package:umdeutsch/l10n/app_localizations.dart';
 import 'package:umdeutsch/lesson/lesson_question.dart';
@@ -37,6 +47,8 @@ class _MyAppState extends State<MyApp> {
   );
   late final _learnerStreak = LearnerStreak(progress: _progress);
   bool _navigating = false;
+  MainDestination _selectedDestination = MainDestination.home;
+  final _visitedDestinations = <MainDestination>{MainDestination.home};
   late Future<_LaunchDestination> _launchDestination = _resolveInitialScreen();
 
   Future<_LaunchDestination> _resolveInitialScreen() async {
@@ -93,6 +105,10 @@ class _MyAppState extends State<MyApp> {
       record.receipt?['lesson'] ?? unfinishedResult,
       record.celebration,
       record.notice,
+      Set.unmodifiable(record.completed),
+      Set.unmodifiable(record.vocabulary),
+      Set.unmodifiable(record.missedQuestionIds),
+      record.confirmationVariant,
     );
   }
 
@@ -113,6 +129,104 @@ class _MyAppState extends State<MyApp> {
           repository: _lessonRepository,
           onClose: () => Navigator.of(context).pop(),
           onComplete: (result) => Navigator.of(context).pop(result),
+        ),
+      );
+    } finally {
+      _navigating = false;
+      if (mounted) _retryLaunch();
+    }
+  }
+
+  void _selectDestination(MainDestination destination) {
+    if (_selectedDestination == destination) return;
+    setState(() {
+      _selectedDestination = destination;
+      _visitedDestinations.add(destination);
+    });
+  }
+
+  Future<void> _openPractice(
+    BuildContext context,
+    _LaunchDestination destination,
+    PracticeActivity activity,
+  ) async {
+    if (_navigating) return;
+    final questions = PracticeCatalog.questionsFor(
+      activity,
+      destination.completedLessonIds,
+      destination.missedQuestionIds,
+    );
+    if (questions.isEmpty) return;
+    _navigating = true;
+    try {
+      await Navigator.of(context).push<LessonResult?>(
+        AppPageRoute<LessonResult?>(
+          builder: (routeContext) => LessonScreen(
+            lessonId: 'practice-${activity.name}',
+            practiceQuestions: questions,
+            repository: PracticeRepository(
+              progress: _progress,
+              isMissedReview: activity == PracticeActivity.missed,
+            ),
+            onClose: () => Navigator.of(routeContext).pop(),
+            onComplete: (result) => Navigator.of(routeContext).pop(result),
+          ),
+        ),
+      );
+    } finally {
+      _navigating = false;
+      if (mounted) _retryLaunch();
+    }
+  }
+
+  Future<void> _openStreak(BuildContext context) async {
+    if (_navigating) return;
+    _navigating = true;
+    try {
+      await Navigator.of(context).push<void>(
+        AppPageRoute<void>(
+          builder: (routeContext) => PageConnectionGate(
+            child: StreakScreen(
+              streak: _learnerStreak,
+              onDone: () => Navigator.of(routeContext).pop(),
+            ),
+          ),
+        ),
+      );
+    } finally {
+      _navigating = false;
+      if (mounted) _retryLaunch();
+    }
+  }
+
+  Future<void> _openSettings(
+    BuildContext context,
+    _LaunchDestination destination,
+  ) async {
+    if (_navigating) return;
+    _navigating = true;
+    try {
+      await Navigator.of(context).push<void>(
+        AppPageRoute<void>(
+          builder: (routeContext) => PageConnectionGate(
+            child: SettingsScreen(
+              displayName: destination.displayName ?? '',
+              localeCode: destination.localeCode,
+              confirmationVariant: destination.confirmationVariant,
+              onSaveName: (name) async {
+                await widget.preferences.setDisplayName(name);
+                if (mounted) _retryLaunch();
+              },
+              onLocaleChanged: (code) async {
+                await widget.preferences.setLocale(code);
+                if (mounted) _retryLaunch();
+              },
+              onConfirmShown: (next) => _progress.update(
+                (record) => record.confirmationVariant = next,
+              ),
+              onBack: () => Navigator.of(routeContext).pop(),
+            ),
+          ),
         ),
       );
     } finally {
@@ -155,54 +269,29 @@ class _MyAppState extends State<MyApp> {
           isScrollControlled: true,
           isDismissible: false,
           enableDrag: false,
-          showDragHandle: true,
-          builder: (context) => PopScope(
+          showDragHandle: false,
+          backgroundColor: AppTheme.surfaceBase,
+          barrierColor: AppTheme.surfaceBase,
+          shape: const RoundedRectangleBorder(),
+          sheetAnimationStyle: MediaQuery.of(context).disableAnimations
+              ? AnimationStyle.noAnimation
+              : null,
+          builder: (sheetContext) => PopScope(
             canPop: false,
-            child: SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      strings.lessonImmersionCount,
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                    Text(
-                      strings.lessonImmersionTitle,
-                      style: Theme.of(context).textTheme.headlineLarge,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      strings.lessonImmersionBody,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppTheme.actionSecondaryHover,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(strings.lessonImmersionPath),
-                          const SizedBox(height: 8),
-                          Text(
-                            strings.lessonImmersionSteps,
-                            style: Theme.of(context).textTheme.labelLarge,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    AppButton(
-                      buttonText: strings.lessonImmersionContinue,
-                      onPressed: () => Navigator.pop(context, true),
-                    ),
-                  ],
-                ),
+            child: SizedBox(
+              height: MediaQuery.sizeOf(sheetContext).height,
+              child: ProfileImmersionDialog(
+                eyebrow: strings.lessonImmersionCount,
+                title: strings.lessonImmersionTitle,
+                description: strings.lessonImmersionBody,
+                guideDescription: strings.lessonImmersionPath,
+                guideSteps: const [
+                  (label: 'Profil', translation: 'Profile'),
+                  (label: 'Einstellungen', translation: 'Settings'),
+                  (label: 'Sprache', translation: 'Language'),
+                ],
+                primaryLabel: strings.lessonImmersionContinue,
+                onPrimary: () => Navigator.of(sheetContext).pop(true),
               ),
             ),
           ),
@@ -251,11 +340,7 @@ class _MyAppState extends State<MyApp> {
                 return PageRecoveryView(
                   title: strings.homeLocalDataTitle,
                   description: strings.homeLocalDataDescription,
-                  icon: const IconData(
-                    0xe4e2,
-                    fontFamily: 'PhosphorRegular',
-                    fontPackage: 'umdeutsch',
-                  ),
+                  icon: const IconData(0xe4e2, fontFamily: 'PhosphorRegular'),
                   retryLabel: strings.homeRetry,
                   onRetry: _retryLaunch,
                   isCritical: true,
@@ -272,25 +357,71 @@ class _MyAppState extends State<MyApp> {
                     (_) => _continuePending(context, destination),
                   );
                 }
-                return HomeScreen(
-                  displayName: displayName,
-                  courseState: destination.courseState,
-                  resumeLessonId: destination.resumeLessonId,
-                  onLessonSelected: (lessonId) =>
-                      _openLesson(context, lessonId),
-                  onResumeLessonSelected: (lessonId) =>
-                      _openLesson(context, lessonId),
-                  streakCount: destination.streakCount,
-                  experiencePoints: destination.experiencePoints,
-                  learnedWordCount: destination.learnedWordCount,
-                  onStreakPressed: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) => StreakScreen(
-                        streak: _learnerStreak,
-                        onDone: () => Navigator.of(context).pop(),
-                      ),
-                    ),
-                  ),
+                return IndexedStack(
+                  index: _selectedDestination.index,
+                  sizing: StackFit.expand,
+                  children: [
+                    for (final tab in MainDestination.values)
+                      if (!_visitedDestinations.contains(tab))
+                        const SizedBox.shrink()
+                      else
+                        switch (tab) {
+                          MainDestination.home => HomeScreen(
+                            displayName: displayName,
+                            courseState: destination.courseState,
+                            resumeLessonId: destination.resumeLessonId,
+                            onLessonSelected: (lessonId) =>
+                                _openLesson(context, lessonId),
+                            onResumeLessonSelected: (lessonId) =>
+                                _openLesson(context, lessonId),
+                            onPracticeSelected: () =>
+                                _selectDestination(MainDestination.practice),
+                            onDestinationSelected: _selectDestination,
+                            streakCount: destination.streakCount,
+                            experiencePoints: destination.experiencePoints,
+                            learnedWordCount: destination.learnedWordCount,
+                            onStreakPressed: () => _openStreak(context),
+                          ),
+                          MainDestination.practice => PracticeScreen(
+                            displayName: displayName,
+                            streakCount: destination.streakCount,
+                            experiencePoints: destination.experiencePoints,
+                            completedLessonIds: destination.completedLessonIds,
+                            missedQuestionIds: destination.missedQuestionIds,
+                            onDestinationSelected: _selectDestination,
+                            onStreakPressed: () => _openStreak(context),
+                            onStartActivity: (activity) =>
+                                _openPractice(context, destination, activity),
+                          ),
+                          MainDestination.words => WordsScreen(
+                            displayName: displayName,
+                            streakCount: destination.streakCount,
+                            experiencePoints: destination.experiencePoints,
+                            learnedWordIds: destination.learnedWordIds,
+                            active:
+                                _selectedDestination == MainDestination.words,
+                            onDestinationSelected: _selectDestination,
+                            onStreakPressed: () => _openStreak(context),
+                            onRetry: () async => _retryLaunch(),
+                          ),
+                          MainDestination.profile => PageConnectionGate(
+                            child: ProfileScreen(
+                              displayName: displayName,
+                              streakCount: destination.streakCount,
+                              experiencePoints: destination.experiencePoints,
+                              learnedWordCount: destination.learnedWordCount,
+                              completedLessonCount:
+                                  destination.courseState.completedLessons,
+                              totalLessonCount:
+                                  destination.courseState.lessons.length,
+                              onDestinationSelected: _selectDestination,
+                              onStreakPressed: () => _openStreak(context),
+                              onSettings: () =>
+                                  _openSettings(context, destination),
+                            ),
+                          ),
+                        },
+                  ],
                 );
               }
               return WelcomeScreen(
@@ -325,7 +456,11 @@ class _LaunchDestination {
       learnedWordCount = 0,
       resultLesson = null,
       celebration = null,
-      notice = false;
+      notice = false,
+      completedLessonIds = const {},
+      learnedWordIds = const {},
+      missedQuestionIds = const {},
+      confirmationVariant = 0;
 
   const _LaunchDestination.home(
     this.displayName,
@@ -338,6 +473,10 @@ class _LaunchDestination {
     this.resultLesson,
     this.celebration,
     this.notice,
+    this.completedLessonIds,
+    this.learnedWordIds,
+    this.missedQuestionIds,
+    this.confirmationVariant,
   );
 
   final String? resultLesson, celebration;
@@ -345,4 +484,6 @@ class _LaunchDestination {
   final int streakCount;
   final int experiencePoints;
   final int learnedWordCount;
+  final Set<String> completedLessonIds, learnedWordIds, missedQuestionIds;
+  final int confirmationVariant;
 }

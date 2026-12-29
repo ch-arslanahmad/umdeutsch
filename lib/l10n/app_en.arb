@@ -185,5 +185,109 @@
   "lessonResultScoreDetail": "{correct} / {total} correct",
   "@lessonResultScoreDetail": {"placeholders": {"correct": {"type": "int"}, "total": {"type": "int"}}},
   "lessonXpEarned": "+{count} XP",
-  "@lessonXpEarned": {"placeholders": {"count": {"type": "int"}}}
+  "@lessonXpEarned": {"placeholders": {"count": {"type": "int"}}},
+  "wordsSearchHint": "Search German or English",
+  "wordsRecentlyLearned": "Recently learned",
+  "wordsMatchCount": "{count, plural, one{1 match} other{{count} matches}}",
+  "wordsLoadMore": "Load more",
+  "wordsClearSearch": "Clear search",
+  "wordsNoMatchesTitle": "No matching words",
+  "wordsNoMatchesDescription": "Try a different German or English word.",
+  "wordsFirstTitle": "Your words start here",
+  "wordsFirstDescription": "Finish your first lesson to see the words you learned.",
+  "wordsStartLesson": "Start a lesson",
+  "wordsErrorTitle": "Couldn’t load words",
+  "wordsErrorDescription": "Try loading your learned words again.",
+  "wordsLoading": "Loading learned words",
+  "wordsMasculine": "noun, masculine",
+  "wordsFeminine": "noun, feminine",
+  "wordsNeuter": "noun, neuter",
+  "wordsAudioUnavailable": "Pronunciation unavailable",
+  "@wordsMatchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCourseLabel": "German · A1",
+  "profileLessonsCompleted": "{completed} of {total} lessons completed",
+  "profileStreak": "Streak",
+  "settingsTitle": "Settings",
+  "settingsTitleTooltip": "Einstellungen",
+  "settingsDisplayName": "Display name",
+  "settingsNameHelp": "Saved on this device.",
+  "settingsSaveName": "Save name",
+  "settingsLanguage": "Language",
+  "settingsLanguageTooltip": "Sprache",
+  "settingsGerman": "German (Deutsch)",
+  "settingsLanguageHelp": "Press and hold a label to see it in German.",
+  "settingsSaveError": "Couldn’t save your changes. Try again.",
+  "settingsImmersionEyebrow": "SPRACHE",
+  "settingsImmersionTitleA": "Noch ein bisschen Deutsch?",
+  "settingsImmersionBodyA": "German helps you practise every day. Choose what works for you.",
+  "settingsImmersionTitleB": "Bitte, bitte! Bleib noch ein bisschen bei Deutsch.",
+  "settingsImmersionBodyB": "Pretty please? A little more German! Think German, speak German, be a little German.",
+  "settingsKeepGerman": "Deutsch behalten",
+  "settingsSwitchEnglish": "Zu Englisch wechseln",
+  "settingsRecommended": "Empfohlen für die Immersion",
+  "settingsReassurance": "Du kannst die Sprache jederzeit wieder ändern.",
+  "@profileLessonsCompleted": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceQuestionCount": "{count, plural, =1{1 question} other{{count} questions}}",
+  "@practiceQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceMixedTitle": "Mixed practice",
+  "practiceMixedDescription": "Read, write, listen and build a sentence.",
+  "practiceStart": "Start practice",
+  "practiceMissedTitle": "Missed questions",
+  "practiceMissedCount": "{count} to review",
+  "@practiceMissedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceCaughtUp": "All caught up",
+  "practiceVocabTitle": "Vocabulary",
+  "practiceVocabDescription": "Articles and pictures",
+  "practiceReadGerman": "Read in German",
+  "practiceAnswerEnglish": "Answer in English",
+  "practiceReadEnglish": "Read in English",
+  "practiceAnswerGerman": "Answer in German",
+  "practiceWriteGerman": "Write in German",
+  "practiceWriteDescription": "Translate a short text",
+  "practiceFirstUseTitle": "Ready to practise?",
+  "practiceFirstUseDescription": "Finish your first lesson to unlock review.",
+  "practiceGoHome": "Go to Home",
+  "practiceCompleteTitle": "Practice complete",
+  "practiceReviewedLabel": "Reviewed",
+  "practiceReviewedDetail": "Questions",
+  "practiceLeaveTitle": "Leave practice?",
+  "practiceLeaveBody": "This round won’t count. You can start again anytime.",
+  "practiceLeave": "Leave practice",
+  "practiceLoading": "Getting your practice ready",
+  "practiceLoadError": "Couldn’t load practice",
+  "practiceLoadRetry": "Try opening practice again.",
+  "practiceSaveRetry": "Try again before leaving practice.",
+  "practiceCompletedMessage": "Great work. Keep practising.",
+  "practiceRepairedMessage": "All mistakes corrected.",
+  "practiceNoScoreMessage": "No questions were scored.",
+  "practiceClose": "Close practice",
+  "practiceProgress": "Practice progress",
+  "practiceListenPrompt": "Listen to the audio"
 }

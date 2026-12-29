@@ -1,50 +1,72 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:umdeutsch/preview_app.dart';
 
-/// Inline vocabulary lookup with a visible focus and selected treatment.
-class TappableWord extends StatefulWidget {
-  const TappableWord({
+/// One two-tap lookup interaction for inline words and vocabulary rows.
+/// The caller supplies the presentation, so list entries need no dotted cue.
+class WordLookupTarget extends StatefulWidget {
+  const WordLookupTarget({
     super.key,
+    required this.child,
     required this.label,
-    this.onTap,
-    this.tooltip,
+    this.gloss,
+    this.onLookup,
     this.selected = false,
+    this.tooltipVerticalOffset = 28,
   });
+
+  final Widget child;
   final String label;
-  final Future<void> Function()? onTap;
-  final String? tooltip;
+  final String? gloss;
+  final Future<void> Function()? onLookup;
   final bool selected;
+  final double tooltipVerticalOffset;
 
   @override
-  State<TappableWord> createState() => _TappableWordState();
+  State<WordLookupTarget> createState() => _WordLookupTargetState();
 }
 
-class _TappableWordState extends State<TappableWord> {
+class _WordLookupTargetState extends State<WordLookupTarget> {
   final _tooltipKey = GlobalKey<TooltipState>();
   final _focusNode = FocusNode();
+  Timer? _glossTimer;
   bool _glossVisible = false;
 
   void _dismiss() {
+    _glossTimer?.cancel();
+    _glossTimer = null;
     if (!_glossVisible) return;
     _glossVisible = false;
     Tooltip.dismissAllToolTips();
   }
 
   Future<void> _tap() async {
-    if (_glossVisible && widget.onTap != null) {
+    if (_glossVisible && widget.onLookup != null) {
       _dismiss();
-      await widget.onTap!();
+      await widget.onLookup!();
       if (mounted) _focusNode.requestFocus();
-    } else if (widget.tooltip != null) {
+    } else if (widget.gloss != null) {
       _glossVisible = true;
       _tooltipKey.currentState?.ensureTooltipVisible();
+      _glossTimer?.cancel();
+      _glossTimer = Timer(const Duration(seconds: 3), _dismiss);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant WordLookupTarget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.label != widget.label || oldWidget.gloss != widget.gloss) {
+      _dismiss();
     }
   }
 
   @override
   void dispose() {
+    _glossTimer?.cancel();
     _focusNode.dispose();
     super.dispose();
   }
@@ -54,8 +76,21 @@ class _TappableWordState extends State<TappableWord> {
     onTapOutside: (_) => _dismiss(),
     child: Tooltip(
       key: _tooltipKey,
-      message: widget.tooltip ?? '',
+      message: widget.gloss ?? '',
       triggerMode: TooltipTriggerMode.manual,
+      preferBelow: false,
+      verticalOffset: widget.tooltipVerticalOffset,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppTheme.textPrimary,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      textStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
+        color: Colors.white,
+        fontSize: 14,
+        height: 20 / 14,
+        fontWeight: FontWeight.w600,
+      ),
       child: Semantics(
         button: true,
         label: widget.label,
@@ -69,28 +104,57 @@ class _TappableWordState extends State<TappableWord> {
             onFocusChange: (focused) {
               if (!focused) _dismiss();
             },
-            onTap: _tap,
+            onTap: widget.gloss == null ? null : _tap,
             borderRadius: BorderRadius.circular(8),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Text(
-                    widget.label,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.secondary,
-                      decoration: TextDecoration.underline,
-                      decorationStyle: TextDecorationStyle.dotted,
-                      decorationColor: Theme.of(context).colorScheme.secondary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            focusColor: AppTheme.actionSecondaryHover,
+            hoverColor: AppTheme.actionSecondaryHover,
+            highlightColor: AppTheme.actionSecondaryPressed,
+            child: widget.child,
           ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Inline vocabulary lookup with a visible focus and selected treatment.
+class TappableWord extends StatelessWidget {
+  const TappableWord({
+    super.key,
+    required this.label,
+    this.onTap,
+    this.tooltip,
+    this.selected = false,
+  });
+
+  final String label;
+  final Future<void> Function()? onTap;
+  final String? tooltip;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) => WordLookupTarget(
+    label: label,
+    gloss: tooltip,
+    onLookup: onTap,
+    selected: selected,
+    tooltipVerticalOffset: 16,
+    // Inline text follows the 28 dp reading rhythm. The row/chip targets
+    // remain independently sized; enlarging each inline word to a full-height
+    // button would make ordinary reading unnecessarily sparse.
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: AppTheme.actionLink,
+          fontSize: 16,
+          height: 24 / 16,
+          fontWeight: FontWeight.w400,
+          letterSpacing: 0,
+          decoration: TextDecoration.underline,
+          decorationStyle: TextDecorationStyle.dotted,
+          decorationColor: AppTheme.actionLink,
         ),
       ),
     ),

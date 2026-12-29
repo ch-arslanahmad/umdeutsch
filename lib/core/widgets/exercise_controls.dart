@@ -461,7 +461,7 @@ class LabeledTextAnswerField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hint,
           filled: true,
-          fillColor: const Color(0xFFF1F3ED),
+          fillColor: AppTheme.surfaceSunken,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: const BorderSide(color: AppTheme.borderSubtle),

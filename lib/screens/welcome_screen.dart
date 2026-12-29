@@ -1,3 +1,4 @@
+import 'package:umdeutsch/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:umdeutsch/core/widgets/animated_mascot.dart';
@@ -74,8 +75,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             strings.welcomeDescription,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
-                                  fontFamily: 'Atkinson Hyperlegible Next',
-                                  color: const Color(0xFF35544D),
+                                  fontFamily: AppTheme.bodyFont,
+                                  color: AppTheme.textSecondary,
                                 ),
                             textAlign: TextAlign.center,
                           ),
