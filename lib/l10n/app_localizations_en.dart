@@ -189,4 +189,151 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genericLearner => 'Learner';
+
+  @override
+  String get lessonClose => 'Close lesson';
+
+  @override
+  String get lessonContinue => 'Continue';
+
+  @override
+  String get lessonCheck => 'Check answer';
+
+  @override
+  String get lessonDone => 'Done';
+
+  @override
+  String get lessonExerciseLabel => 'Your turn';
+
+  @override
+  String get lessonReadingLabel => 'A short story';
+
+  @override
+  String get lessonGrammarLabel => 'Grammar tip';
+
+  @override
+  String get lessonCorrection => 'Review';
+
+  @override
+  String get lessonCorrectionHint => 'Let’s practice that one again.';
+
+  @override
+  String get lessonGreeting => 'Guten Tag';
+
+  @override
+  String get lessonGreetingTeaching =>
+      'Use “Guten Tag” to greet someone during the day. It is a polite, everyday phrase.';
+
+  @override
+  String get lessonGreetingMeaning => 'Good day / Hello';
+
+  @override
+  String get lessonFormalQuestion => 'Wie geht es Ihnen?';
+
+  @override
+  String get lessonFormalTeaching =>
+      '“Wie geht es Ihnen?” is a polite way to ask “How are you?” Use “Ihnen” when speaking formally.';
+
+  @override
+  String get lessonChoicePrompt => 'Which phrase means “Good day / Hello”?';
+
+  @override
+  String get lessonChoiceGoodMorning => 'Guten Morgen';
+
+  @override
+  String get lessonChoiceGoodNight => 'Gute Nacht';
+
+  @override
+  String get lessonWrittenPrompt => 'Write “How are you?” in formal German.';
+
+  @override
+  String get lessonWrittenHint => 'Type your answer in German';
+
+  @override
+  String get lessonYourAnswer => 'Your answer';
+
+  @override
+  String get lessonListeningPrompt =>
+      'Listen and choose the greeting you hear.';
+
+  @override
+  String get lessonWordBankPrompt =>
+      'Build the formal question: “How are you?”';
+
+  @override
+  String get lessonWordWie => 'Wie';
+
+  @override
+  String get lessonWordGeht => 'geht';
+
+  @override
+  String get lessonWordEs => 'es';
+
+  @override
+  String get lessonWordIhnen => 'Ihnen?';
+
+  @override
+  String get lessonWordBankAnswer => 'Wie geht es Ihnen?';
+
+  @override
+  String get lessonYourSentence => 'Your sentence';
+
+  @override
+  String get lessonWordBankEmpty => 'Tap words to build your answer';
+
+  @override
+  String get lessonWordBankClear => 'Clear sentence';
+
+  @override
+  String get lessonMoveLeft => 'Move left';
+
+  @override
+  String get lessonMoveRight => 'Move right';
+
+  @override
+  String get lessonReplayAudio => 'Play audio';
+
+  @override
+  String get lessonCantListen => 'Can’t listen now';
+
+  @override
+  String get lessonCorrect => 'That’s right!';
+
+  @override
+  String get lessonAlmost => 'Almost there';
+
+  @override
+  String get lessonAlmostHint => 'Try once more — you’re close.';
+
+  @override
+  String get lessonNotQuite => 'Not quite. We’ll review this at the end.';
+
+  @override
+  String get lessonTryAgain => 'Try again';
+
+  @override
+  String get lessonCorrectAnswer => 'Correct answer';
+
+  @override
+  String get lessonFirstTryScore => 'First-try score';
+
+  @override
+  String get lessonXpEarnedLabel => 'XP earned';
+
+  @override
+  String get lessonTapToListen => 'Tap to listen';
+
+  @override
+  String get lessonAudioPlayed => 'Audio played · tap to replay';
+
+  @override
+  String get lessonCompleteTitle => 'Lesson complete!';
+
+  @override
+  String get lessonResultMessage => 'Great work. Keep building your German.';
+
+  @override
+  String lessonXpEarned(int count) {
+    return '+$count XP';
+  }
 }

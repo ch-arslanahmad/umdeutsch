@@ -193,4 +193,152 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get genericLearner => 'Lernende';
+
+  @override
+  String get lessonClose => 'Lektion schließen';
+
+  @override
+  String get lessonContinue => 'Weiter';
+
+  @override
+  String get lessonCheck => 'Antwort prüfen';
+
+  @override
+  String get lessonDone => 'Fertig';
+
+  @override
+  String get lessonExerciseLabel => 'Du bist dran';
+
+  @override
+  String get lessonReadingLabel => 'Eine kurze Geschichte';
+
+  @override
+  String get lessonGrammarLabel => 'Grammatiktipp';
+
+  @override
+  String get lessonCorrection => 'Wiederholung';
+
+  @override
+  String get lessonCorrectionHint => 'Üben wir diese Frage noch einmal.';
+
+  @override
+  String get lessonGreeting => 'Guten Tag';
+
+  @override
+  String get lessonGreetingTeaching =>
+      'Mit „Guten Tag“ begrüßt du jemanden tagsüber. Es ist eine höfliche, alltägliche Wendung.';
+
+  @override
+  String get lessonGreetingMeaning => 'Good day / Hello';
+
+  @override
+  String get lessonFormalQuestion => 'Wie geht es Ihnen?';
+
+  @override
+  String get lessonFormalTeaching =>
+      '„Wie geht es Ihnen?“ ist eine höfliche Frage nach dem Befinden. „Ihnen“ verwendest du in der formellen Anrede.';
+
+  @override
+  String get lessonChoicePrompt =>
+      'Welche Wendung bedeutet „Good day / Hello“?';
+
+  @override
+  String get lessonChoiceGoodMorning => 'Guten Morgen';
+
+  @override
+  String get lessonChoiceGoodNight => 'Gute Nacht';
+
+  @override
+  String get lessonWrittenPrompt =>
+      'Schreibe „How are you?“ auf formellem Deutsch.';
+
+  @override
+  String get lessonWrittenHint => 'Tippe deine Antwort auf Deutsch';
+
+  @override
+  String get lessonYourAnswer => 'Deine Antwort';
+
+  @override
+  String get lessonListeningPrompt => 'Höre zu und wähle die Begrüßung aus.';
+
+  @override
+  String get lessonWordBankPrompt => 'Bilde die formelle Frage: „How are you?“';
+
+  @override
+  String get lessonWordWie => 'Wie';
+
+  @override
+  String get lessonWordGeht => 'geht';
+
+  @override
+  String get lessonWordEs => 'es';
+
+  @override
+  String get lessonWordIhnen => 'Ihnen?';
+
+  @override
+  String get lessonWordBankAnswer => 'Wie geht es Ihnen?';
+
+  @override
+  String get lessonYourSentence => 'Dein Satz';
+
+  @override
+  String get lessonWordBankEmpty =>
+      'Tippe auf Wörter, um deine Antwort zu bilden';
+
+  @override
+  String get lessonWordBankClear => 'Satz leeren';
+
+  @override
+  String get lessonMoveLeft => 'Nach links verschieben';
+
+  @override
+  String get lessonMoveRight => 'Nach rechts verschieben';
+
+  @override
+  String get lessonReplayAudio => 'Audio abspielen';
+
+  @override
+  String get lessonCantListen => 'Kannst du gerade nicht hören?';
+
+  @override
+  String get lessonCorrect => 'Richtig!';
+
+  @override
+  String get lessonAlmost => 'Fast geschafft';
+
+  @override
+  String get lessonAlmostHint => 'Versuch es noch einmal – du bist nah dran.';
+
+  @override
+  String get lessonNotQuite => 'Noch nicht ganz. Wir wiederholen das am Ende.';
+
+  @override
+  String get lessonTryAgain => 'Noch einmal versuchen';
+
+  @override
+  String get lessonCorrectAnswer => 'Richtige Antwort';
+
+  @override
+  String get lessonFirstTryScore => 'Beim ersten Versuch';
+
+  @override
+  String get lessonXpEarnedLabel => 'XP erhalten';
+
+  @override
+  String get lessonTapToListen => 'Zum Anhören tippen';
+
+  @override
+  String get lessonAudioPlayed => 'Audio abgespielt · zum Wiederholen tippen';
+
+  @override
+  String get lessonCompleteTitle => 'Lektion abgeschlossen!';
+
+  @override
+  String get lessonResultMessage => 'Gut gemacht. Lerne weiter Deutsch.';
+
+  @override
+  String lessonXpEarned(int count) {
+    return '+$count XP';
+  }
 }

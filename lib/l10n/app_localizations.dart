@@ -418,6 +418,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Learner'**
   String get genericLearner;
+
+  /// No description provided for @lessonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close lesson'**
+  String get lessonClose;
+
+  /// No description provided for @lessonContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get lessonContinue;
+
+  /// No description provided for @lessonCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check answer'**
+  String get lessonCheck;
+
+  /// No description provided for @lessonDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get lessonDone;
+
+  /// No description provided for @lessonExerciseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn'**
+  String get lessonExerciseLabel;
+
+  /// No description provided for @lessonReadingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'A short story'**
+  String get lessonReadingLabel;
+
+  /// No description provided for @lessonGrammarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Grammar tip'**
+  String get lessonGrammarLabel;
+
+  /// No description provided for @lessonCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get lessonCorrection;
+
+  /// No description provided for @lessonCorrectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s practice that one again.'**
+  String get lessonCorrectionHint;
+
+  /// No description provided for @lessonGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Guten Tag'**
+  String get lessonGreeting;
+
+  /// No description provided for @lessonGreetingTeaching.
+  ///
+  /// In en, this message translates to:
+  /// **'Use “Guten Tag” to greet someone during the day. It is a polite, everyday phrase.'**
+  String get lessonGreetingTeaching;
+
+  /// No description provided for @lessonGreetingMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good day / Hello'**
+  String get lessonGreetingMeaning;
+
+  /// No description provided for @lessonFormalQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Wie geht es Ihnen?'**
+  String get lessonFormalQuestion;
+
+  /// No description provided for @lessonFormalTeaching.
+  ///
+  /// In en, this message translates to:
+  /// **'“Wie geht es Ihnen?” is a polite way to ask “How are you?” Use “Ihnen” when speaking formally.'**
+  String get lessonFormalTeaching;
+
+  /// No description provided for @lessonChoicePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Which phrase means “Good day / Hello”?'**
+  String get lessonChoicePrompt;
+
+  /// No description provided for @lessonChoiceGoodMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Guten Morgen'**
+  String get lessonChoiceGoodMorning;
+
+  /// No description provided for @lessonChoiceGoodNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Gute Nacht'**
+  String get lessonChoiceGoodNight;
+
+  /// No description provided for @lessonWrittenPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Write “How are you?” in formal German.'**
+  String get lessonWrittenPrompt;
+
+  /// No description provided for @lessonWrittenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your answer in German'**
+  String get lessonWrittenHint;
+
+  /// No description provided for @lessonYourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get lessonYourAnswer;
+
+  /// No description provided for @lessonListeningPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen and choose the greeting you hear.'**
+  String get lessonListeningPrompt;
+
+  /// No description provided for @lessonWordBankPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Build the formal question: “How are you?”'**
+  String get lessonWordBankPrompt;
+
+  /// No description provided for @lessonWordWie.
+  ///
+  /// In en, this message translates to:
+  /// **'Wie'**
+  String get lessonWordWie;
+
+  /// No description provided for @lessonWordGeht.
+  ///
+  /// In en, this message translates to:
+  /// **'geht'**
+  String get lessonWordGeht;
+
+  /// No description provided for @lessonWordEs.
+  ///
+  /// In en, this message translates to:
+  /// **'es'**
+  String get lessonWordEs;
+
+  /// No description provided for @lessonWordIhnen.
+  ///
+  /// In en, this message translates to:
+  /// **'Ihnen?'**
+  String get lessonWordIhnen;
+
+  /// No description provided for @lessonWordBankAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Wie geht es Ihnen?'**
+  String get lessonWordBankAnswer;
+
+  /// No description provided for @lessonYourSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sentence'**
+  String get lessonYourSentence;
+
+  /// No description provided for @lessonWordBankEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap words to build your answer'**
+  String get lessonWordBankEmpty;
+
+  /// No description provided for @lessonWordBankClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear sentence'**
+  String get lessonWordBankClear;
+
+  /// No description provided for @lessonMoveLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get lessonMoveLeft;
+
+  /// No description provided for @lessonMoveRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get lessonMoveRight;
+
+  /// No description provided for @lessonReplayAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Play audio'**
+  String get lessonReplayAudio;
+
+  /// No description provided for @lessonCantListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t listen now'**
+  String get lessonCantListen;
+
+  /// No description provided for @lessonCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'That’s right!'**
+  String get lessonCorrect;
+
+  /// No description provided for @lessonAlmost.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost there'**
+  String get lessonAlmost;
+
+  /// No description provided for @lessonAlmostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try once more — you’re close.'**
+  String get lessonAlmostHint;
+
+  /// No description provided for @lessonNotQuite.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite. We’ll review this at the end.'**
+  String get lessonNotQuite;
+
+  /// No description provided for @lessonTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get lessonTryAgain;
+
+  /// No description provided for @lessonCorrectAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answer'**
+  String get lessonCorrectAnswer;
+
+  /// No description provided for @lessonFirstTryScore.
+  ///
+  /// In en, this message translates to:
+  /// **'First-try score'**
+  String get lessonFirstTryScore;
+
+  /// No description provided for @lessonXpEarnedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'XP earned'**
+  String get lessonXpEarnedLabel;
+
+  /// No description provided for @lessonTapToListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to listen'**
+  String get lessonTapToListen;
+
+  /// No description provided for @lessonAudioPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio played · tap to replay'**
+  String get lessonAudioPlayed;
+
+  /// No description provided for @lessonCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson complete!'**
+  String get lessonCompleteTitle;
+
+  /// No description provided for @lessonResultMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Great work. Keep building your German.'**
+  String get lessonResultMessage;
+
+  /// No description provided for @lessonXpEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} XP'**
+  String lessonXpEarned(int count);
 }
 
 class _AppLocalizationsDelegate
