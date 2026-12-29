@@ -12,6 +12,8 @@ class LessonSession {
     List<String> correctionQueue = const [],
     this.position = 0,
     this.phase = LessonSessionPhase.firstPass,
+    this.feedback,
+    this.teachingDetails = false,
     this.result,
   }) : questions = List.unmodifiable(questions),
        drafts = Map.unmodifiable(drafts),
@@ -32,6 +34,29 @@ class LessonSession {
   final int position;
   final LessonSessionPhase phase;
   final LessonResult? result;
+  final LessonAttemptOutcome? feedback;
+  final bool teachingDetails;
+
+  bool get hasProgress =>
+      position > 0 ||
+      teachingDetails ||
+      progress.isNotEmpty ||
+      drafts.values.any((value) => value?.trim().isNotEmpty == true);
+
+  LessonSession showDetails() => _copy(teachingDetails: true);
+  LessonSession showFeedback(LessonAttemptOutcome value) =>
+      _copy(feedback: value);
+  LessonSession dismissFeedback() => _copy(clearFeedback: true);
+
+  int get correctionTotal => progress.values
+      .where(
+        (p) =>
+            p.firstAttempt?.outcome == LessonAttemptOutcome.incorrect ||
+            (p.firstAttempt?.outcome == LessonAttemptOutcome.almost &&
+                p.attempts.length > 1 &&
+                p.attempts[1].outcome == LessonAttemptOutcome.incorrect),
+      )
+      .length;
 
   LessonQuestion? get currentQuestion {
     if (phase == LessonSessionPhase.firstPass) {
@@ -73,8 +98,7 @@ class LessonSession {
       ),
     };
     final queue = [...correctionQueue];
-    if (outcome == LessonAttemptOutcome.incorrect ||
-        outcome == LessonAttemptOutcome.almost) {
+    if (outcome == LessonAttemptOutcome.incorrect) {
       if (!queue.contains(questionId)) queue.add(questionId);
     }
     return _copy(progress: updated, correctionQueue: queue);
@@ -196,22 +220,20 @@ class LessonSession {
   LessonSession complete({required int xp}) {
     if (phase == LessonSessionPhase.complete && result != null) return this;
     if (phase != LessonSessionPhase.complete) return this;
-    final first = progress.values
-        .map((item) => item.firstAttempt)
-        .whereType<LessonQuestionAttempt>();
-    final scored = first
-        .where((attempt) => attempt.outcome != LessonAttemptOutcome.skipped)
-        .toList();
+    final scored = <LessonQuestionAttempt>[];
+    var skipped = 0;
+    for (final q in questions) {
+      final p = progress[q.id];
+      if (p == null || !p.hasFirstAttempt || !q.scored) continue;
+      if (p.attempts.any((a) => a.outcome == LessonAttemptOutcome.skipped)) {
+        skipped++;
+      } else {
+        scored.add(p.firstAttempt!);
+      }
+    }
     final correct = scored
-        .where((attempt) => attempt.outcome == LessonAttemptOutcome.correct)
+        .where((a) => a.outcome == LessonAttemptOutcome.correct)
         .length;
-    final skipped = first
-        .where((attempt) => attempt.outcome == LessonAttemptOutcome.skipped)
-        .length;
-    final accuracy = scored.isEmpty ? 0.0 : correct / scored.length;
-    final resolvedXp = scored.isEmpty
-        ? 0
-        : (20 * accuracy).round().clamp(5, 20).toInt();
     return _copy(
       result: LessonResult(
         lessonId: lessonId,
@@ -219,7 +241,7 @@ class LessonSession {
         eligibleScoredCount: scored.length,
         firstTryCorrectCount: correct,
         skippedCount: skipped,
-        xp: resolvedXp,
+        xp: scored.isEmpty ? 0 : xp,
       ),
     );
   }
@@ -230,6 +252,9 @@ class LessonSession {
     List<String>? correctionQueue,
     int? position,
     LessonSessionPhase? phase,
+    LessonAttemptOutcome? feedback,
+    bool clearFeedback = false,
+    bool? teachingDetails,
     LessonResult? result,
   }) => LessonSession(
     lessonId: lessonId,
@@ -240,6 +265,8 @@ class LessonSession {
     correctionQueue: correctionQueue ?? this.correctionQueue,
     position: position ?? this.position,
     phase: phase ?? this.phase,
+    feedback: clearFeedback ? null : feedback ?? this.feedback,
+    teachingDetails: teachingDetails ?? this.teachingDetails,
     result: result ?? this.result,
   );
 }
