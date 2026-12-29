@@ -50,6 +50,8 @@ class _TappableWordState extends State<TappableWord> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
                 child: Text(
                   widget.label,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(

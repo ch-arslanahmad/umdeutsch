@@ -621,7 +621,9 @@ class _LessonScreenState extends State<LessonScreen> {
     final content = _content;
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
-    final prompt = _localizedQuestionText(question, language);
+    final prompt = content == null
+        ? _localizedQuestionText(question, language)
+        : goal;
     final teaching = content == null
         ? question.explanation ?? question.prompt
         : language == 'de'
@@ -692,7 +694,7 @@ class _LessonScreenState extends State<LessonScreen> {
                             color: AppTheme.textSecondary,
                           ),
                         ),
-                        ..._dialogueWords(line.text.de, content, language),
+                        ..._dialogueWords(line.text.de),
                       ],
                     ),
                   ),
@@ -726,11 +728,7 @@ class _LessonScreenState extends State<LessonScreen> {
     return '${l10n.lessonNotQuite} ${l10n.lessonCorrectAnswer}: ${_localizedText(question.acceptedAnswers.join(' / '), language)}';
   }
 
-  List<Widget> _dialogueWords(
-    String line,
-    LessonContent content,
-    String language,
-  ) {
+  List<Widget> _dialogueWords(String line) {
     final words = line.split(RegExp(r'\s+'));
     return [
       for (final word in words) ...[
