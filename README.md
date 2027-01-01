@@ -1,4 +1,4 @@
-# umDeutsch
+# <img src="assets/branding/mascot-peekaboo.svg" alt="" width="48" > umDeutsch <img src="assets/branding/mascot-icon.png" alt="" width="48" >
 
 _Switch your world to German._
 
@@ -7,6 +7,54 @@ umDeutsch is a German learning app for beginners. In a café lesson, for example
 > After 997 days of learning German with Duolingo, I wanted to build a German-learning app centred on practical language proficiency, structured CEFR-aligned progression and gradual immersion.
 >
 > The app starts with A1 and is designed to progress through higher CEFR levels.
+
+## Preview
+
+<table align="center">
+  <tr>
+    <td align="center" width="33%">
+      <img src="https://github.com/user-attachments/assets/8dc016ad-8576-4c5e-ad6f-fe002a3685db" width="100%" alt="splash-screen" /><br />
+      splash-screen
+    </td>
+    <td align="center" width="33%">
+      <img src="https://github.com/user-attachments/assets/02c23f75-77f6-47f7-9581-15866eb6c0d4" width="100%" alt="welcome-screen" /><br />
+      welcome-screen
+    </td>
+    <td align="center" width="33%">
+      <img src="https://github.com/user-attachments/assets/f537fd7b-f9e7-4205-9684-40549518ef3d" width="100%" alt="display-name" /><br />
+      display-name
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="https://github.com/user-attachments/assets/fe3e84a3-3777-4f7e-ae17-214e8eb778ef" width="100%" alt="home-loading" /><br />
+      home-loading
+    </td>
+    <td align="center" width="33%">
+      <img src="https://github.com/user-attachments/assets/7f31371d-c091-4275-bd1f-54155befa215" width="100%" alt="home-screen" /><br />
+      home-screen
+    </td>
+    <td align="center" width="33%">
+      <img src="https://github.com/user-attachments/assets/56393303-810b-435b-ab07-e28c0e6cb7f5" width="100%" alt="lesson-screen" /><br />
+      lesson-screen
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="https://github.com/user-attachments/assets/1a3c5db9-c38e-4d78-902d-2de09ba5e2d0" width="100%" alt="practice-screen" /><br />
+      practice-screen
+    </td>
+    <td align="center" width="33%">
+      <img src="https://github.com/user-attachments/assets/a427b5b4-dff4-4a36-86de-9e4cc987642a" width="100%" alt="words-screen" /><br />
+      words-screen
+    </td>
+    <td align="center" width="33%">
+      <img src="https://github.com/user-attachments/assets/ba8de784-7260-43b6-b557-17d2c6e10d6a" width="100%" alt="profile-screen" /><br />
+      profile-screen
+    </td>
+  </tr>
+</table>
+
 
 ## How learning works
 
