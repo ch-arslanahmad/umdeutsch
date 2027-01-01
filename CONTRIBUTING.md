@@ -21,7 +21,14 @@ scaffold; if it becomes stale after changing preview declarations, run
 
 ## CI
 
-GitHub Actions repeats commit-subject validation, formatting, analysis, and
-tests on pushes and pull requests. It compiles widget previews only when app
-code, assets, or Flutter configuration changed. CI alone builds split release
-APKs and reports their sizes.
+GitHub Actions runs on pull requests and pushes to main. The `verify` check
+reports the result even when only Markdown or files under `docs/` change.
+Those changes skip Flutter setup, quality checks, previews and APK builds.
+
+App changes run formatting, analysis, tests and widget previews in parallel
+with the Android build. Test-only changes run just formatting, analysis and
+tests. Android-only changes run just the Android build.
+
+Regular builds produce an ARM64 release APK. Tags run all checks and build
+split release APKs for ARM32, ARM64 and x86-64. Manual runs on branches run
+all checks with ARM64. CI reports the size of each APK.

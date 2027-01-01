@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      flutter_checks: ${{ steps.detect.outputs.flutter_checks }}
       widget_preview: ${{ steps.detect.outputs.widget_preview }}
       android_build: ${{ steps.detect.outputs.android_build }}
     steps:
@@ -29,7 +30,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Detect changes requiring preview and Android builds
+      - name: Select checks for changed files
         id: detect
         shell: bash
         env:
@@ -43,39 +44,48 @@ jobs:
 
           # Manual benchmarks and tags run both verification paths.
           if [[ "$EVENT_NAME" == "workflow_dispatch" || "$REF_TYPE" == "tag" ]]; then
-            printf 'widget_preview=true\nandroid_build=true\n' >> "$GITHUB_OUTPUT"
+            printf 'flutter_checks=true\nwidget_preview=true\nandroid_build=true\n' >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
             base_sha="$PR_BASE_SHA"
-            end_sha="$PR_HEAD_SHA"
+            comparison="$base_sha...$PR_HEAD_SHA"
           else
             base_sha="$PUSH_BEFORE"
-            end_sha="$GITHUB_SHA"
+            comparison="$base_sha..$GITHUB_SHA"
           fi
 
           # A missing comparison must never silently skip verification.
           if [[ -z "$base_sha" || "$base_sha" =~ ^0+$ ]] || \
-            ! changed_files="$(git diff --name-only "$base_sha" "$end_sha")"; then
-            printf 'widget_preview=true\nandroid_build=true\n' >> "$GITHUB_OUTPUT"
+            ! changed_files="$(git diff --no-renames --name-only "$comparison" --)"; then
+            printf 'flutter_checks=true\nwidget_preview=true\nandroid_build=true\n' >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
+          flutter_checks=false
           widget_preview=false
           android_build=false
-          if grep -Eq '^(lib/|assets/|pubspec\.yaml$|pubspec\.lock$|analysis_options\.yaml$|l10n\.yaml$|scripts/|\.github/)' <<< "$changed_files"; then
-            widget_preview=true
-          fi
-          if grep -Eq '^(lib/|assets/|android/|pubspec\.yaml$|pubspec\.lock$|l10n\.yaml$|\.metadata$|scripts/|\.github/)' <<< "$changed_files"; then
-            android_build=true
-          fi
+          while IFS= read -r file; do
+            case "$file" in
+              docs/*|*.md|*.mdx) continue ;;
+              android/*) android_build=true; continue ;;
+              lib/*|assets/*|pubspec.yaml|pubspec.lock|l10n.yaml|scripts/*|.github/*)
+                widget_preview=true
+                android_build=true
+                ;;
+              analysis_options.yaml) widget_preview=true ;;
+              .metadata) android_build=true ;;
+            esac
+            flutter_checks=true
+          done <<< "$changed_files"
 
-          printf 'widget_preview=%s\nandroid_build=%s\n' \
-            "$widget_preview" "$android_build" >> "$GITHUB_OUTPUT"
+          printf 'flutter_checks=%s\nwidget_preview=%s\nandroid_build=%s\n' \
+            "$flutter_checks" "$widget_preview" "$android_build" >> "$GITHUB_OUTPUT"
 
   quality:
     needs: changes
+    if: needs.changes.outputs.flutter_checks == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -169,6 +179,7 @@ jobs:
         shell: bash
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
+          QUALITY_REQUIRED: ${{ needs.changes.outputs.flutter_checks }}
           QUALITY_RESULT: ${{ needs.quality.result }}
           PREVIEW_REQUIRED: ${{ needs.changes.outputs.widget_preview }}
           ANDROID_REQUIRED: ${{ needs.changes.outputs.android_build }}
@@ -176,8 +187,13 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$CHANGES_RESULT" == "success" ]]
-          [[ "$QUALITY_RESULT" == "success" ]]
-          [[ "$PREVIEW_REQUIRED" == "true" || "$PREVIEW_REQUIRED" == "false" ]]
+          case "$QUALITY_REQUIRED:$QUALITY_RESULT:$PREVIEW_REQUIRED" in
+            true:success:true|true:success:false|false:skipped:false) ;;
+            *)
+              echo "Unexpected Flutter verification result: $QUALITY_REQUIRED:$QUALITY_RESULT:$PREVIEW_REQUIRED"
+              exit 1
+              ;;
+          esac
 
           case "$ANDROID_REQUIRED:$ANDROID_RESULT" in
             true:success|false:skipped) ;;
