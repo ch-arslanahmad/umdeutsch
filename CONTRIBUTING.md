@@ -42,7 +42,9 @@ Pull requests and other commits never publish releases.
 
 Add `-beta` to mark a GitHub prerelease, such as `v0.0.8-beta`. Tags without
 the suffix create normal GitHub releases. An eligible tag builds and uploads
-one universal APK. CI assigns its Android build number from the release
+one ARM64 APK for GitHub distribution. CI also builds and smoke-tests an
+x86-64 APK in the emulator. This avoids shipping a universal APK containing
+native libraries for multiple architectures. CI assigns the Android build number from the release
 workflow run, so ordinary commits do not advance the published build number.
 The APK uses the current debug signing configuration. It is suitable for
 GitHub beta distribution but is not ready for Google Play publishing.
