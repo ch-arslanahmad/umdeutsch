@@ -4,7 +4,6 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ['**']
   workflow_dispatch:
 
 permissions:
@@ -27,6 +26,7 @@ jobs:
       android_build: ${{ steps.detect.outputs.android_build }}
       release_eligible: ${{ steps.detect.outputs.release_eligible }}
       release_exists: ${{ steps.detect.outputs.release_exists }}
+      release_tag: ${{ steps.detect.outputs.release_tag }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -37,6 +37,8 @@ jobs:
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
+          REPOSITORY: ${{ github.repository }}
+          API_URL: ${{ github.api_url }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
           GH_TOKEN: ${{ github.token }}
@@ -47,14 +49,21 @@ jobs:
           set -euo pipefail
 
           # Manual benchmarks and tags run both verification paths.
-          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$REF_TYPE" == "tag" ]]; then
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            printf 'flutter_checks=true\nwidget_preview=true\nandroid_build=true\nrelease_eligible=false\nrelease_exists=false\nrelease_tag=\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$EVENT_NAME" == "push" && "$REF_NAME" == "main" ]]; then
+            version=$(sed -n 's/^version: \([^+]*\)+.*/\1/p' pubspec.yaml)
+            release_tag="v$version"
             release_eligible=false
             release_exists=false
             android_build=true
-            if [[ "$EVENT_NAME" == "push" && "$REF_TYPE" == "tag" && "$REF_NAME" =~ ^v[0-9]+\.[0-9]+\.(0|2|4|6|8)(-beta)?$ ]]; then
+            if [[ "$release_tag" =~ ^v[0-9]+\.[0-9]+\.(0|2|4|6|8)(-beta)?$ ]]; then
               release_eligible=true
               status=$(curl -sS -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $GH_TOKEN" \
-                "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/$REF_NAME")
+                "$API_URL/repos/$REPOSITORY/releases/tags/$release_tag")
               if [[ "$status" == 200 ]]; then
                 release_exists=true
                 android_build=false
@@ -63,7 +72,7 @@ jobs:
                 exit 1
               fi
             fi
-            printf 'flutter_checks=true\nwidget_preview=true\nandroid_build=%s\nrelease_eligible=%s\nrelease_exists=%s\n' "$android_build" "$release_eligible" "$release_exists" >> "$GITHUB_OUTPUT"
+            printf 'flutter_checks=true\nwidget_preview=true\nandroid_build=%s\nrelease_eligible=%s\nrelease_exists=%s\nrelease_tag=%s\n' "$android_build" "$release_eligible" "$release_exists" "$release_tag" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -78,7 +87,7 @@ jobs:
           # A missing comparison must never silently skip verification.
           if [[ -z "$base_sha" || "$base_sha" =~ ^0+$ ]] || \
             ! changed_files="$(git diff --no-renames --name-only "$comparison" --)"; then
-            printf 'flutter_checks=true\nwidget_preview=true\nandroid_build=true\nrelease_eligible=false\nrelease_exists=false\n' >> "$GITHUB_OUTPUT"
+            printf 'flutter_checks=true\nwidget_preview=true\nandroid_build=true\nrelease_eligible=false\nrelease_exists=false\nrelease_tag=\n' >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -99,7 +108,7 @@ jobs:
             flutter_checks=true
           done <<< "$changed_files"
 
-          printf 'flutter_checks=%s\nwidget_preview=%s\nandroid_build=%s\nrelease_eligible=false\nrelease_exists=false\n' \
+          printf 'flutter_checks=%s\nwidget_preview=%s\nandroid_build=%s\nrelease_eligible=false\nrelease_exists=false\nrelease_tag=\n' \
             "$flutter_checks" "$widget_preview" "$android_build" >> "$GITHUB_OUTPUT"
 
   quality:
@@ -155,14 +164,14 @@ jobs:
       - name: Build release APKs and report sizes
         shell: bash
         env:
-          REF_TYPE: ${{ github.ref_type }}
           RELEASE_ELIGIBLE: ${{ needs.changes.outputs.release_eligible }}
         run: |
           set -euo pipefail
 
           apk_dir=build/app/outputs/flutter-apk
           if [[ "$RELEASE_ELIGIBLE" == "true" ]]; then
-            version="${GITHUB_REF_NAME#v}"
+            version="${{ needs.changes.outputs.release_tag }}"
+            version="${version#v}"
             flutter build apk --release --no-pub \
               --build-name "$version" --build-number "$GITHUB_RUN_NUMBER"
             apks=("$apk_dir/app-release.apk")
@@ -197,14 +206,14 @@ jobs:
         if: needs.changes.outputs.release_eligible == 'true' && needs.changes.outputs.release_exists == 'false'
         uses: actions/upload-artifact@v4
         with:
-          name: umdeutsch-${{ github.ref_name }}-apk
+          name: umdeutsch-${{ needs.changes.outputs.release_tag }}-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 1
 
   publish:
     needs: [changes, verify, android]
-    if: github.ref_type == 'tag' && needs.changes.outputs.release_eligible == 'true' && needs.changes.outputs.release_exists == 'false'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.release_eligible == 'true' && needs.changes.outputs.release_exists == 'false'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -212,14 +221,14 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: umdeutsch-${{ github.ref_name }}-apk
+          name: umdeutsch-${{ needs.changes.outputs.release_tag }}-apk
           path: release
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.changes.outputs.release_tag }}
         run: |
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -229,11 +238,11 @@ jobs:
 
           version="${TAG#v}"
           if [[ "$version" == *-beta ]]; then
-            gh release create --verify-tag "$TAG" release/app-release.apk \
+            gh release create "$TAG" release/app-release.apk \
               --title "umDeutsch $version" --prerelease \
               --generate-notes
           else
-            gh release create --verify-tag "$TAG" release/app-release.apk \
+            gh release create "$TAG" release/app-release.apk \
               --title "umDeutsch $version" --generate-notes
           fi
 
