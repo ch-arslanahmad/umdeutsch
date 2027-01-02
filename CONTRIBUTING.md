@@ -34,10 +34,11 @@ Manual runs on branches run all checks. These builds do not create GitHub releas
 
 ## GitHub releases
 
-Create releases only by pushing a version tag. Eligible versions use patch
-steps `0`, `2`, `4`, `6`, and `8`, then continue at patch `0` of the next
-minor version. For example, `v0.0.8` can be followed by `v0.1.0`. Other tags
-run CI but do not publish a release.
+After a change merges to `main`, CI reads the version from `pubspec.yaml`.
+Eligible versions use patch steps `0`, `2`, `4`, `6`, and `8`, then continue
+at patch `0` of the next minor version. For example, `0.0.8` can be followed
+by `0.1.0`. CI creates the matching GitHub tag and release after checks pass.
+Pull requests and other commits never publish releases.
 
 Add `-beta` to mark a GitHub prerelease, such as `v0.0.8-beta`. Tags without
 the suffix create normal GitHub releases. An eligible tag builds and uploads
@@ -47,8 +48,8 @@ The APK uses the current debug signing configuration. It is suitable for
 GitHub beta distribution but is not ready for Google Play publishing.
 
 Before building, CI checks whether GitHub already has a release for the exact
-tag. If it does, CI skips the APK build and publish steps while still running
-the quality checks. A first release is published only after its APK builds
+version tag. If it does, CI skips the APK build and publish steps while still
+running the quality checks. A first release is published only after its APK builds
 successfully and passes the Android smoke check. The emulator installs the APK,
 completes onboarding, reaches Home and opens the first lesson. A timeout or
 failed assertion fails the Android job and blocks publication.
