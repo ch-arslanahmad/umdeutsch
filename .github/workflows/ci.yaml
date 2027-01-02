@@ -238,11 +238,11 @@ jobs:
 
           version="${TAG#v}"
           if [[ "$version" == *-beta ]]; then
-            gh release create "$TAG" release/app-release.apk \
+            gh release create "$TAG" "release/app-release.apk#umdeutsch-$version.apk" \
               --title "umDeutsch $version" --prerelease \
               --generate-notes
           else
-            gh release create "$TAG" release/app-release.apk \
+            gh release create "$TAG" "release/app-release.apk#umdeutsch-$version.apk" \
               --title "umDeutsch $version" --generate-notes
           fi
 
