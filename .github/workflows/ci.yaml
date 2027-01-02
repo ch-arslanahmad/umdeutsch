@@ -175,9 +175,13 @@ jobs:
             flutter build apk --release --target-platform android-arm64 --split-per-abi --no-pub \
               --build-name "$version" --build-number "$GITHUB_RUN_NUMBER"
             apks=("$apk_dir/app-arm64-v8a-release.apk")
+            flutter build apk --release --target-platform android-x64 --split-per-abi --no-pub \
+              --build-name "$version" --build-number "$GITHUB_RUN_NUMBER"
+            smoke_apk="$apk_dir/app-x86_64-release.apk"
           else
             flutter build apk --release --target-platform android-arm64,android-x64 --split-per-abi --no-pub
             apks=("$apk_dir/app-arm64-v8a-release.apk" "$apk_dir/app-x86_64-release.apk")
+            smoke_apk="$apk_dir/app-x86_64-release.apk"
           fi
 
           for apk in "${apks[@]}"; do
@@ -199,8 +203,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          arch: arm64-v8a
-          script: python3 scripts/android-smoke.py build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          arch: x86_64
+          script: python3 scripts/android-smoke.py ${{ needs.changes.outputs.release_eligible == 'true' && 'build/app/outputs/flutter-apk/app-x86_64-release.apk' || 'build/app/outputs/flutter-apk/app-x86_64-release.apk' }}
 
       - name: Prepare GitHub release APK
         if: needs.changes.outputs.release_eligible == 'true' && needs.changes.outputs.release_exists == 'false'
