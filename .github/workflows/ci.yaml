@@ -25,6 +25,8 @@ jobs:
       flutter_checks: ${{ steps.detect.outputs.flutter_checks }}
       widget_preview: ${{ steps.detect.outputs.widget_preview }}
       android_build: ${{ steps.detect.outputs.android_build }}
+      release_eligible: ${{ steps.detect.outputs.release_eligible }}
+      release_exists: ${{ steps.detect.outputs.release_exists }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -36,6 +38,8 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
           PUSH_BEFORE: ${{ github.event.before }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -44,7 +48,22 @@ jobs:
 
           # Manual benchmarks and tags run both verification paths.
           if [[ "$EVENT_NAME" == "workflow_dispatch" || "$REF_TYPE" == "tag" ]]; then
-            printf 'flutter_checks=true\nwidget_preview=true\nandroid_build=true\n' >> "$GITHUB_OUTPUT"
+            release_eligible=false
+            release_exists=false
+            android_build=true
+            if [[ "$EVENT_NAME" == "push" && "$REF_TYPE" == "tag" && "$REF_NAME" =~ ^v[0-9]+\.[0-9]+\.(0|2|4|6|8)(-beta)?$ ]]; then
+              release_eligible=true
+              status=$(curl -sS -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $GH_TOKEN" \
+                "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/$REF_NAME")
+              if [[ "$status" == 200 ]]; then
+                release_exists=true
+                android_build=false
+              elif [[ "$status" != 404 ]]; then
+                echo "Release lookup failed (HTTP $status)" >&2
+                exit 1
+              fi
+            fi
+            printf 'flutter_checks=true\nwidget_preview=true\nandroid_build=%s\nrelease_eligible=%s\nrelease_exists=%s\n' "$android_build" "$release_eligible" "$release_exists" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -59,7 +78,7 @@ jobs:
           # A missing comparison must never silently skip verification.
           if [[ -z "$base_sha" || "$base_sha" =~ ^0+$ ]] || \
             ! changed_files="$(git diff --no-renames --name-only "$comparison" --)"; then
-            printf 'flutter_checks=true\nwidget_preview=true\nandroid_build=true\n' >> "$GITHUB_OUTPUT"
+            printf 'flutter_checks=true\nwidget_preview=true\nandroid_build=true\nrelease_eligible=false\nrelease_exists=false\n' >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -80,7 +99,7 @@ jobs:
             flutter_checks=true
           done <<< "$changed_files"
 
-          printf 'flutter_checks=%s\nwidget_preview=%s\nandroid_build=%s\n' \
+          printf 'flutter_checks=%s\nwidget_preview=%s\nandroid_build=%s\nrelease_eligible=false\nrelease_exists=false\n' \
             "$flutter_checks" "$widget_preview" "$android_build" >> "$GITHUB_OUTPUT"
 
   quality:
@@ -137,22 +156,19 @@ jobs:
         shell: bash
         env:
           REF_TYPE: ${{ github.ref_type }}
+          RELEASE_ELIGIBLE: ${{ needs.changes.outputs.release_eligible }}
         run: |
           set -euo pipefail
 
-          # Check only ARM64 during ordinary CI and manual benchmarks.
-          # Keep the existing full architecture coverage for release tags.
           apk_dir=build/app/outputs/flutter-apk
-          if [[ "$REF_TYPE" == "tag" ]]; then
-            flutter build apk --release --split-per-abi --no-pub
-            apks=(
-              "$apk_dir/app-armeabi-v7a-release.apk"
-              "$apk_dir/app-arm64-v8a-release.apk"
-              "$apk_dir/app-x86_64-release.apk"
-            )
+          if [[ "$RELEASE_ELIGIBLE" == "true" ]]; then
+            version="${GITHUB_REF_NAME#v}"
+            flutter build apk --release --no-pub \
+              --build-name "$version" --build-number "$GITHUB_RUN_NUMBER"
+            apks=("$apk_dir/app-release.apk")
           else
-            flutter build apk --release --target-platform android-arm64 --split-per-abi --no-pub
-            apks=("$apk_dir/app-arm64-v8a-release.apk")
+            flutter build apk --release --target-platform android-arm64,android-x64 --split-per-abi --no-pub
+            apks=("$apk_dir/app-arm64-v8a-release.apk" "$apk_dir/app-x86_64-release.apk")
           fi
 
           for apk in "${apks[@]}"; do
@@ -166,6 +182,60 @@ jobs:
               echo "::warning title=APK size target::${apk} is above the 30 MB target."
             fi
           done
+
+      - name: Enable emulator acceleration
+        run: sudo chmod 666 /dev/kvm
+
+      - name: Launch APK and open first lesson
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: python3 scripts/android-smoke.py build/app/outputs/flutter-apk/${{ needs.changes.outputs.release_eligible == 'true' && 'app-release.apk' || 'app-x86_64-release.apk' }}
+
+      - name: Prepare GitHub release APK
+        if: needs.changes.outputs.release_eligible == 'true' && needs.changes.outputs.release_exists == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: umdeutsch-${{ github.ref_name }}-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [changes, verify, android]
+    if: github.ref_type == 'tag' && needs.changes.outputs.release_eligible == 'true' && needs.changes.outputs.release_exists == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: umdeutsch-${{ github.ref_name }}-apk
+          path: release
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "GitHub release $TAG already exists. Skipping release creation."
+            exit 0
+          fi
+
+          version="${TAG#v}"
+          if [[ "$version" == *-beta ]]; then
+            gh release create --verify-tag "$TAG" release/app-release.apk \
+              --title "umDeutsch $version" --prerelease \
+              --generate-notes
+          else
+            gh release create --verify-tag "$TAG" release/app-release.apk \
+              --title "umDeutsch $version" --generate-notes
+          fi
 
   # Preserve the existing required status check name. Report failure if a
   # required job failed, was cancelled, or was unexpectedly skipped.

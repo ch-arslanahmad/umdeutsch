@@ -1,4 +1,4 @@
-# Contributing
+# CONTRIBUTING.md
 
 ## Local checks
 
@@ -29,6 +29,29 @@ App changes run formatting, analysis, tests and widget previews in parallel
 with the Android build. Test-only changes run just formatting, analysis and
 tests. Android-only changes run just the Android build.
 
-Regular builds produce an ARM64 release APK. Tags run all checks and build
-split release APKs for ARM32, ARM64 and x86-64. Manual runs on branches run
-all checks with ARM64. CI reports the size of each APK.
+Routine Android builds produce an ARM64 APK and an x86-64 APK for the emulator.
+Manual runs on branches run all checks. These builds do not create GitHub releases.
+
+## GitHub releases
+
+Create releases only by pushing a version tag. Eligible versions use patch
+steps `0`, `2`, `4`, `6`, and `8`, then continue at patch `0` of the next
+minor version. For example, `v0.0.8` can be followed by `v0.1.0`. Other tags
+run CI but do not publish a release.
+
+Add `-beta` to mark a GitHub prerelease, such as `v0.0.8-beta`. Tags without
+the suffix create normal GitHub releases. An eligible tag builds and uploads
+one universal APK. CI assigns its Android build number from the release
+workflow run, so ordinary commits do not advance the published build number.
+The APK uses the current debug signing configuration. It is suitable for
+GitHub beta distribution but is not ready for Google Play publishing.
+
+Before building, CI checks whether GitHub already has a release for the exact
+tag. If it does, CI skips the APK build and publish steps while still running
+the quality checks. A first release is published only after its APK builds
+successfully and passes the Android smoke check. The emulator installs the APK,
+completes onboarding, reaches Home and opens the first lesson. A timeout or
+failed assertion fails the Android job and blocks publication.
+
+The current app version is `0.0.8-beta+1`. This records the beta version and
+initial Android build number. It does not publish anything by itself.
